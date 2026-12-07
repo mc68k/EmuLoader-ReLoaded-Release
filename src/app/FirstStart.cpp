@@ -1,10 +1,13 @@
 #include "FirstStart.h"
 
+#include "EmulatorsSetupDialog.h"
 #include "Frontend.h"
+#include "WinIni.h"
 
 #include <QCoreApplication>
 #include <QDir>
 #include <QFileDialog>
+#include <QFileInfo>
 #include <QMessageBox>
 #include <QPushButton>
 
@@ -41,6 +44,26 @@ void askImportElsewhere(Frontend& fe) {
         break;
     }
     fe.saveIni(); // the settings file exists from now on: not asked again
+}
+
+QString setupHintFile(const QString& programDir) {
+    return QDir(programDir).filePath("EmuLoader-ReLoaded-Setup.ini");
+}
+
+bool useSetupHint(Frontend& fe, const QString& hintFile) {
+    if (!QFileInfo::exists(hintFile)) return false;
+    WinIni hint;
+    hint.load(hintFile);
+    const QString exe = QDir::fromNativeSeparators(hint.readString("Setup", "MAME").trimmed());
+    QFile::remove(hintFile);
+    if (exe.isEmpty() || !QFileInfo(exe).isFile()) return false;
+    // hbmame.exe (or a build named after it) is HBMAME; any other program is MAME
+    const SystemId id = QFileInfo(exe).fileName().startsWith("hbmame", Qt::CaseInsensitive) ? SystemId::HBMAME : SystemId::MAME;
+    if (fe.emulator(SystemId::MAME).isSet() || fe.emulator(SystemId::HBMAME).isSet()) return false;
+    fe.setEmulator(id, EmulatorsSetupDialog::detect(id, QFileInfo(exe).absoluteFilePath(), {}));
+    EmulatorsSetupDialog::ensureIniFiles(fe, id, {});
+    fe.saveIni();
+    return true;
 }
 
 } // namespace eld

@@ -169,6 +169,7 @@ class Texts:
     def __init__(self):
         self.order = {}   # context -> [text]
         self.where = {}   # (context, text) -> [description]
+        self.counted = {} # text -> English for 1 (trp in the program: a text with a count)
 
     def add(self, ctx, text, where=None):
         text = text.strip()
@@ -303,7 +304,9 @@ def code_texts(texts):
         ts = os.path.join(tmp, "out.ts")
         lst = os.path.join(tmp, "files.lst")
         open(lst, "w").write("\n".join(sources))
-        subprocess.run([LUPDATE, "-silent", "-locations", "absolute", "@" + lst, "-ts", ts], check=True)
+        # trp(text, text for 1, n) is tr with a count (src/core/Plurals.h)
+        subprocess.run([LUPDATE, "-silent", "-locations", "absolute", "-tr-function-alias", "tr+=trp", "@" + lst, "-ts", ts],
+                       check=True)
         root = ET.parse(ts).getroot()
         src_lines = {}
         found = []
@@ -313,6 +316,8 @@ def code_texts(texts):
                 src = msg.findtext("source")
                 if not src:
                     continue
+                if msg.get("numerus") == "yes":
+                    texts.counted[src.strip()] = msg.findtext("comment") or src
                 places = []
                 for loc in msg.findall("location"):
                     fn = loc.get("filename")
@@ -324,6 +329,31 @@ def code_texts(texts):
             texts.add(name, src)
         for p in places:
             texts.add(name, src, p)
+
+# --------------------------------------------------------------------- texts with a count
+
+def plural_hint(lang):
+    """The numbers each form is for, in the order a counted text's forms go (as Plurals.cpp)"""
+    code = (lang or "en").lower().replace("-", "_")
+    if code == "pt_br":
+        rule = "fr"
+    else:
+        code = code.split("_")[0]
+        rule = {"ja": "one", "zh": "one", "ko": "one", "vi": "one", "th": "one", "id": "one", "ms": "one",
+                "lo": "one", "my": "one", "km": "one", "fr": "fr", "hy": "fr", "ru": "ru", "uk": "ru", "be": "ru",
+                "sr": "ru", "hr": "ru", "bs": "ru", "pl": "pl", "cs": "cs", "sk": "cs", "lt": "lt", "lv": "lv",
+                "ro": "ro", "mo": "ro", "sl": "sl", "ar": "ar"}.get(code, "en")
+    return {"one": "every number",
+            "en": "1 | 0, 2, 3 ...",
+            "fr": "0, 1 | 2, 3 ...",
+            "ru": "1, 21, 31 ... | 2-4, 22-24 ... | 0, 5-20, 25-30 ...",
+            "pl": "1 | 2-4, 22-24 ... | 0, 5-21, 25-31 ...",
+            "cs": "1 | 2-4 | 0, 5 ...",
+            "lt": "1, 21, 31 ... | 2-9, 22-29 ... | 0, 10-20, 30 ...",
+            "lv": "1, 21, 31 ... | 0, 10-20, 30 ... | 2-9, 22-29 ...",
+            "ro": "1 | 0, 2-19, 101-119 ... | 20-100 ...",
+            "sl": "1, 101 ... | 2, 102 ... | 3, 4, 103, 104 ... | 0, 5-100 ...",
+            "ar": "0 | 1 | 2 | 3-10, 103-110 ... | 11-99, 111-199 ... | 100-102, 200-202 ..."}[rule]
 
 # ------------------------------------------------------------------------------------- menus
 
@@ -361,6 +391,7 @@ SECTION_NOTES = {
 
 
 def write_lang(path, texts, old, header):
+    lang_code = os.path.splitext(os.path.basename(path))[0] # (the language, when Locale= is empty: "ru")
     lines = ["; EmuLoader ReLoaded language file (UTF-8).",
              "; Each line is: English text=translation. Leave the right side empty to keep the English text.",
              "; The comment above a line says where the text appears.",
@@ -370,6 +401,20 @@ def write_lang(path, texts, old, header):
              "; Under [Language], Name= is what users see in the list (\"Deutsch\"); Locale= may stay",
              "; empty, as the file name gives the language.",
              "; \\n is a new line. Keep %1, %2 ... and HTML such as <b>...</b> as they are.",
+             ";",
+             "; COUNTED TEXTS (\"%1 games\") change with the number in many languages: Russian has 1 игра,",
+             "; 2 игры, 5 игр. A line marked \"Counted\" takes one form for each group of numbers the",
+             "; language has, parted by |, in this order:",
+             ";   English, German, Spanish, Italian, Hungarian ...  1 | 0, 2, 3 ...",
+             ";   French, Portuguese (Brazil)                       0, 1 | 2, 3 ...",
+             ";   Russian, Ukrainian, Serbian, Croatian             1, 21, 31 ... | 2-4, 22-24 ... | 0, 5-20, 25-30 ...",
+             ";   Polish                                            1 | 2-4, 22-24 ... | 0, 5-21, 25-31 ...",
+             ";   Czech, Slovak                                     1 | 2-4 | 0, 5 ...",
+             ";   Japanese, Chinese, Korean ...                     one form for every number",
+             "; (Lithuanian, Latvian, Romanian, Slovenian and Arabic too: the comment above each counted",
+             "; line in a file for those languages gives the order.) For example, in ru.ini:",
+             ";   %1 games=%1 игра|%1 игры|%1 игр",
+             "; One form, with no |, is used for every number. \\| is a | that's part of the text.",
              ";",
              "; A [Common] section translates a text in every section at once. A text such as \"Reset\"",
              "; appears in many windows; instead of filling in every line, add a [Common] section near",
@@ -386,8 +431,8 @@ def write_lang(path, texts, old, header):
              ";       [Favorites Manager]",
              ";       Reset=Reset",
              ";",
-             "; LENGTH: the windows have fixed layouts, like the original EmuLoader, so a translation",
-             "; that is much longer than the English may not fit. EmuLoader helps where it can:",
+             "; LENGTH: most windows grow to fit their texts. Where a text has a fixed place (the main",
+             "; window, its picture selectors, MAME Settings), a much longer one may not fit. EmuLoader helps:",
              ";   - labels and check boxes widen into empty space beside them, up to the next control;",
              ";   - a text that still doesn't fit is cut with \"…\" and the whole text shows as its tooltip.",
              "; Buttons, list entries and group box titles keep their size, so short words matter most",
@@ -410,6 +455,11 @@ def write_lang(path, texts, old, header):
              ";   FontSize=  points added to all of EmuLoader's text: +1 or +2",
              "; Leave them empty for the usual fonts. The user's own font choices keep their font; the",
              "; extra size is added to them too.",
+             ";",
+             "; DIRECTION: a right-to-left language (Arabic, Hebrew, Persian, Urdu ...) shows EmuLoader",
+             "; mirrored: menus, tool bars and windows run from the right. The file's language decides",
+             "; (its name, he.ini, or Locale=); under [Language], Direction=RTL asks for it in any file and",
+             "; Direction=LTR turns it off. Leave it empty to follow the language.",
              "",
              "[Language]",
              "Name=" + header.get("Name", "English"),
@@ -417,6 +467,7 @@ def write_lang(path, texts, old, header):
              "Author=" + header.get("Author", ""),
              "Font=" + header.get("Font", ""),
              "FontSize=" + header.get("FontSize", ""),
+             "Direction=" + header.get("Direction", ""),
              ""]
     # earlier files listed padded texts; they match their unpadded line now
     old = {c: {k.strip(): v for k, v in d.items()} for c, d in old.items()}
@@ -458,6 +509,9 @@ def write_lang(path, texts, old, header):
             if w:
                 more = " (and %d more)" % (len(w) - 3) if len(w) > 3 else ""
                 lines.append("; " + " | ".join(w[:3]) + more)
+            if src in texts.counted:
+                lines.append("; Counted (English for 1: \"%s\"): one form each for %s, parted by |"
+                             % (texts.counted[src], plural_hint(header.get("Locale") or lang_code)))
             t = translation(sec, src)
             if not t and len(moved.get(src, ())) == 1:
                 t = next(iter(moved[src]))

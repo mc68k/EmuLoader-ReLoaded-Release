@@ -1,4 +1,5 @@
 #include "CustomParametersDialog.h"
+#include "WaitForProgram.h"
 #include "FileProblem.h"
 
 #include "ElWidgets.h"
@@ -444,8 +445,9 @@ QString CustomParametersDialog::selectedMachine() const {
 
 void CustomParametersDialog::runCommand(const QString& options) {
     QStringList args{selectedMachine()};
-    QStringList opts = QProcess::splitCommand(options.trimmed().toLower());
-    if (!opts.contains("-listslots") && !opts.contains("-listmedia")) opts << "-listslots";
+    QStringList opts = QProcess::splitCommand(options.trimmed()); // (as typed: a path keeps its case)
+    if (!opts.contains("-listslots", Qt::CaseInsensitive) && !opts.contains("-listmedia", Qt::CaseInsensitive))
+        opts << "-listslots";
     args << opts;
     ui_->MachineSlotsInfo->clear();
     ui_->MachineSlotsInfoTitleLabel->clear();
@@ -454,15 +456,15 @@ void CustomParametersDialog::runCommand(const QString& options) {
         ui_->MachineSlotsInfo->setPlainText(tr("MAME is not set up (Menu Options > MAME/Arcade > Emulators Setup)."));
         return;
     }
-    QApplication::setOverrideCursor(Qt::WaitCursor);
-    QProcess p;
-    p.setWorkingDirectory(fe_.mameFolder(sys_));
-    p.setProcessChannelMode(QProcess::MergedChannels);
-    p.start(exe, args);
-    bool ok = p.waitForFinished(20000);
-    if (!ok) p.kill();
-    QApplication::restoreOverrideCursor();
-    QString out = QString::fromLocal8Bit(p.readAll());
+    ProgramCall call;
+    call.program = exe;
+    call.arguments = args;
+    call.workingDirectory = fe_.mameFolder(sys_);
+    call.channels = QProcess::MergedChannels;
+    call.timeoutMs = 20000;
+    const ProgramAnswer answer = waitForProgram(this, tr("Asking MAME about %1...").arg(args.value(0)), call);
+    const bool ok = answer.finished;
+    QString out = QString::fromLocal8Bit(answer.output);
     QStringList lines = out.split('\n');
     for (QString& l : lines) l.remove('\r');
     while (!lines.isEmpty() && lines.last().trimmed().isEmpty()) lines.removeLast();

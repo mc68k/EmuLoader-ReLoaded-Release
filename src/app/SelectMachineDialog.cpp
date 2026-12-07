@@ -8,6 +8,7 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QHeaderView>
+#include "FilterChange.h"
 #include <QSortFilterProxyModel>
 #include <QStandardItemModel>
 #include <QTreeView>
@@ -25,7 +26,7 @@ public:
     using QSortFilterProxyModel::QSortFilterProxyModel;
     bool availableOnly = false, hidePreliminary = false;
     QString keep1, keep2;
-    void refresh() { invalidateFilter(); }
+    void refresh() { EL_INVALIDATE_FILTER(); }
 
 protected:
     bool filterAcceptsRow(int row, const QModelIndex& parent) const override {

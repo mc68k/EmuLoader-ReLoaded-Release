@@ -1,4 +1,5 @@
 #include "FavoritesManagerDialog.h"
+#include "Plurals.h"
 #include "RecycleBin.h"
 #include "FileProblem.h"
 
@@ -288,8 +289,9 @@ void FavoritesManagerDialog::cleanse() {
     list->sortByColumn(0, Qt::AscendingOrder);
     list->setColumnWidth(0, 360);
     auto updateTotal = [&] {
-        total->setText(m->rowCount() == 1 ? tr("1 of %1 games to take off").arg(all.size())
-                                          : tr("%1 of %2 games to take off").arg(m->rowCount()).arg(all.size()));
+        total->setText(trp("%1 of %2 games to take off", "%1 of %2 game to take off", all.size())
+                           .arg(m->rowCount())
+                           .arg(all.size()));
     };
     updateTotal();
     auto* keep = new QPushButton(tr("Keep Selected (Delete key)"), &dlg);
@@ -350,8 +352,7 @@ void FavoritesManagerDialog::cleanse() {
     if (file.compare(active_, Qt::CaseInsensitive) == 0) activeContentsChanged_ = true;
     load(file);
     const int n = int(gone.size());
-    QString said = n == 1 ? tr("1 game was taken off \u201c%1\u201d.").arg(listTitle)
-                          : tr("%1 games were taken off \u201c%2\u201d.").arg(n).arg(listTitle);
+    QString said = trp("%1 games were taken off \u201c%2\u201d.", "%1 game was taken off \u201c%2\u201d.", n).arg(n).arg(listTitle);
     if (!newFile.isEmpty()) said += "\n" + tr("They're in the new list \u201c%1\u201d.").arg(FavoriteProfiles::title(s_.folder, newFile));
     QMessageBox::information(this, title, said);
 }

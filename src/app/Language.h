@@ -12,8 +12,13 @@
 //   [Menus]
 //   Add To Favorites=Zu Favoriten hinzufügen
 //
-// Escapes in keys and values: \n new line, \t tab, \\ backslash, \= equals sign; a key starting
-// with ; or [ is written with a backslash in front.
+// Escapes in keys and values: \n new line, \t tab, \\ backslash, \= equals sign, \| a bar that's
+// text (in a counted text's translation); a key starting with ; or [ is written with a backslash
+// in front.
+//
+// A counted text ("%1 games", written trp in the program: Plurals.h) has its forms parted by |,
+// one for each group of numbers the language has, in the order of Plurals.h's pluralHint:
+//   %1 games=%1 игра|%1 игры|%1 игр
 #pragma once
 
 #include <QHash>
@@ -34,6 +39,7 @@ public:
         QString locale;  // [Language] Locale, or else the file name ("de"), for Qt's own dialogs
         QString font;    // [Language] Font: a font for EmuLoader's windows and menus ("" for the usual)
         int fontSize = 0; // [Language] FontSize: points added to all of EmuLoader's text ("+1")
+        bool rightToLeft = false; // [Language] Direction=RTL or LTR, or else the language's own (Hebrew, Arabic: RTL)
         // Whether this is the language asked for: by file name, by shown name, or by the language's
         // English name ("French"), so a setting made before the file was renamed still finds it.
         bool matches(const QString& setting) const;
@@ -57,6 +63,7 @@ public:
     static QString unescape(const QString& s);
 
 private:
+    QString lookUp(const char* context, const char* sourceText) const;
     Info info_;
     QHash<QString, QHash<QString, QString>> texts_; // context -> English -> translation
 };

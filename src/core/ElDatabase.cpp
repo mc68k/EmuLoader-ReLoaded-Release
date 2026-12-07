@@ -130,8 +130,8 @@ bool ElDatabase::load(const QString& elFile, const QString& statusFile, QString*
             QStringView v = line.mid(eq + 1);
             if (i < 0 || v.size() < 3) continue;
             MameGame& g = games_[i];
-            int id = v.left(2).toInt();
-            g.kind = SetKind(id % 4);
+            const int id = v.left(2).toInt();
+            if (id >= 0) g.kind = SetKind(id % 4); // (a damaged line: its kind left as the list has it)
             g.setStatus = qint8(v[2].digitValue());
             if (v.size() > 3) g.scanMode = qint8(v[3].digitValue());
             if (v.size() > 4) g.merged = v[4] == '1';

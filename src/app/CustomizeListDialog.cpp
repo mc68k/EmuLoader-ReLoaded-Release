@@ -12,6 +12,7 @@
 #include <QHeaderView>
 #include <QMenu>
 #include <QMessageBox>
+#include "FilterChange.h"
 #include <QSortFilterProxyModel>
 #include <QStandardItemModel>
 #include <QTreeView>
@@ -27,7 +28,7 @@ class CustomizeFilter : public QSortFilterProxyModel {
 public:
     using QSortFilterProxyModel::QSortFilterProxyModel;
     bool uncheckedOnly = false, parentsOnly = false;
-    void refresh() { invalidateFilter(); }
+    void refresh() { EL_INVALIDATE_FILTER(); }
 
 protected:
     bool filterAcceptsRow(int row, const QModelIndex& parent) const override {

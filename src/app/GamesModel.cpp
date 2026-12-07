@@ -13,6 +13,7 @@
 #include <QLocale>
 #include <QDir>
 #include <QFileInfo>
+#include <limits>
 
 namespace eld {
 
@@ -182,6 +183,13 @@ QVariant GamesModel::headerData(int section, Qt::Orientation o, int role) const 
 // --------------------------------------------------------------------- filter
 
 GamesFilter::GamesFilter(GamesModel* m, QObject* parent) : QSortFilterProxyModel(parent), model_(m) {
+    // Connected before setSourceModel, so the sort texts are forgotten before the proxy's own
+    // handlers sort again (a model's signals reach their receivers in the order connected).
+    connect(m, &QAbstractItemModel::modelAboutToBeReset, this, [this] { forgetSortTexts(); });
+    connect(m, &QAbstractItemModel::layoutAboutToBeChanged, this, [this] { forgetSortTexts(); });
+    connect(m, &QAbstractItemModel::dataChanged, this, [this] { forgetSortTexts(); });
+    connect(m, &QAbstractItemModel::rowsAboutToBeInserted, this, [this] { forgetSortTexts(); });
+    connect(m, &QAbstractItemModel::rowsAboutToBeRemoved, this, [this] { forgetSortTexts(); });
     setSourceModel(m);
     setSortCaseSensitivity(Qt::CaseInsensitive);
 }
@@ -258,14 +266,14 @@ void GamesFilter::setSearch(const QString& text, int field, bool withToolBarFilt
     searchControl_.clear();
     searchField_ = field;
     withToolBarFilters_ = withToolBarFilters;
-    invalidateFilter();
+    EL_INVALIDATE_FILTER();
 }
 
 void GamesFilter::setControlSearch(const QString& control, bool withToolBarFilters) {
     search_.clear();
     searchControl_ = control;
     withToolBarFilters_ = withToolBarFilters;
-    invalidateFilter();
+    EL_INVALIDATE_FILTER();
 }
 
 QString GamesModel::playersText(const MameGame& g) const {
@@ -387,6 +395,44 @@ bool GamesFilter::groupStart(int row) const {
     return GamesModel::groupKey(g) != GamesModel::groupKey(prev);
 }
 
+void GamesFilter::forgetSortTexts() {
+    sortTexts_.clear();
+    sortTitles_.clear();
+    sortLastPlayed_.clear();
+    sortTextsColumn_ = -1;
+}
+
+qint64 GamesFilter::sortLastPlayed(int row) const {
+    if (sortLastPlayed_.size() != model_->rowCount()) {
+        const int n = model_->rowCount();
+        sortLastPlayed_.resize(n);
+        for (int r = 0; r < n; ++r) {
+            const QDateTime t = PlayedGames::fromDosDate(model_->game(r).lastPlayed);
+            sortLastPlayed_[r] = t.isValid() ? t.toMSecsSinceEpoch() : std::numeric_limits<qint64>::min();
+        }
+    }
+    return sortLastPlayed_[row];
+}
+
+const QString& GamesFilter::sortText(int row, int column) const {
+    if (column != sortTextsColumn_ || sortTexts_.size() != model_->rowCount()) {
+        const int n = model_->rowCount();
+        sortTexts_.resize(n);
+        for (int r = 0; r < n; ++r) sortTexts_[r] = model_->data(model_->index(r, column), Qt::DisplayRole).toString();
+        sortTextsColumn_ = column;
+    }
+    return sortTexts_[row];
+}
+
+const QString& GamesFilter::sortTitle(int row) const {
+    if (sortTitles_.size() != model_->rowCount()) {
+        const int n = model_->rowCount();
+        sortTitles_.resize(n);
+        for (int r = 0; r < n; ++r) sortTitles_[r] = model_->title(model_->game(r));
+    }
+    return sortTitles_[row];
+}
+
 bool GamesFilter::lessThan(const QModelIndex& a, const QModelIndex& b) const {
     const MameGame& ga = model_->game(a.row());
     const MameGame& gb = model_->game(b.row());
@@ -396,27 +442,25 @@ bool GamesFilter::lessThan(const QModelIndex& a, const QModelIndex& b) const {
         const QString& kb = GamesModel::groupKey(gb);
         if (ka != kb) {
             const int ra = model_->rowOf(ka), rb = model_->rowOf(kb);
-            const QString ta = model_->title(ra >= 0 ? model_->game(ra) : ga);
-            const QString tb = model_->title(rb >= 0 ? model_->game(rb) : gb);
-            const int c = textCompare(ta, tb, natural_);
+            const int c = textCompare(sortTitle(ra >= 0 ? ra : a.row()), sortTitle(rb >= 0 ? rb : b.row()), natural_);
             return c != 0 ? c < 0 : ka < kb;
         }
         const bool ca = !ga.cloneOf.isEmpty(), cb = !gb.cloneOf.isEmpty();
         if (ca != cb) return !ca;
-        return textCompare(model_->title(ga), model_->title(gb), natural_) < 0;
+        return textCompare(sortTitle(a.row()), sortTitle(b.row()), natural_) < 0;
     }
     if (a.column() == GamesModel::GameSize) return ga.size < gb.size;
     if (a.column() == GamesModel::Played) return ga.played < gb.played;
     if (a.column() == GamesModel::Playtime) return ga.playtime < gb.playtime;
     if (a.column() == GamesModel::LastPlayed) // by date (never played first)
-        return PlayedGames::fromDosDate(ga.lastPlayed) < PlayedGames::fromDosDate(gb.lastPlayed);
+        return sortLastPlayed(a.row()) < sortLastPlayed(b.row());
     // iCompare: NaturalCompareText unless DisableNaturalSorting, else AnsiCompareText.
     auto cmp = [this](const QString& x, const QString& y) {
         return textCompare(x, y, natural_);
     };
-    if (a.column() == GamesModel::Title) return cmp(model_->title(ga), model_->title(gb)) < 0;
-    int c = cmp(a.data().toString(), b.data().toString());
-    if (c == 0) return cmp(model_->title(ga), model_->title(gb)) < 0;
+    if (a.column() == GamesModel::Title) return cmp(sortTitle(a.row()), sortTitle(b.row())) < 0;
+    int c = cmp(sortText(a.row(), a.column()), sortText(b.row(), b.column()));
+    if (c == 0) return cmp(sortTitle(a.row()), sortTitle(b.row())) < 0;
     return c < 0;
 }
 

@@ -24,7 +24,7 @@ bool Menus::load(const QString& jsonPath, QWidget* parent) {
 
 void Menus::build(QMenu* menu, const QJsonArray& items) {
     QHash<int, QActionGroup*> groups;
-    for (const auto& v : items) {
+    for (const QJsonValue v : items) {
         QJsonObject o = v.toObject();
         // Captions and hints go through the language file ([Menus] in lang\<Name>.ini).
         QString caption = QCoreApplication::translate("Menus", o["caption"].toString().toUtf8().constData());

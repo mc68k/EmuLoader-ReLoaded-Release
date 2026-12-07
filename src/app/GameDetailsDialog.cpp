@@ -1,4 +1,7 @@
+#include "SizeText.h"
 #include "GameDetailsDialog.h"
+#include "WaitForProgram.h"
+#include "Plurals.h"
 #include "SoftwareLists.h"
 #include "ElWidgets.h"
 #include "MameIni.h"
@@ -58,24 +61,6 @@ QIcon stateIcon(int state) {
 }
 
 // GetSizeType: "32 Bytes", "4 KB", "1.5 MB" (up to two decimals, without trailing zeros)
-QString sizeText(qint64 bytes) {
-    if (bytes <= 0) return {};
-    if (bytes < 1024) return GameDetailsDialog::tr("%1 Bytes").arg(bytes);
-    static const char* units[] = {"KB", "MB", "GB"};
-    double v = bytes / 1024.0;
-    int u = 0;
-    while (v >= 1024 && u < 2) {
-        v /= 1024;
-        ++u;
-    }
-    QLocale loc;
-    QString n = loc.toString(v, 'f', 2);
-    if (n.contains(loc.decimalPoint())) {
-        while (n.endsWith('0')) n.chop(1);
-        if (n.endsWith(loc.decimalPoint())) n.chop(loc.decimalPoint().size());
-    }
-    return QString("%1 %2").arg(n, units[u]);
-}
 
 // CHD header: "MComprHD", header length, version (big endian) at byte 12.
 int chdVersion(const QString& file) {
@@ -110,11 +95,11 @@ GameDetailsDialog::GameDetailsDialog(Frontend& fe, SystemId sys, const Input& in
     static const char* scan[] = {QT_TR_NOOP("Full Scan"), QT_TR_NOOP("Quick Scan"), QT_TR_NOOP("Force Available")};
     ui_->LabelScanMode->setText(tr("Scan Mode") + "\n" + tr(scan[std::clamp<int>(g.scanMode, 0, 2)]));
 
-    QApplication::setOverrideCursor(Qt::WaitCursor);
     set_ = g.imageName();       // a software list game's files: <rom folder>\<list>\<name>.zip
     parentSet_ = g.imageParent();
     if (g.isSoftware()) readSoftware();
-    else runMame();
+    else runMame(); // (the windows keep drawing while MAME answers)
+    QApplication::setOverrideCursor(Qt::WaitCursor);
     fillLeft();
     fillRoms();
     QApplication::restoreOverrideCursor();
@@ -130,15 +115,16 @@ void GameDetailsDialog::runMame() {
         mameError_ = tr("MAME is not set up, so the ROM files can't be listed.");
         return;
     }
-    QProcess p;
-    p.setWorkingDirectory(fe_.mameFolder(sys_));
-    p.start(exe, {"-listxml", in_.game.name});
-    if (!p.waitForFinished(30000)) {
-        p.kill();
+    ProgramCall call;
+    call.program = exe;
+    call.arguments = QStringList{"-listxml", in_.game.name};
+    call.workingDirectory = fe_.mameFolder(sys_);
+    const ProgramAnswer answer = waitForProgram(parentWidget(), tr("Asking MAME for %1's files...").arg(in_.game.name), call);
+    if (!answer.finished) {
         mameError_ = tr("MAME didn't answer, so the ROM files can't be listed.");
         return;
     }
-    QHash<QString, MachineInfo> all = MachineInfo::parse(p.readAllStandardOutput());
+    QHash<QString, MachineInfo> all = MachineInfo::parse(answer.output);
     if (!all.contains(in_.game.name)) {
         mameError_ = tr("MAME doesn't know %1, so the ROM files can't be listed.").arg(in_.game.name);
         return;
@@ -359,7 +345,7 @@ void GameDetailsDialog::fillLeft() {
             addEntry(title, n.isEmpty() ? c.trimmed() : n);
             title.clear();
         }
-        if (g.buttons > 0) addEntry(title, g.buttons == 1 ? tr("1 Button") : tr("%1 Buttons").arg(g.buttons));
+        if (g.buttons > 0) addEntry(title, trp("%1 Buttons", "%1 Button", g.buttons).arg(g.buttons));
     }
     if (g.mechanical) addEntry(tr("Mechanical"), tr("Yes"));
     addEntry(tr("Last Played"), in_.lastPlayed);
@@ -483,7 +469,7 @@ void GameDetailsDialog::fillRoms() {
         QList<QStandardItem*> items;
         auto* name = new QStandardItem(stateIcon(state), r.disk ? r.name + ".chd" : r.name);
         items << name << new QStandardItem(r.crc) << new QStandardItem(r.sha1);
-        auto* size = new QStandardItem(sizeText(r.size));
+        auto* size = new QStandardItem(r.size > 0 ? sizeText(r.size) : QString());
         size->setData(r.size, Qt::UserRole);
         size->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
         items << size << new QStandardItem(row.device);
@@ -505,7 +491,7 @@ void GameDetailsDialog::fillRoms() {
         model_->appendRow(it);
         view->setFirstColumnSpanned(0, QModelIndex(), true);
     } else {
-        model_->setHorizontalHeaderItem(0, new QStandardItem(tr("Name") + "    " + (rows.size() == 1 ? tr("1 file") : tr("%1 files").arg(rows.size()))));
+        model_->setHorizontalHeaderItem(0, new QStandardItem(tr("Name") + "    " + trp("%1 files", "%1 file", rows.size()).arg(rows.size())));
     }
     for (int c = 0; c < model_->columnCount(); ++c) view->resizeColumnToContents(c);
     view->header()->setStretchLastSection(true);

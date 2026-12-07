@@ -44,18 +44,36 @@ bool PlayedGames::load(const QString& file) {
     return true;
 }
 
-PlayStat PlayedGames::record(const QString& file, const QString& name, qint64 elapsedMs, const QDateTime& now) {
-    QStringList lines;
+bool PlayedGames::readLines(const QString& file, QStringList* lines, QString* error) {
+    lines->clear();
     QFile in(file);
-    if (in.open(QIODevice::ReadOnly)) {
-        for (QByteArray raw : in.readAll().split('\n')) {
-            if (raw.endsWith('\r')) raw.chop(1);
-            lines << QString::fromUtf8(raw);
-        }
-        in.close();
-        while (!lines.isEmpty() && lines.last().isEmpty()) lines.removeLast();
+    if (!in.exists()) return true;
+    if (!in.open(QIODevice::ReadOnly)) {
+        if (error) *error = in.errorString();
+        return false;
     }
-    PlayStat s;
+    for (QByteArray raw : in.readAll().split('\n')) {
+        if (raw.endsWith('\r')) raw.chop(1);
+        *lines << QString::fromUtf8(raw);
+    }
+    while (!lines->isEmpty() && lines->last().isEmpty()) lines->removeLast();
+    return true;
+}
+
+bool PlayedGames::writeLines(const QString& file, const QStringList& lines, QString* error) {
+    QDir().mkpath(QFileInfo(file).absolutePath());
+    QSaveFile out(file);
+    const QByteArray data = (lines.join("\r\n") + (lines.isEmpty() ? "" : "\r\n")).toUtf8();
+    if (out.open(QIODevice::WriteOnly) && out.write(data) == data.size() && out.commit()) return true;
+    if (error) *error = out.errorString();
+    return false;
+}
+
+PlayStat PlayedGames::record(const QString& file, const QString& name, qint64 elapsedMs, const QDateTime& now,
+                             QString* error) {
+    QStringList lines;
+    const bool read = readLines(file, &lines, error);
+    PlayStat s = read ? PlayStat() : value(name); // (unread: from what was loaded)
     for (int i = 0; i < lines.size(); ++i) { // PlayedList.IndexOfName
         QString n;
         PlayStat old;
@@ -68,27 +86,24 @@ PlayStat PlayedGames::record(const QString& file, const QString& name, qint64 el
     s.times += 1;
     s.lastPlayed = toDosDate(now);
     s.playtime += std::max<qint64>(0, elapsedMs);
-    lines.prepend(QString("%1=%2;%3;%4").arg(name).arg(s.times).arg(s.lastPlayed).arg(s.playtime));
-    QDir().mkpath(QFileInfo(file).absolutePath());
-    QSaveFile out(file);
-    if (out.open(QIODevice::WriteOnly)) {
-        out.write((lines.join("\r\n") + "\r\n").toUtf8());
-        out.commit();
+    const QString line = QString("%1=%2;%3;%4").arg(name).arg(s.times).arg(s.lastPlayed).arg(s.playtime);
+    lines.prepend(line);
+    if (read && writeLines(file, lines, error)) {
+        load(file);
+        return s;
     }
-    load(file);
+    // not saved: kept here, at the top, as it would have been in the file
+    const QString key = name.toLower();
+    stats_.insert(key, s);
+    for (int i = 0; i < order_.size(); ++i)
+        if (order_[i].toLower() == key) { order_.removeAt(i); break; }
+    order_.prepend(name);
     return s;
 }
 
-void PlayedGames::reset(const QString& file, const QStringList& names, int what) {
-    QFile in(file);
-    if (!in.open(QIODevice::ReadOnly)) return;
+bool PlayedGames::reset(const QString& file, const QStringList& names, int what, QString* error) {
     QStringList lines;
-    for (QByteArray raw : in.readAll().split('\n')) {
-        if (raw.endsWith('\r')) raw.chop(1);
-        lines << QString::fromUtf8(raw);
-    }
-    in.close();
-    while (!lines.isEmpty() && lines.last().isEmpty()) lines.removeLast();
+    if (!readLines(file, &lines, error)) return false;
     bool changed = false;
     for (const QString& want : names)
         for (int i = 0; i < lines.size(); ++i) {
@@ -106,14 +121,10 @@ void PlayedGames::reset(const QString& file, const QStringList& names, int what)
             changed = true;
             break;
         }
-    if (changed) {
-        QSaveFile out(file);
-        if (out.open(QIODevice::WriteOnly)) {
-            out.write((lines.join("\r\n") + (lines.isEmpty() ? "" : "\r\n")).toUtf8());
-            out.commit();
-        }
-    }
+    if (!changed) return true;
+    if (!writeLines(file, lines, error)) return false;
     load(file);
+    return true;
 }
 
 // DOS date/time: bits 0-4 seconds/2, 5-10 minutes, 11-15 hours, 16-20 day, 21-24 month, 25-31 year-1980.

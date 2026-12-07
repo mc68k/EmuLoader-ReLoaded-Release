@@ -1,4 +1,6 @@
+#include "SizeText.h"
 #include "GameFilesDialog.h"
+#include "Plurals.h"
 
 #include "ProgressWindow.h"
 #include "WinIni.h"
@@ -37,7 +39,6 @@ QString kindText(const GameFile& f) {
     }
 }
 
-QString sizeText(qint64 b) { return QLocale().formattedDataSize(b, 2, QLocale::DataSizeTraditionalFormat); }
 } // namespace
 
 GameFilesDialog::GameFilesDialog(FileAction action, const QString& caption, const QList<Game>& games,
@@ -208,8 +209,11 @@ void GameFilesDialog::updateTotals() {
     QList<GameFile> checked = checkedFiles();
     qint64 size = 0;
     for (const GameFile& f : checked) size += f.size;
-    totals_->setText(tr("%1 games, %2 files, %3 checked (%4)")
-                         .arg(games_.size()).arg(total).arg(checked.size()).arg(sizeText(size)));
+    totals_->setText(tr("%1, %2, %3 checked (%4)")
+                         .arg(trp("%1 games", "%1 game", games_.size()).arg(games_.size()),
+                              trp("%1 files", "%1 file", total).arg(total))
+                         .arg(checked.size())
+                         .arg(sizeText(size)));
     go_->setEnabled(!checked.isEmpty());
 }
 
@@ -228,7 +232,7 @@ void GameFilesDialog::process() {
         qint64 size = 0;
         for (const GameFile& f : files) size += f.size;
         if (QMessageBox::question(this, windowTitle(),
-                                  tr("Move %1 files (%2) to the Recycle Bin?").arg(files.size()).arg(sizeText(size))) != QMessageBox::Yes)
+                                  trp("Move %1 files (%2) to the Recycle Bin?", "Move %1 file (%2) to the Recycle Bin?", files.size()).arg(files.size()).arg(sizeText(size))) != QMessageBox::Yes)
             return;
     }
     writeSettings();
@@ -246,12 +250,15 @@ void GameFilesDialog::process() {
     changed_ = action_ != FileAction::Copy;
     int ok = int(files.size()) - int(problems.size());
     if (problems.isEmpty()) {
-        QMessageBox::information(this, windowTitle(), tr("%1 files done.").arg(files.size()));
+        QMessageBox::information(this, windowTitle(), trp("%1 files done.", "%1 file done.", files.size()).arg(files.size()));
     } else {
         QDialog log(this);
         log.setWindowTitle(windowTitle());
         auto* l = new QVBoxLayout(&log);
-        l->addWidget(new QLabel(tr("%1 files done, %2 problems:").arg(std::max(0, ok)).arg(problems.size()), &log));
+        const int done = std::max(0, ok);
+        l->addWidget(new QLabel(tr("%1, %2:").arg(trp("%1 files done", "%1 file done", done).arg(done),
+                                                  trp("%1 problems", "%1 problem", problems.size()).arg(problems.size())),
+                                &log));
         auto* text = new QPlainTextEdit(problems.join('\n'), &log);
         text->setReadOnly(true);
         l->addWidget(text);

@@ -20,6 +20,8 @@
 {"SplashScreen", "Splash Screen"},
 {"eld::SplashView", "Splash Screen"},
 {"eld::ProgressWindow", "Progress Window"},
+{"eld::WaitForProgram", "Progress Window"},
+{"eld::SizeText", "File Messages"},
 {"FileProblem", "File Messages"},
 {"RecycleBin", "Recycle Bin"},
 {"eld::ElColorBox", "Color Lists"},

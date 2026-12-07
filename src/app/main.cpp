@@ -4,6 +4,7 @@
 // (EmuLoader.ini, arcade\games\, resources\). To use an existing EmuLoader
 // installation, run with  --data "C:\Path\To\EmuLoader"  or put this program in
 // that folder.
+#include "BuildRev.h"
 #include "UpdateInstall.h"
 #include "FirstStart.h"
 #include "SplashScreen.h"
@@ -98,9 +99,6 @@ int main(int argc, char** argv) {
         return 1;
     }
     // Preferences > Enable Diagnostic Log (or --debug-log): EmuLoaderRL\diagnostic.log
-#ifndef EL_BUILD_REV
-#define EL_BUILD_REV "dev"
-#endif
 #ifndef EL_PRODUCT_NAME
 #define EL_PRODUCT_NAME "EmuLoader ReLoaded"
 #define EL_VERSION_LABEL ""
@@ -133,6 +131,10 @@ int main(int argc, char** argv) {
     // A clean install with no EmuLoader to bring data from in this folder: asked once whether
     // there's one elsewhere (FirstStart.cpp).
     if (cleanInstall && !fe.imported()) eld::askImportElsewhere(fe);
+    // Installed with the setup program: the MAME chosen there, and Windows' installed apps entry
+    // showing this version (after Install Update, too)
+    eld::useSetupHint(fe, eld::setupHintFile(appDir));
+    eld::UpdateInstall::refreshSetupEntry(appDir, QStringLiteral(EL_VERSION_LABEL));
     // Preferences > Allow Only One Instance (on by default, as in the original): a second start
     // on the same data folder brings the running window to the front and exits.
     QLockFile lock(QDir(data).filePath("EmuLoaderRL.lock"));

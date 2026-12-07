@@ -1,3 +1,4 @@
+#include "Plurals.h"
 #include "GameFontsDialog.h"
 #include "VclRuntime.h"
 #include "ui_FormGamesListFontSettings.h"
@@ -65,7 +66,8 @@ void GameFontsDialog::refresh() {
     for (int k = 0; k < GameFonts::Count; ++k) {
         const QFont& f = fonts_.font[k];
         // "size: 9 - height: 15 pixels", as the original shows it.
-        QString size = tr("size: %1 - height: %2 pixels").arg(f.pointSize()).arg(QFontMetrics(f).height());
+        const int h = QFontMetrics(f).height();
+        QString size = tr("size: %1 - height: %2").arg(f.pointSize()).arg(trp("%1 pixels", "%1 pixel", h).arg(h));
         QList<QStandardItem*> row{new QStandardItem(GameFonts::title(GameFonts::Kind(k))), new QStandardItem(f.family()),
                                   new QStandardItem(size)};
         row[0]->setFont(f);

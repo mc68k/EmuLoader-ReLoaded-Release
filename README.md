@@ -13,8 +13,11 @@ It is written in C++ and Qt 6. It covers the MAME family only; the other emulato
 
 ## Download
 
-Download the latest `EmuLoader-ReLoaded-<version>-windows.zip` from the
-[Releases page](https://github.com/mc68k/EmuLoader-ReLoaded-Release/releases/latest).
+Download one of these from the
+[Releases page](https://github.com/mc68k/EmuLoader-ReLoaded-Release/releases/latest):
+
+- `EmuLoader-ReLoaded-<version>-setup.exe`, a setup program that installs it for you, or
+- `EmuLoader-ReLoaded-<version>-windows.zip`, the same program in a zip file to unzip yourself.
 
 **You need:**
 
@@ -22,6 +25,25 @@ Download the latest `EmuLoader-ReLoaded-<version>-windows.zip` from the
 - MAME or HBMAME (any build, including custom ones such as `mamearcade.exe`)
 
 ## Installing
+
+### With the setup program
+
+1. Start `EmuLoader-ReLoaded-<version>-setup.exe`.
+2. It looks for MAME on your drives. Check the MAME program it found, or click **Browse...** to choose it.
+   EmuLoader is set up to use it.
+3. It suggests a folder beside MAME's, for example `D:\EmuLoader-ReLoaded` when MAME is in `D:\MAME`. You can
+   choose another one, such as your EmuLoader folder, but not MAME's own folder or one inside it.
+4. Choose whether you want a desktop shortcut, then click **Install**. A Start menu shortcut is always added.
+
+The setup doesn't need administrator rights. To remove the program later, use **Settings > Apps > Installed apps**
+(or **Apps & features**) in Windows. It asks whether to delete your settings, games lists, favorites and play
+history too, and keeps them unless you tick the box.
+
+The setup's last page can start EmuLoader. Installed in your EmuLoader folder, it takes your settings from the
+original, as described below. Anywhere else, it first asks whether you have EmuLoader, or an earlier copy of
+EmuLoader ReLoaded, in a different folder: select that folder to bring your settings, favorites and play history
+over, or click **Skip**. Then click **Create the Games List** (if you left the MAME box empty, follow
+**Starting fresh** below from step 3 instead).
 
 ### Using your existing EmuLoader folder
 
@@ -45,7 +67,7 @@ using `EmuLoader.exe` as before.
 
 ### Windows warns about the program
 
-The program isn't signed, so Windows SmartScreen may warn about it the first time. Click **More info**, then
+The program and the setup aren't signed, so Windows SmartScreen may warn about them the first time. Click **More info**, then
 **Run anyway**.
 
 ## Updating
@@ -61,6 +83,34 @@ window shows what's new and offers two ways to get it:
   Your settings stay in the `EmuLoaderRL` folder.
 
 The weekly check can be turned off in **Settings > General**.
+
+## What's new in 1.2.0
+
+- **A setup program**, for those who'd rather not unzip: it finds MAME, suggests a folder beside it, sets
+  EmuLoader up with that MAME, adds the shortcuts and an entry in Windows' installed apps, and asks before
+  deleting your settings when you uninstall. It speaks English, French, Hungarian or Japanese, as Windows does.
+- **Translations**: French is complete, and Hungarian and Japanese are new. Corrections from people who speak
+  them are welcome on the Issues page.
+- **Right-to-left languages** (Arabic, Hebrew, Persian ...): the windows are shown mirrored, reading from the
+  right, while names and other text left in English keep their own order. That includes the Grouped view's title
+  rows, the icon views, the splash screen's status texts and the picture panels.
+- **Longer translations fit the main window too**: its tool bar captions, search label and status bar size
+  themselves to their texts, and the Settings window's Tool Bar and Night Mode tabs fit a narrower window.
+- **Waiting for MAME no longer freezes the windows**: Game Details, Custom Parameters and Emulators Setup show a
+  small window, with Cancel, while MAME answers.
+- **Closing EmuLoader while a game runs** no longer ends the game (MAME would lose its NVRAM, high scores and
+  settings): the window goes, and EmuLoader closes once the game ends, its play counted.
+- **Play history**: if it can't be saved, EmuLoader says so after the game instead of losing the play without a
+  word, and it never writes over a play history file it couldn't read.
+- **Install Update** asks first when GitHub gives no checksum to check the download against, and restarts the
+  new version even when the running copy has been renamed.
+- **Old zip files**: accented file names in zips made by older programs (PKZIP, early WinZip, Windows' zip
+  folders before Windows 11) are read correctly.
+- **Faster sorting** of a large games list by any column, and sorting keeps the selected game in view.
+- **Fixed**: a game's own MAME settings (Custom Settings) could be lost if saving them failed; a rare freeze when
+  the diagnostic log was on; Custom Parameters lowercasing what you typed in the machine slots box; after a game
+  started with a double-click, the mouse selecting every game it passed over; a button dragged in Customize Tool
+  Bar landing one place off in a right-to-left language; "1 Bytes" and other counted texts.
 
 ## What's new in 1.1.1
 
@@ -93,8 +143,8 @@ The weekly check can be turned off in **Settings > General**.
 - **MAME's software lists** and **multi-slot machines**, such as the Neo-Geo's cartridges.
 - **Scan Games** in one window, with MAME's own full check of every ROM and CHD.
 - **When a game doesn't start**, a window explains why, with MAME's own message.
-- **Translations**: every text can be translated with a language file. English (US), English (UK) and an
-  example French translation are included.
+- **Translations**: every text can be translated with a language file. English (US), English (UK), French,
+  Hungarian and Japanese are included.
 - **A diagnostic log** to help track down problems.
 
 The user guide, `EmuLoader-ReLoaded-Guide.html` (**Help > EmuLoader ReLoaded User Guide**, or **F1**), describes

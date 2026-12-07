@@ -1,3 +1,4 @@
+#include "BuildRev.h"
 #include "CrashLog.h"
 
 #include <QDir>
@@ -9,9 +10,6 @@
 #include <cwchar>
 #include <exception>
 
-#ifndef EL_BUILD_REV
-#define EL_BUILD_REV "dev"
-#endif
 
 namespace eld {
 

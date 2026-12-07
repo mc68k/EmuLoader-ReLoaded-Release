@@ -4,8 +4,8 @@
 //
 // --grab also saves a picture of every window with the translation, to look over.
 //
-// Builds the windows that still have fixed places (the main window, its picture selectors, and
-// MAME Settings as it's laid out) twice, in English and with the language file, and lists
+// Builds the windows whose texts don't make room by themselves (the main window's designed parts,
+// its picture selectors, and MAME Settings as it's laid out) twice, in English and with the language file, and lists
 // the texts that would be cut off: a label, check box, button, group box title or list entry
 // whose translation is wider than the room it has (drop-down list entries aren't: a
 // list opens as wide as its longest entry) (the control's width, or for an AutoSize label
@@ -81,11 +81,18 @@ int freeRoom(QWidget* w, bool growRight, bool growLeft) {
 }
 
 // Every text of a window: object name (+ item number) -> what it needs and has.
+// The main window's labels the program never shows (the CPU filter row is built anew in a layout;
+// the zipped images panel isn't used) or sizes to their text itself (the status bar), and the
+// status bar's game names
+const QStringList kSkip = {"LabelSelectCPU", "LabelCustomCPUFilter", "LabelInitZipTitle", "StatusBar_GamesTotal",
+                           "StatusBar_GamesGameName", "StatusBar_MachinesGameName"};
+
 QHash<QString, Measure> measure(QWidget* form) {
     QHash<QString, Measure> out;
+    const bool main = form->objectName() == "FormMain";
     for (QWidget* w : form->findChildren<QWidget*>()) {
         QString name = w->objectName();
-        if (name.isEmpty()) continue;
+        if (name.isEmpty() || (main && kSkip.contains(name))) continue;
         QFontMetrics fm(w->font());
         if (auto* l = qobject_cast<QLabel*>(w)) {
             if (l->text().isEmpty() || !l->pixmap().isNull() || l->textFormat() == Qt::RichText || l->wordWrap()) continue;
@@ -166,8 +173,8 @@ int main(int argc, char** argv) {
         QTextStream(stderr) << "usage: langcheck <lang.ini>\n";
         return 255;
     }
-    // The windows with fixed places (the main window's, and MAME Settings' pages as they're laid out
-    // here). The windows in layouts and the Settings tabs give their texts the room they need.
+    // The windows whose designed texts keep their room (the main window, the picture selectors), and
+    // MAME Settings' pages as they're laid out here. The windows in layouts and the Settings tabs give their texts the room they need.
     struct Form { const char* name; std::function<QHash<QString, Measure>()> make; };
     const Form forms[] = {
         {"FormMain", [] { return build<Ui::FormMain>("FormMain"); }},

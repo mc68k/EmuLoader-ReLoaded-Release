@@ -113,7 +113,7 @@ figcaption { color: var(--muted); font-size: 14px; margin-top: 4px; }
 </nav>
 <main>
 
-<h1>EmuLoader ReLoaded 1.1.1</h1>
+<h1>EmuLoader ReLoaded 1.2.0</h1>
 <p class="build">Build: dev</p>
 <p>User guide for EmuLoader ReLoaded, the C++/Qt continuation of EmuLoader, for MAME and HBMAME.</p>
 
@@ -144,10 +144,34 @@ listed in <a href="#differences">Differences from the original</a>.</p>
 <a href="#notyet">Left out on purpose</a>.</div>
 
 <h2 id="start">Getting started</h2>
+<p>EmuLoader comes as a zip file (<code>EmuLoader-ReLoaded-1.2.0-windows.zip</code>) and, for those who'd rather
+not unzip, as a setup program (<code>EmuLoader-ReLoaded-1.2.0-setup.exe</code>). Both hold the same program.</p>
+<h3><span class="tag new">New</span> With the setup program</h3>
+<ol>
+  <li>Start the setup program. It looks for MAME on your drives and shows the MAME program it found; click
+  <b>Browse...</b> to choose another, or leave the box empty. EmuLoader is set up to use it the first time it
+  starts (unless it brings your settings over from another EmuLoader, which has its own).</li>
+  <li>It suggests a folder beside MAME's, for example <code>D:\EmuLoader-ReLoaded</code> when MAME is in
+  <code>D:\MAME</code> (with no MAME, a folder in your own user folder). You can choose another one, such as your
+  EmuLoader folder, but not MAME's own folder or one inside it. When EmuLoader is installed already, it suggests
+  that folder, and your settings stay as they are.</li>
+  <li>Choose whether you want a desktop shortcut, then click <b>Install</b>. A Start menu shortcut is always added.
+  The setup doesn't need administrator rights. It's in English, French, Hungarian or Japanese, whichever
+  Windows uses (English for other languages).</li>
+  <li>Its last page can start EmuLoader. Installed in your EmuLoader folder, it takes your settings from the
+  original, as below. Anywhere else, it first asks whether you have EmuLoader, or an earlier copy of
+  EmuLoader ReLoaded, in a different folder (see above): select it to bring your data over, or click <b>Skip</b>.
+  Then click <b>Create the Games List</b> (with the MAME box left empty, carry on from step 3 of
+  <b>Starting fresh</b> instead).</li>
+</ol>
+<p>To remove it, use <b>Settings &gt; Apps &gt; Installed apps</b> (or <b>Apps &amp; features</b>) in Windows. The
+uninstaller removes the program's own files (a later version's too, after <b>Install Update</b>), and asks whether to delete your settings, games lists, favorites and
+play history too (the <code>EmuLoaderRL</code> folder); they stay unless you tick the box. The original
+EmuLoader's files are never deleted.</p>
 <h3>Using your existing EmuLoader folder</h3>
 <ol>
   <li>Make a backup copy of your EmuLoader folder.</li>
-  <li>Unzip <code>EmuLoader-ReLoaded-1.1.1-windows.zip</code>. Then either:
+  <li>Unzip <code>EmuLoader-ReLoaded-1.2.0-windows.zip</code>. Then either:
     <ul>
       <li>copy the <em>contents</em> of its <code>EmuLoader-ReLoaded</code> folder into your EmuLoader folder
       (nothing of the original is overwritten; the program is <code>EmuLoader-ReLoaded.exe</code>), or</li>
@@ -455,6 +479,11 @@ to sort.</p>
 games list. EmuLoader ReLoaded asks MAME for the one game when the window opens (<code>mame -listxml &lt;name&gt;</code>),
 so the list always matches the MAME you use. ROMs are checked by CRC inside the set's <code>.zip</code>; a
 <code>.7z</code> counts as found when it's there, and CHDs when their file is there (their SHA-1 isn't checked).</p>
+<p>While MAME answers, EmuLoader waits for it. If that takes more than half a second, a small window says what it's
+waiting for (<i>Asking MAME for pacman's files...</i>), with <b>Cancel</b> to stop waiting. The same window appears
+when Custom Parameters asks MAME about a machine, and when Emulators Setup asks MAME for its version or has it write
+its settings files. The rest of EmuLoader can't be used until MAME answers or you cancel, but its windows keep
+drawing instead of freezing.</p>
 
 <h2 id="played">Play statistics</h2>
 <p>Each time a game ends, EmuLoader counts the play, notes the date and time, and adds the time it ran to the
@@ -476,6 +505,11 @@ file as the original, so both programs add to the same totals.</p>
   out of the dates and totals.</li>
 </ul>
 <p>Total playtime reads like <code>01:02:05</code>, or <code>1 day, 02:56:40</code> after 24 hours.</p>
+<p><b>If the play history can't be saved</b> (another program has the file open, or its folder can't be written
+to), EmuLoader says so when the game ends. The message names the game, how long you played, the file and the reason.
+The play still shows in the games list until EmuLoader closes, but it isn't kept after that. When the file is
+there but can't be read, EmuLoader never writes over it, so your other games' history isn't lost. Reset Selected
+Games Info says so too, and changes nothing.</p>
 
 <h2 id="export">Exporting the games list</h2>
 <p>Menu Options &gt; Games List &gt; Export MAME and Arcade Games List writes the games list to a text file. Choose a
@@ -671,6 +705,9 @@ that some MAME builds give on a normal exit.</p>
 emulator and MAME's full command line, with a warning when ROMs are missing. Run runs it; Cancel doesn't.
 Tick "Don't Show This Again" to turn the menu item off.</p>
 <p>While a game runs, EmuLoader minimizes itself unless Settings &gt; General &gt; Don't Minimize EmuLoader When Running Games is on.
+If you close EmuLoader while a game runs (from the taskbar, say), the game goes on: EmuLoader's window goes, and it closes
+once the game ends and its play is counted, so MAME still saves its NVRAM, high scores and settings. Starting EmuLoader again
+before then brings its window back.
 <span class="tag diff">Different</span> "Hide Command Prompt Box &gt; Run Game" hides only MAME's console
 window. The original hid MAME completely, which broke windowed mode.</p>
 
@@ -788,6 +825,11 @@ buttons. The category you choose is remembered (<code>ini_files\screenshot_layou
 </table></div>
 <p>Snapshots, titles, marquees, flyers, cabinets, control panels and covers can also be <code>.jpg</code>.
 The other categories are PNG only, as in the original.</p>
+<p>File names inside zip files are read as the zip says they're written: as UTF-8 when it marks them so, and
+otherwise in the US DOS character set (code page 437) that older zip programs used, such as PKZIP, early WinZip
+and Windows' own zip folders before Windows 11. Some of those programs also store a UTF-8 copy of each name, which
+is used when it's there. So accented names in an old zip are found and shown correctly. A zip made by Windows set
+to a language with another DOS character set, Japanese for example, can still show some names wrongly.</p>
 <ul>
   <li><b>Clones</b>: when a clone has no picture, the parent's is shown, unless you turn off
   Display Parent Images in the right-click menu.</li>
@@ -1368,6 +1410,16 @@ Add To Favorites=Zu Favoriten hinzufügen</code></pre></li>
     them.</li>
   </ul>
   Leave both empty for the usual fonts.</li>
+  <li><b>Right to left</b>: in a right-to-left language (Arabic, Hebrew, Persian, Urdu ...), EmuLoader's windows
+  are shown mirrored, with menus, tool bars and the controls in each window running from the right. It follows the
+  file's language, from its name (<code>ar.ini</code>, <code>he.ini</code>) or its <code>Locale=</code>. <code>Direction=RTL</code> under
+  <code>[Language]</code> asks for it in any file, and <code>Direction=LTR</code> turns it off; the template's
+  <code>Direction=</code> line is empty, which follows the language. Text left in English
+  (lines not translated yet, game names, file names) keeps its left-to-right order and punctuation. What
+  EmuLoader draws itself is mirrored too: the Grouped view's title rows and clone indent, the Small Icons and
+  Tiles views, the splash screen's progress bar and texts, and the picture panels' "not found" message and hover
+  box. A setting that names a side keeps it: <b>Left Align Icons</b> for thumbnails, the hover box's corner,
+  and the splash screen's version where you dragged it.</li>
   <li>The code keeps file names to plain letters, which every zip tool and Windows version reads correctly;
   users only ever see the <code>Name=</code> line. A setting made with an older file name (such as
   <code>French</code>) still finds the file.</li>
@@ -1376,6 +1428,14 @@ Add To Favorites=Zu Favoriten hinzufügen</code></pre></li>
   partial translation works. A <code>[Common]</code> section translates a text everywhere at once.</li>
   <li><code>\n</code> is a new line. Keep <code>%1</code>, <code>%2</code>, ... and HTML such as
   <code>&lt;b&gt;</code> as they are; they're filled in by the program. Save the file as UTF-8.</li>
+  <li><span class="tag new">New</span> <b>Counted texts</b>, such as <code>%1 games</code>, change with the number in
+  many languages: Russian has 1 игра, 2 игры, 5 игр. Their lines are marked <code>; Counted</code>, and take one
+  form for each group of numbers the language has, separated by <code>|</code>:
+  <pre><code>%1 games=%1 игра|%1 игры|%1 игр</code></pre>
+  The order is English's and German's (1 | other numbers), French's (0 and 1 | 2 and more), Russian's (1, 21, 31
+  ... | 2-4, 22-24 ... | 0, 5-20, 25 ...), and so on; the top of <code>English.ini</code> lists them, and in a file
+  named for its language (<code>ru.ini</code>) the comment above each counted line gives that language's order. A
+  translation with one form is used for every number. <code>\|</code> is a bar that's part of the text.</li>
   <li><b>After an update</b>: <code>tools/make_language_template.py lang\de.ini</code> (in the source
   package) adds the new texts to a translation and keeps what's already translated. A text that moved
   to another window keeps its translation. Files made with the earlier section names
@@ -1383,7 +1443,9 @@ Add To Favorites=Zu Favoriten hinzufügen</code></pre></li>
   with the new names.</li>
   <li>Not translated, on purpose: MAME option values (they're written to <code>mame.ini</code>), game titles and
   manufacturers (they come from MAME), and this guide and the original's text files.</li>
-  <li>An example translation, <code>lang\fr.ini</code> (French), is included.</li>
+  <li>Translations included: French (<code>lang\fr.ini</code>), Hungarian (<code>lang\hu.ini</code>) and Japanese
+  (<code>lang\ja.ini</code>). They're new, so corrections from people who speak these languages are welcome
+  (on the Issues page). Names, links and abbreviations stay in English.</li>
   <li><b>English (UK)</b>: EmuLoader's texts are in US English (color, gray, center, favorites, customize).
   <code>lang\en_GB.ini</code> gives them in British spelling (colour, grey, centre, favourites, customise). A clean
   install on a British English Windows picks it; others choose English (UK) in Settings &gt; General &gt;
@@ -1391,8 +1453,9 @@ Add To Favorites=Zu Favoriten hinzufügen</code></pre></li>
 </ul>
 
 <h3 id="language-length">Long translations</h3>
-<p>The windows keep the original's fixed layouts, so a translation much longer than the English (German
-often runs about a third longer) may not fit everywhere. EmuLoader helps where it can:</p>
+<p>Most windows grow to fit their texts, so a translation longer than the English (German often runs about
+a third longer) still fits. The main window keeps its size and sizes its tool bar captions, search label and
+status bar to their texts. Where a text still has a fixed place, EmuLoader helps where it can:</p>
 <ul>
   <li><b>Labels and check boxes widen</b> into the empty space beside them, up to the next control or the
   edge of their box. They never grow over another control.</li>
@@ -1404,9 +1467,9 @@ often runs about a third longer) may not fit everywhere. EmuLoader helps where i
 </ul>
 <h3>Checking a translation</h3>
 <p><b>Checking a translation</b>: <code>langcheck.exe</code>, next to <code>EmuLoader-ReLoaded.exe</code>, builds the
-windows whose places are fixed (the main window and MAME Settings) in English and with the translation, and lists
-each text that is too long (the other windows grow to fit their texts), with the pixels it
-needs and has. Run it from a command prompt in the EmuLoader folder:</p>
+windows whose texts keep a fixed place (the main window, its picture selectors and MAME Settings) in English and
+with the translation, and lists each text that is too long (the other windows grow to fit their texts), with the
+pixels it needs and has. Run it from a command prompt in the EmuLoader folder:</p>
 <pre><code>langcheck lang\de.ini
 langcheck lang\de.ini --grab pictures</code></pre>
 <p><code>--grab</code> also saves a picture of each window with the translation in the folder
@@ -1533,7 +1596,9 @@ you or your games is sent.</p>
 <p>When there's a newer version, the Update Available window shows what's new in it, and you choose how to get it:</p>
 <ul>
   <li><b>Install Update</b>: EmuLoader downloads the new version, checks that the download is complete and
-  undamaged, puts the new files in its folder and restarts on the new version. Your settings, games lists, favorites
+  undamaged (against the checksum GitHub gives for it), puts the new files in its folder and restarts on the new
+  version. If GitHub gives no checksum, EmuLoader says it can't check the download and asks before going on:
+  <b>OK</b> installs it anyway, and <b>Cancel</b> (the default) changes nothing. Your settings, games lists, favorites
   and the rest of your data stay as they are: only the program's files are replaced. The version it replaced is kept
   in the <code>previous-version</code> folder (only the last one), with a note saying which version it is; to go back,
   close EmuLoader and copy those files over the ones in the program folder.</li>

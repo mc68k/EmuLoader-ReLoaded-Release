@@ -76,6 +76,10 @@ struct ZipAdd {
 // was). added: the files that went in. Returns "" or what went wrong.
 QString addToZip(const QString& zip, const QVector<ZipAdd>& files, bool replace,
                  const std::function<bool(int, int)>& progress = {}, QStringList* added = nullptr);
+// An entry's name as one file name, for a file of its own in a folder: the folders in it
+// ("snap/pacman.png", or "snap\pacman.png" as some tools write them) and a drive's colon become
+// spaces, so it can't name a file anywhere else.
+QString flatName(const QString& entry);
 // Unzip: the zip's files into `folder` (subfolders made). replace: over files already there (else
 // they're skipped). written: the files written. Returns "" or what went wrong.
 QString extractZip(const QString& zip, const QString& folder, bool replace,

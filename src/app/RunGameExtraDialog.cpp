@@ -1,3 +1,4 @@
+#include "SizeText.h"
 #include "RunGameExtraDialog.h"
 
 #include "RecycleBin.h"
@@ -34,17 +35,6 @@ enum Role { FolderRole = Qt::UserRole + 1, SortRole, FileRole };
 enum Column { NameCol, SizeCol, DateCol, FolderCol };
 
 // GetSizeType
-QString sizeText(qint64 bytes) {
-    if (bytes < 1024) return RunGameExtraDialog::tr("%1 Bytes").arg(bytes);
-    static const char* units[] = {"KB", "MB", "GB"};
-    double v = bytes;
-    int u = -1;
-    while (v >= 1024 && u < 2) { v /= 1024; ++u; }
-    QString s = QLocale().toString(v, 'f', 2);
-    QChar dp = QLocale().decimalPoint().at(0);
-    while (s.contains(dp) && (s.endsWith('0') || s.endsWith(dp))) s.chop(1);
-    return s + " " + units[u];
-}
 
 QString withSlash(const QString& folder) {
     QString f = QDir::cleanPath(folder);

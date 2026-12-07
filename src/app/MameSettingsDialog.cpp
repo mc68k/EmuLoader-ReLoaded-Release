@@ -579,8 +579,14 @@ bool MameSettingsDialog::save(QString* error) {
             out.set(k, old.get(k)); // keep options this dialog doesn't edit
         }
     }
-    QFile::remove(path);
-    if (out.empty()) return true;
+    // nothing differs: no file; else written over in one go (the old one kept if it can't be)
+    if (out.empty()) {
+        if (QFileInfo::exists(path) && !QFile::remove(path)) {
+            if (error) *error = FileProblem::cantSaveText(path);
+            return false;
+        }
+        return true;
+    }
     if (!out.save(path)) {
         if (error) *error = FileProblem::cantSaveText(path);
         return false;

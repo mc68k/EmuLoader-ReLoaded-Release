@@ -1,5 +1,7 @@
 #include "Language.h"
 
+#include "Plurals.h"
+
 #include "ScriptFonts.h"
 
 #include <QApplication>
@@ -12,6 +14,7 @@
 #include <QMap>
 #include <QRegularExpression>
 #include <QDialog>
+#include <QGuiApplication>
 #include <QDialogButtonBox>
 #include <QLabel>
 #include <QListWidget>
@@ -40,6 +43,10 @@ QString LanguageFile::escape(const QString& s, bool key) {
     return out;
 }
 
+// \| in a translation: a | that's text, kept apart from the | between a counted text's forms
+// until the form is chosen (a character no translation has: one of Unicode's private ones)
+static const QChar kBar(0xF8FF);
+
 QString LanguageFile::unescape(const QString& s) {
     QString out;
     out.reserve(s.size());
@@ -53,6 +60,7 @@ QString LanguageFile::unescape(const QString& s) {
         QChar n = s[++i];
         if (n == 'n') out += '\n';
         else if (n == 't') out += '\t';
+        else if (n == '|') out += kBar; // (a | that doesn't part a counted text's forms)
         else out += n; // \\ \= \; \[ and "\ "
     }
     return out;
@@ -88,6 +96,7 @@ static void parse(const QString& file, const std::function<void(const QString&, 
 
 LanguageFile::Info LanguageFile::readInfo(const QString& file) {
     Info i;
+    QString direction;
     i.file = file;
     i.id = QFileInfo(file).completeBaseName();
     // only the [Language] section, near the top: a whole translation is several hundred KB, and the
@@ -112,11 +121,14 @@ LanguageFile::Info LanguageFile::readInfo(const QString& file) {
             else if (k == "Locale") i.locale = v;
             else if (k == "Font") i.font = v.trimmed();
             else if (k == "FontSize") i.fontSize = ScriptFonts::parseSize(v);
+            else if (k == "Direction") direction = v.trimmed().toUpper();
         }
     }
     // Files are named by language code (de.ini, pt_BR.ini): then Locale= may be left out.
     static const QRegularExpression code("^[a-z]{2,3}([_-][A-Z]{2})?$");
     if (i.locale.isEmpty() && code.match(i.id).hasMatch()) i.locale = i.id;
+    i.rightToLeft = direction == "RTL" ||
+                    (direction != "LTR" && !i.locale.isEmpty() && QLocale(i.locale).textDirection() == Qt::RightToLeft);
     if (i.name.isEmpty() && !i.locale.isEmpty()) {
         QString n = QLocale(i.locale).nativeLanguageName();
         if (!n.isEmpty()) i.name = n.left(1).toUpper() + n.mid(1);
@@ -154,7 +166,7 @@ bool LanguageFile::load(const QString& file) {
     if (!QFileInfo::exists(file)) return false;
     info_ = readInfo(file);
     parse(file, [this](const QString& sec, const QString& k, const QString& v) {
-        if (sec != "Language" && !v.isEmpty()) texts_[sec].insert(k, v);
+        if (sec != "Language" && !v.isEmpty()) texts_[sec].insert(QString(k).replace(kBar, QLatin1Char('|')), v); // (\| in a key: a bar)
     });
     return true;
 }
@@ -174,7 +186,22 @@ static QString sectionOf(const QString& ctx) {
     return map.value(ctx, ctx);
 }
 
-QString LanguageFile::translate(const char* context, const char* sourceText, const char*, int) const {
+// A counted text (trp: n >= 0): its forms are parted by |, one for each group of numbers the
+// language has (Plurals.h), in the order pluralHint gives; a translation with one form is for
+// every count, and a count past the forms given takes the last one.
+QString LanguageFile::translate(const char* context, const char* sourceText, const char* disambiguation, int n) const {
+    QString t = lookUp(context, sourceText);
+    if (t.isEmpty()) return t;
+    if (n >= 0 && t.contains('|')) {
+        const QStringList forms = t.split('|');
+        t = forms.value(std::min(int(forms.size()) - 1, pluralForm(info_.locale.isEmpty() ? info_.id : info_.locale, n)));
+    }
+    Q_UNUSED(disambiguation);
+    t.replace(kBar, QLatin1Char('|'));
+    return t;
+}
+
+QString LanguageFile::lookUp(const char* context, const char* sourceText) const {
     if (!sourceText || !*sourceText) return {};
     QString src = QString::fromUtf8(sourceText);
     QString ctx = QString::fromUtf8(context);
@@ -238,12 +265,16 @@ QString installLanguage(const QString& id, const QStringList& folders, const QSt
             // Qt's own texts (standard buttons, file and color dialogs).
             auto* qt = new QTranslator;
             QStringList dirs{qtTranslationsDir, QLibraryInfo::path(QLibraryInfo::TranslationsPath)};
+            bool installed = false;
             for (const QString& d : dirs)
                 if (qt->load(QLocale(i.locale), "qtbase", "_", d)) {
-                    QCoreApplication::installTranslator(qt);
+                    installed = QCoreApplication::installTranslator(qt);
                     break;
                 }
+            if (!installed) delete qt; // (none for this language)
         }
+        // right to left for Hebrew, Arabic... (set, so Qt's own texts don't decide it)
+        QGuiApplication::setLayoutDirection(i.rightToLeft ? Qt::RightToLeft : Qt::LeftToRight);
         return i.id;
     }
     installFonts({}, {}, 0);

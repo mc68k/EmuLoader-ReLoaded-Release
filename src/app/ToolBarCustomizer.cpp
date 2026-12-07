@@ -1,4 +1,5 @@
 #include "ToolBarCustomizer.h"
+#include "FlowLayout.h"
 
 #include "SettingsLayout.h"
 #include "WinIni.h"
@@ -140,7 +141,13 @@ ToolBarCustomizer::ToolBarCustomizer(const Input& in, QWidget* parent) : QWidget
     auto syncDelete = [this, del] { del->setEnabled(savedPresets().contains(presets_->currentData().toString())); };
     connect(presets_, &QComboBox::currentIndexChanged, this, syncDelete);
     Group presets(tr("Presets"));
-    presets.line({presets_, save, del})
+    // the list and its buttons on one line; in a narrow window the buttons go on to a second
+    auto* presetRow = new QWidget;
+    auto* flow = new FlowLayout(presetRow);
+    flow->setContentsMargins(0, 0, 0, 0);
+    presets_->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+    for (QWidget* w : {(QWidget*)presets_, (QWidget*)save, (QWidget*)del}) flow->addWidget(w);
+    presets.wide(presetRow)
         .text(hint(tr("Default is the original's buttons with MAME Problems and the Guide at the right end. Original is the order of "
                       "EmuLoader 8.9.4. Save your own arrangements to switch between them.")));
 
@@ -288,9 +295,11 @@ void ToolBarCustomizer::setOrder(const QStringList& order) {
 }
 
 int ToolBarCustomizer::gapAt(const QPoint& pos) const {
+    // before the first button whose first half (its right half, right to left) the mouse is over or before
+    const bool rtl = bar_->isRightToLeft();
     for (int i = 0; i < bar_->count(); ++i) {
         const QRect r = bar_->visualItemRect(bar_->item(i));
-        if (pos.x() < r.center().x()) return i;
+        if (rtl ? pos.x() > r.center().x() : pos.x() < r.center().x()) return i;
     }
     return bar_->count();
 }
@@ -356,7 +365,8 @@ void ToolBarCustomizer::dragTo(const QPoint& global) {
         int x = 2;
         if (bar_->count()) {
             const QRect r = bar_->visualItemRect(bar_->item(std::min(gap, bar_->count() - 1)));
-            x = gap < bar_->count() ? r.left() : r.right();
+            const bool before = gap < bar_->count(); // (before that button, or after the last)
+            x = before != bar_->isRightToLeft() ? r.left() : r.right();
         }
         marker_->setGeometry(std::max(0, x - 1), 4, 3, bar_->viewport()->height() - 8);
         marker_->show();

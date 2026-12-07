@@ -3,6 +3,8 @@
 // says what kind of problem it was; EmuLoader reads both while the game runs (runGame) and shows
 // them here once the game has ended. The status bar keeps its short line too.
 #include "MainWindow.h"
+#include <QRegularExpression>
+#include "Plurals.h"
 #include "ElWidgets.h"
 #include "ui_FormMain.h"
 
@@ -221,7 +223,8 @@ void MainWindow::hideGameNotice() {
 
 void MainWindow::noteGameWarnings(const QString& title, const QString& name, const GameAttempt& attempt) {
     QLabel* status = ui_->StatusBar_GamesGameName;
-    auto* link = status->findChild<WarningsLink*>("GameWarningsLink");
+    // (found as a QObject: WarningsLink is a plain event filter, and newer Qt allows findChild only for classes with Q_OBJECT)
+    auto* link = static_cast<WarningsLink*>(status->findChild<QObject*>("GameWarningsLink", Qt::FindDirectChildrenOnly));
     if (!link) {
         link = new WarningsLink;
         link->setParent(status);
@@ -232,8 +235,9 @@ void MainWindow::noteGameWarnings(const QString& title, const QString& name, con
     for (const QString& l : attempt.message.split('\n'))
         if (!l.trimmed().isEmpty()) ++lines;
     const QString game = title.isEmpty() ? name : title;
-    link->note = lines == 1 ? tr("%1: %2 reported 1 problem. Click here to see it.").arg(game, attempt.emulator)
-                            : tr("%1: %2 reported %3 problems. Click here to see them.").arg(game, attempt.emulator).arg(lines);
+    link->note = trp("%1: %2 reported %3 problems. Click here to see them.", "%1: %2 reported %3 problem. Click here to see it.", lines)
+                      .arg(game, attempt.emulator)
+                      .arg(lines);
     link->show = [this, title, name, attempt] { showGameFailed(title, name, attempt, true); };
     link->tip = tr("Click to see what %1 reported.").arg(attempt.emulator);
     status->setText(link->note);
@@ -246,7 +250,11 @@ void MainWindow::noteGameWarnings(const QString& title, const QString& name, con
     const bool again = b->property("elActive").toBool() && b->property("elNote").toString() == link->note;
     problemsShow_ = link->show;
     b->setProperty("elNote", link->note);
-    b->setToolTip(link->note.section(". ", 0, 0) + ".\n" + tr("Click to see what %1 reported; right-click to dismiss.").arg(attempt.emulator));
+    // (the note's first sentence: up to ". ", or a Japanese or Chinese full stop)
+    static const QRegularExpression sentenceEnd("\\.\\s|\u3002");
+    const QRegularExpressionMatch end = sentenceEnd.match(link->note);
+    const QString first = end.hasMatch() ? link->note.left(end.capturedStart()) + end.captured().trimmed() : link->note;
+    b->setToolTip(first + "\n" + tr("Click to see what %1 reported; right-click to dismiss.").arg(attempt.emulator));
     if (again) return; // (said twice: once now, once after the list is put back)
     b->setProperty("elActive", true);
     b->setProperty("elSeen", false);

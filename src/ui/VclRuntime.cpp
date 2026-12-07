@@ -127,6 +127,123 @@ static AlignFilter* filter() {
     return f;
 }
 
+// The original's docking (Align: alTop, alBottom, alLeft, alRight, alClient) and anchors as a Qt
+// layout: Qt places a container's controls when it's resized, or when one of them is shown,
+// hidden or changes its size, by relayout() - the same places as before, and none of the
+// container's own sizes (Qt's minimum and maximum) are touched. It holds no items: the controls
+// it places are the container's children with a design (vclDesignW).
+class AlignLayout : public QLayout {
+public:
+    explicit AlignLayout(QWidget* parent) : QLayout(parent) {
+        setContentsMargins(0, 0, 0, 0);
+        setSizeConstraint(QLayout::SetNoConstraint);
+    }
+    void addItem(QLayoutItem* item) override { delete item; }
+    QLayoutItem* itemAt(int) const override { return nullptr; }
+    QLayoutItem* takeAt(int) override { return nullptr; }
+    int count() const override { return 0; }
+    QSize sizeHint() const override { return parentWidget() ? parentWidget()->size() : QSize(); }
+    QSize minimumSize() const override { return {0, 0}; }
+    bool isEmpty() const override { return false; } // (so Qt places it)
+    // A resize places the controls at once; a control shown or hidden (Qt asks at once, the
+    // original a moment later) when the program is done with it, as the program's code expects:
+    // it often shows a control and then puts it where it goes.
+    void setGeometry(const QRect& r) override {
+        QLayout::setGeometry(r);
+        QWidget* w = parentWidget();
+        if (!w) return;
+        // (the first time is when the layout is made: the program places the controls itself then,
+        // with relayout(), once it has added them all)
+        const bool first = placedFor_.isNull();
+        if (r != placedFor_ && !first) {
+            placedFor_ = r;
+            placeKids(w);
+        } else if (!pending_) {
+            placedFor_ = r;
+            pending_ = true;
+            QMetaObject::invokeMethod(
+                this, [this] {
+                    pending_ = false;
+                    if (QWidget* p = parentWidget()) placeKids(p);
+                },
+                Qt::QueuedConnection);
+        }
+    }
+    static void placeKids(QWidget* c);
+
+private:
+    QRect placedFor_;
+    bool pending_ = false;
+};
+
+// Inside a window that docks with Qt layouts (useQtDocking: the main window)
+static bool inQtDocking(const QWidget* c) {
+    return c && c->window()->property("vclQtDocking").toBool(); // (not a dialog the window owns)
+}
+
+// Mirrored: a right-to-left container in a window that docks with Qt layouts. The place a
+// control was put at is kept (vclLogical, with the container's width then), so reading it back
+// gives the same place even after the container has been resized and before it's placed again.
+static bool mirrored(const QWidget* p) { return p && p->isRightToLeft() && inQtDocking(p); }
+
+static QRect mirror(const QRect& r, int width) {
+    return QRect(width - r.x() - r.width(), r.y(), r.width(), r.height());
+}
+
+void put(QWidget* w, const QRect& r) {
+    QWidget* p = w->parentWidget();
+    if (!mirrored(p)) { w->setGeometry(r); return; }
+    w->setProperty("vclLogical", r);
+    w->setProperty("vclMirrorW", p->width());
+    w->setGeometry(mirror(r, p->width()));
+}
+
+QRect logical(const QWidget* w) {
+    QWidget* p = w->parentWidget();
+    if (!mirrored(p)) return w->geometry();
+    const QVariant l = w->property("vclLogical");
+    if (!l.isValid()) return w->geometry(); // (not put yet: where it was designed)
+    const int pw = w->property("vclMirrorW").toInt();
+    if (mirror(l.toRect(), pw) == w->geometry()) return l.toRect();
+    return mirror(w->geometry(), p->width()); // (moved since by setGeometry)
+}
+
+// A container that docks its controls: by the event filter, or in a window that docks with Qt
+// layouts by an AlignLayout (not one with a layout of its own already, as a stacked widget)
+static void dock(QWidget* c) {
+    if (!inQtDocking(c)) {
+        if (!c->property("vclHasFilter").toBool()) {
+            c->installEventFilter(filter());
+            c->setProperty("vclHasFilter", true);
+        }
+        return;
+    }
+    c->removeEventFilter(filter());
+    if (c->layout()) {
+        if (!dynamic_cast<AlignLayout*>(c->layout()) && !c->property("vclHasFilter").toBool()) {
+            c->installEventFilter(filter());
+            c->setProperty("vclHasFilter", true);
+        }
+        return;
+    }
+    new AlignLayout(c);
+    c->setProperty("vclHasFilter", true); // (it needs none)
+}
+
+void useQtDocking(QWidget* window) {
+    window->setProperty("vclQtDocking", true);
+    QList<QWidget*> all{window};
+    all += window->findChildren<QWidget*>();
+    for (QWidget* w : all)
+        if (w->property("vclHasFilter").toBool() && !laidOut(w)) dock(w);
+}
+
+// A container laid out by Qt's rows and columns from now on: the docking goes
+static void undock(QWidget* c) {
+    c->removeEventFilter(filter());
+    if (auto* a = dynamic_cast<AlignLayout*>(c->layout())) delete a;
+}
+
 static QRect clientRect(QWidget* c) {
     QRect r = c->rect();
     QString cls = str(c, "vclClass");
@@ -153,24 +270,24 @@ static QString fullText(const QWidget* w, const QString& current) {
 // The free space beside a control, up to the next control on the same row or the container's edge:
 // to the right of its left edge, or to the left of its right edge.
 static int freeRight(QWidget* w) {
-    QRect g = w->geometry();
+    QRect g = logical(w);
     int right = clientRect(w->parentWidget()).right();
     for (QObject* o : w->parentWidget()->children()) {
         auto* s = qobject_cast<QWidget*>(o);
         if (!s || s == w || s->isWindow() || !str(s, "vclAlign").isEmpty()) continue;
-        QRect r = s->geometry();
+        QRect r = logical(s);
         if (r.left() > g.left() + 2 && r.top() < g.bottom() && r.bottom() > g.top()) right = std::min(right, r.left() - 3);
     }
     return right;
 }
 
 static int freeLeft(QWidget* w) {
-    QRect g = w->geometry();
+    QRect g = logical(w);
     int left = clientRect(w->parentWidget()).left();
     for (QObject* o : w->parentWidget()->children()) {
         auto* s = qobject_cast<QWidget*>(o);
         if (!s || s == w || s->isWindow() || !str(s, "vclAlign").isEmpty()) continue;
-        QRect r = s->geometry();
+        QRect r = logical(s);
         if (r.right() < g.right() - 2 && r.top() < g.bottom() && r.bottom() > g.top()) left = std::max(left, r.right() + 3);
     }
     return left;
@@ -187,7 +304,7 @@ static void autoSize(QLabel* l) {
     if (full.isEmpty()) return;
     if (!l->property("vclOrigW").isValid()) l->setProperty("vclOrigW", l->property("vclDesignW").toInt());
     int orig = l->property("vclOrigW").toInt();
-    QRect g = l->geometry();
+    QRect g = logical(l);
     Qt::Alignment a = l->alignment();
     // Don't grow over the neighbors: a text that still doesn't fit is shortened with "…"
     // (elideLongTexts), never drawn under another control.
@@ -202,7 +319,7 @@ static void autoSize(QLabel* l) {
     int x = g.x();
     if (a & Qt::AlignRight) x = g.right() + 1 - w;
     else if (a & Qt::AlignHCenter) x = g.x() + (g.width() - w) / 2;
-    l->setGeometry(x, g.y(), w, g.height());
+    put(l, QRect(x, g.y(), w, g.height()));
     l->setProperty("vclDesignX", l->property("vclDesignX").toInt() + (x - g.x()));
     l->setProperty("vclDesignW", w);
 }
@@ -229,19 +346,23 @@ static void growButton(QAbstractButton* b) {
         };
         need += width(full) - width(b->text());
     }
-    QRect g = b->geometry();
+    QRect g = logical(b);
     int w = orig;
     if (need > orig) {
         int right = freeRight(b);
         w = std::max(orig, std::min(need, right - g.left() + 1));
     }
     if (w == g.width()) return;
-    b->resize(w, g.height());
+    put(b, QRect(g.topLeft(), QSize(w, g.height())));
     b->setProperty("vclDesignW", w);
 }
 
 void relayout(QWidget* c) {
     if (!c || laidOut(c)) return; // (its layout places its controls)
+    AlignLayout::placeKids(c);
+}
+
+void AlignLayout::placeKids(QWidget* c) {
     QRect client = clientRect(c);
     QList<QWidget*> kids;
     for (QObject* o : c->children())
@@ -257,32 +378,34 @@ void relayout(QWidget* c) {
             if (!w->isHidden() && str(w, "vclAlign") == al) v.append(w);
         return v;
     };
-    // VCL order: top, bottom, left, right, client - each sorted by position.
+    // VCL order: top, bottom, left, right, client - each sorted by position. All as designed
+    // (left to right): put() mirrors them in a right-to-left window.
+    const bool mirror = mirrored(c);
     auto tops = aligned("alTop");
     std::stable_sort(tops.begin(), tops.end(), [](QWidget* a, QWidget* b) { return a->y() < b->y(); });
     for (QWidget* w : tops) {
-        w->setGeometry(client.left(), client.top(), client.width(), w->height());
+        put(w, QRect(client.left(), client.top(), client.width(), w->height()));
         client.setTop(client.top() + w->height());
     }
     auto bottoms = aligned("alBottom");
     std::stable_sort(bottoms.begin(), bottoms.end(), [](QWidget* a, QWidget* b) { return a->y() > b->y(); });
     for (QWidget* w : bottoms) {
-        w->setGeometry(client.left(), client.bottom() + 1 - w->height(), client.width(), w->height());
+        put(w, QRect(client.left(), client.bottom() + 1 - w->height(), client.width(), w->height()));
         client.setBottom(client.bottom() - w->height());
     }
     auto lefts = aligned("alLeft");
-    std::stable_sort(lefts.begin(), lefts.end(), [](QWidget* a, QWidget* b) { return a->x() < b->x(); });
+    std::stable_sort(lefts.begin(), lefts.end(), [](QWidget* a, QWidget* b) { return logical(a).x() < logical(b).x(); });
     for (QWidget* w : lefts) {
-        w->setGeometry(client.left(), client.top(), w->width(), client.height());
+        put(w, QRect(client.left(), client.top(), w->width(), client.height()));
         client.setLeft(client.left() + w->width());
     }
     auto rights = aligned("alRight");
-    std::stable_sort(rights.begin(), rights.end(), [](QWidget* a, QWidget* b) { return a->x() > b->x(); });
+    std::stable_sort(rights.begin(), rights.end(), [](QWidget* a, QWidget* b) { return logical(a).x() > logical(b).x(); });
     for (QWidget* w : rights) {
-        w->setGeometry(client.right() + 1 - w->width(), client.top(), w->width(), client.height());
+        put(w, QRect(client.right() + 1 - w->width(), client.top(), w->width(), client.height()));
         client.setRight(client.right() - w->width());
     }
-    for (QWidget* w : aligned("alClient")) w->setGeometry(client);
+    for (QWidget* w : aligned("alClient")) put(w, client);
 
     // Anchors for non-aligned controls, relative to the parent's design size.
     int pw0 = c->property("vclDesignCW").isValid() ? c->property("vclDesignCW").toInt() : c->width();
@@ -293,7 +416,10 @@ void relayout(QWidget* c) {
         if (!al.isEmpty() && al != "alNone") continue;
         QString an = str(w, "vclAnchors");
         if (an.isEmpty()) an = "akLeft,akTop";
-        if (an == "akLeft,akTop" && dw == 0 && dh == 0) continue;
+        if (an == "akLeft,akTop" && dw == 0 && dh == 0) {
+            if (mirror) put(w, logical(w)); // (where it is, mirrored for the container's width now)
+            continue;
+        }
         bool l = an.contains("akLeft"), r = an.contains("akRight"), t = an.contains("akTop"), b = an.contains("akBottom");
         int x0 = w->property("vclDesignX").toInt(), y0 = w->property("vclDesignY").toInt();
         int w0 = w->property("vclDesignW").toInt(), h0 = w->property("vclDesignH").toInt();
@@ -304,13 +430,14 @@ void relayout(QWidget* c) {
         if (t && b) hh = h0 + dh;
         else if (b) y = y0 + dh;
         else if (!t) y = y0 + dh / 2;
-        w->setGeometry(x, y, std::max(0, ww), std::max(0, hh));
+        put(w, QRect(x, y, std::max(0, ww), std::max(0, hh)));
     }
 }
 
 static void rememberDesign(QWidget* w) {
-    w->setProperty("vclDesignX", w->x());
-    w->setProperty("vclDesignY", w->y());
+    const QRect g = logical(w);
+    w->setProperty("vclDesignX", g.x());
+    w->setProperty("vclDesignY", g.y());
     w->setProperty("vclDesignW", w->width());
     w->setProperty("vclDesignH", w->height());
     w->setProperty("vclDesignCW", w->width());
@@ -318,7 +445,7 @@ static void rememberDesign(QWidget* w) {
 }
 
 void place(QWidget* w, const QRect& r) {
-    w->setGeometry(r);
+    put(w, r);
     rememberDesign(w);
     // The container's anchor reference is its current size from now on, too.
     if (QWidget* p = w->parentWidget()) {
@@ -337,10 +464,7 @@ void reparent(QWidget* w, QWidget* newParent, const QPoint& pos) {
     w->setParent(newParent);
     place(w, QRect(pos, w->size()));
     if (!hidden) w->show();
-    if (!newParent->property("vclHasFilter").toBool()) {
-        newParent->installEventFilter(filter());
-        newParent->setProperty("vclHasFilter", true);
-    }
+    if (!newParent->property("vclHasFilter").toBool() || (inQtDocking(newParent) && !newParent->layout())) dock(newParent);
 }
 
 void setVisible(QWidget* w, bool visible) {
@@ -384,7 +508,7 @@ int ownRoom(QWidget* w);
 int textRoom(QWidget* w) {
     int room = ownRoom(w);
     if (QWidget* p = w->parentWidget()) {
-        int hidden = w->geometry().right() - p->contentsRect().right();
+        int hidden = logical(w).right() - p->contentsRect().right();
         if (hidden > 0) room -= hidden;
     }
     return room;
@@ -556,7 +680,7 @@ QWidget* replaceDesigned(QWidget* designed, QWidget* made) {
     if (made->parentWidget() != designed->parentWidget()) made->setParent(designed->parentWidget());
     for (const QByteArray& name : designed->dynamicPropertyNames())
         if (name.startsWith("vcl")) made->setProperty(name, designed->property(name));
-    made->setGeometry(designed->geometry());
+    put(made, logical(designed));
     made->stackUnder(designed);
     made->show();
     delete designed;
@@ -704,7 +828,7 @@ void apply(QWidget* form) {
         for (QObject* o : w->children())
             if (auto* k = qobject_cast<QWidget*>(o); k && k->property("vclClass").isValid()) { hasKids = true; break; }
         if (hasKids) {
-            w->installEventFilter(filter());
+            dock(w);
             relayout(w);
         }
     }
@@ -1035,7 +1159,7 @@ QLayout* cut(const QList<QWidget*>& ws, const QRect& box, int depth) {
 bool laidOut(const QWidget* c) { return c && c->property("vclLaidOut").toBool(); }
 
 void autoLayout(QWidget* c) {
-    if (!c || laidOut(c) || c->layout()) return;
+    if (!c || laidOut(c) || (c->layout() && !dynamic_cast<AlignLayout*>(c->layout()))) return;
     QList<QWidget*> kids;
     bool overlays = false;
     for (QObject* o : c->children())
@@ -1068,7 +1192,7 @@ void autoLayout(QWidget* c) {
             k->setSizePolicy(QSizePolicy::Minimum, QSizePolicy::Minimum);
         }
     }
-    c->removeEventFilter(filter());
+    undock(c);
     c->setProperty("vclLaidOut", true);
     if (kids.isEmpty()) return;
     // the container's own room: its client area (a panel's bevel, a group box's frame)
@@ -1097,7 +1221,7 @@ void setDataLabel(QWidget* w) {
 }
 
 void layoutForm(QWidget* form) {
-    if (!form || laidOut(form) || form->layout()) return;
+    if (!form || laidOut(form) || (form->layout() && !dynamic_cast<AlignLayout*>(form->layout()))) return;
     const int fw = form->property("vclDesignCW").isValid() ? form->property("vclDesignCW").toInt() : form->width();
     const int fh = form->property("vclDesignCH").isValid() ? form->property("vclDesignCH").toInt() : form->height();
     QList<QWidget*> tops, bottoms, lefts, rights, clients, loose;
@@ -1182,7 +1306,7 @@ void layoutForm(QWidget* form) {
         below = std::max(below, all.bottom() + 1);
         QRect r(left, top, right - left, below - top);
         r |= all; // (a control over a bar: kept whole)
-        area->setGeometry(r);
+        put(area, r);
         for (QWidget* w : loose) {
             const QRect d = designRect(w);
             const bool shown = !w->isHidden();
@@ -1214,7 +1338,7 @@ void layoutForm(QWidget* form) {
         bar(w, true);
         lay->addWidget(w);
     }
-    form->removeEventFilter(filter());
+    undock(form);
     form->setProperty("vclLaidOut", true);
     // the window as big as its contents needs (not smaller than designed); resizable with a fill area
     form->setMinimumSize(0, 0);

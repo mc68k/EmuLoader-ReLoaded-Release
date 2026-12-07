@@ -1,4 +1,5 @@
 #include "NightModeDialog.h"
+#include "FlowLayout.h"
 #include "FileProblem.h"
 
 #include "ElWidgets.h"
@@ -184,10 +185,13 @@ void NightModeDialog::buildPage() {
     };
     Group profiles(tr("Profile"), "NightModeProfilesBox");
     {
+        // the list and its buttons on one line; in a narrow window (or a longer language) the
+        // buttons go on to a second
         auto* row = new QWidget;
-        auto* h = new QHBoxLayout(row);
+        auto* h = new FlowLayout(row);
         h->setContentsMargins(0, 0, 0, 0);
-        h->addWidget(profiles_, 1);
+        profiles_->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+        h->addWidget(profiles_);
         for (QWidget* b : {(QWidget*)button("NightModeProfiles_ButtonUpdate", QStringLiteral("\u21BB"), tr("Read the profiles folder again")),
                            (QWidget*)button("NightModeProfiles_ButtonReload", tr("Reload"), tr("The profile's colors as saved")),
                            (QWidget*)button("NightModeProfiles_ButtonDefault", tr("Default All"), tr("Every color as it was at first")),

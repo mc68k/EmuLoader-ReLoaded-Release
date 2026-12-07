@@ -1,13 +1,29 @@
+#include "Bidi.h"
 #include "GamesListDelegate.h"
 #include "GamesModel.h"
 
 #include <QApplication>
+#include <algorithm>
+#include <climits>
 #include <QHeaderView>
 #include <QPainter>
 #include <QPainterPath>
+#include <QStyle>
 #include <QTreeView>
 
 namespace eld {
+
+// Right to left, a cell's parts go from its right edge: `ltr`, laid out from the left, mirrored
+// in `cell`
+static QRect fromStart(Qt::LayoutDirection d, const QRect& cell, const QRect& ltr) {
+    return QStyle::visualRect(d, cell, ltr);
+}
+
+// `r` with `by` pixels taken off its start (left, or right in a right-to-left window)
+static void cutStart(QRect& r, int by, Qt::LayoutDirection d) {
+    if (d == Qt::RightToLeft) r.setRight(r.right() - by);
+    else r.setLeft(r.left() + by);
+}
 
 GamesListDelegate::GamesListDelegate(QTreeView* view, GamesModel* model, GamesFilter* filter)
     : QStyledItemDelegate(view), view_(view), model_(model), filter_(filter) {}
@@ -17,11 +33,23 @@ int GamesListDelegate::favoriteSpace(const QModelIndex& index) const {
     return 18;
 }
 
-void GamesListDelegate::paintFavorite(QPainter* p, const QRect& cell, const QModelIndex& index) const {
+void GamesListDelegate::paintFavorite(QPainter* p, const QRect& cell, const QModelIndex& index, Qt::LayoutDirection d) const {
     const MameGame& g = model_->game(filter_->mapToSource(index).row());
     if (!model_->favorites().contains(g.key()) || favIcon_.isNull()) return;
-    QRect r(cell.left() + 2, cell.top() + (cell.height() - 14) / 2, 14, 14);
-    favIcon_.paint(p, r);
+    favIcon_.paint(p, fromStart(d, cell, QRect(cell.left() + 2, cell.top() + (cell.height() - 14) / 2, 14, 14)));
+}
+
+QRect GamesListDelegate::rowSpan(int top, int height) const {
+    const QHeaderView* h = view_->header();
+    int left = INT_MAX, right = INT_MIN;
+    for (int i = 0; i < h->count(); ++i) {
+        if (h->isSectionHidden(i)) continue;
+        const int x = h->sectionViewportPosition(i);
+        left = std::min(left, x);
+        right = std::max(right, x + h->sectionSize(i));
+    }
+    if (left > right) return QRect(-h->offset(), top, h->length(), height);
+    return QRect(left, top, right - left, height);
 }
 
 int GamesListDelegate::band(const QModelIndex& index) const {
@@ -34,7 +62,7 @@ QSize GamesListDelegate::sizeHint(const QStyleOptionViewItem& option, const QMod
 }
 
 // The group's title band: the parent's icon and title, its year and manufacturer, and a line to
-// the right edge, across the row.
+// the right edge, across the row (mirrored right to left: from the right, the line to the left edge).
 void GamesListDelegate::paintGroup(QPainter* p, const QStyleOptionViewItem& option, const QModelIndex& index) const {
     QHeaderView* h = view_->header();
     const QRect cell(option.rect.left(), option.rect.top(), option.rect.width(), GroupBand);
@@ -43,19 +71,22 @@ void GamesListDelegate::paintGroup(QPainter* p, const QStyleOptionViewItem& opti
     const MameGame& g = model_->game(filter_->mapToSource(index).row());
     const int pr = model_->rowOf(GamesModel::groupKey(g));
     const MameGame& parent = pr >= 0 ? model_->game(pr) : g;
-    const QRect row(-h->offset() + 4, cell.top(), h->length(), GroupBand);
+    const Qt::LayoutDirection d = option.direction;
+    const QRect span = rowSpan(cell.top(), GroupBand);
+    const QRect row = span.adjusted(4, 0, 0, 0); // (laid out from the left; fromStart() mirrors it)
+    const int vw = view_->viewport()->width();
     p->save();
     p->setClipRect(QRect(0, cell.top(), view_->viewport()->width(), GroupBand));
     const QIcon icon = model_->icon(parent);
     const int iy = row.top() + (GroupBand - 16) / 2 + 2;
-    icon.paint(p, QRect(row.left(), iy, 16, 16));
+    icon.paint(p, fromStart(d, span, QRect(row.left(), iy, 16, 16)));
     QFont f = option.font;
     f.setBold(true);
     p->setFont(f);
     p->setPen(groupText_);
     const QRect text(row.left() + 22, row.top() + 2, row.width() - 26, GroupBand - 2);
     const QString title = model_->title(parent);
-    p->drawText(text, Qt::AlignLeft | Qt::AlignVCenter, title);
+    p->drawText(fromStart(d, span, text), startAlign(d) | Qt::AlignVCenter, ownDirection(title, d));
     int x = text.left() + QFontMetrics(f).horizontalAdvance(title) + 8;
     QStringList more;
     if (!parent.year.isEmpty()) more << parent.year;
@@ -65,12 +96,18 @@ void GamesListDelegate::paintGroup(QPainter* p, const QStyleOptionViewItem& opti
         p->setFont(n);
         p->setPen(QColor(Qt::gray));
         const QString m = more.join(", ");
-        p->drawText(QRect(x, text.top(), text.right() - x, text.height()), Qt::AlignLeft | Qt::AlignVCenter, m);
+        p->drawText(fromStart(d, span, QRect(x, text.top(), text.right() - x, text.height())), startAlign(d) | Qt::AlignVCenter,
+                    ownDirection(m, d));
         x += QFontMetrics(n).horizontalAdvance(m) + 8;
     }
     const int ly = row.top() + 2 + (GroupBand - 2) / 2 + 1;
     p->setPen(groupLine_);
-    if (x < view_->viewport()->width() - 8) p->drawLine(x, ly, view_->viewport()->width() - 8, ly);
+    if (d == Qt::RightToLeft) {
+        const int from = span.left() + span.right() + 1 - x; // (x, mirrored in the row)
+        if (from > 8) p->drawLine(8, ly, from, ly);
+    } else if (x < vw - 8) {
+        p->drawLine(x, ly, vw - 8, ly);
+    }
     p->restore();
 }
 
@@ -95,6 +132,7 @@ bool GamesListDelegate::twoLineCaption(QStyleOptionViewItem* o, int minIconSize)
 void GamesListDelegate::initStyleOption(QStyleOptionViewItem* o, const QModelIndex& index) const {
     QStyledItemDelegate::initStyleOption(o, index);
     if (multiline_ && index.column() == GamesModel::Title) twoLineCaption(o, 32);
+    o->text = ownDirection(o->text, o->direction); // (English stays left to right in a right-to-left window)
 }
 
 void GamesListDelegate::paint(QPainter* p, const QStyleOptionViewItem& option, const QModelIndex& index) const {
@@ -113,14 +151,15 @@ void GamesListDelegate::paintCell(QPainter* p, const QStyleOptionViewItem& optio
         // clones indented by an icon's width (ReportViewFirstColumnIndent); the selection bar
         // still covers the whole row
         const int indent = view_->iconSize().width() + 4;
+        const QRect space = fromStart(option.direction, option.rect, QRect(option.rect.left(), option.rect.top(), indent, option.rect.height()));
         if (option.state & QStyle::State_Selected) {
             QStyleOptionViewItem bar(option);
-            bar.rect.setWidth(indent);
+            bar.rect = space;
             paintSelectionBar(p, bar, index);
         } else {
-            p->fillRect(QRect(option.rect.left(), option.rect.top(), indent, option.rect.height()), view_->palette().base());
+            p->fillRect(space, view_->palette().base());
         }
-        option.rect.setLeft(option.rect.left() + indent);
+        cutStart(option.rect, indent, option.direction);
     }
     QStyleOptionViewItem o(option);
     initStyleOption(&o, index);
@@ -130,9 +169,9 @@ void GamesListDelegate::paintCell(QPainter* p, const QStyleOptionViewItem& optio
             QStyledItemDelegate::paint(p, option, index);
             return;
         }
-        paintFavorite(p, option.rect, index);
+        paintFavorite(p, option.rect, index, option.direction);
         QStyleOptionViewItem rest(option);
-        rest.rect.setLeft(rest.rect.left() + fav);
+        cutStart(rest.rect, fav, option.direction);
         QStyledItemDelegate::paint(p, rest, index);
         return;
     }
@@ -145,8 +184,8 @@ void GamesListDelegate::paintCell(QPainter* p, const QStyleOptionViewItem& optio
 
     // The cell's icon and text on top, in the selection font color.
     if (fav) {
-        paintFavorite(p, o.rect, index);
-        o.rect.setLeft(o.rect.left() + fav);
+        paintFavorite(p, o.rect, index, o.direction);
+        cutStart(o.rect, fav, o.direction);
     }
     o.state &= ~(QStyle::State_Selected | QStyle::State_HasFocus);
     o.backgroundBrush = Qt::NoBrush;
@@ -166,8 +205,8 @@ void GamesListDelegate::paintSelectionBar(QPainter* p, const QStyleOptionViewIte
     int top = active ? (miss ? lm_.selMissTop : lm_.selTop) : lm_.selInactiveTop;
     int bottom = active ? (miss ? lm_.selMissBottom : lm_.selBottom) : lm_.selInactiveBottom;
     int frame = active ? (miss ? lm_.selMissFrame : lm_.selFrame) : lm_.selInactiveFrame;
-    QHeaderView* h = view_->header();
-    QRectF bar(-h->offset() + 0.5, o.rect.top() + 0.5, h->length() - 1.0, o.rect.height() - 1.0);
+    const QRect span = rowSpan(o.rect.top(), o.rect.height());
+    QRectF bar(span.left() + 0.5, o.rect.top() + 0.5, span.width() - 1.0, o.rect.height() - 1.0);
     QPainterPath path;
     if (lm_.selRoundCorners) path.addRoundedRect(bar, 4, 4);
     else path.addRect(bar);

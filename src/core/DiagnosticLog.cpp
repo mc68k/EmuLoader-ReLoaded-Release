@@ -29,6 +29,14 @@ State& state() {
 }
 
 thread_local bool inHandler = false;
+// Set while this thread holds the log's lock: a Qt warning raised meanwhile (by the file calls, or
+// by Qt asked for the session line) isn't logged, as logging it would wait for that lock forever.
+thread_local bool holdingLock = false;
+struct Locked {
+    QMutexLocker<QMutex> l;
+    explicit Locked(QMutex& m) : l(&m) { holdingLock = true; }
+    ~Locked() { holdingLock = false; }
+};
 
 // AppendLine: one line, its line ends shown as \r \n; the file moved to .1 past 5 MB
 QString append(State& s, const QString& category, const QString& message) {
@@ -62,7 +70,7 @@ const char* typeName(QtMsgType t) {
 // Qt's warnings go in the log too (and on to where they went before)
 void handler(QtMsgType type, const QMessageLogContext& ctx, const QString& msg) {
     State& s = state();
-    if (type != QtDebugMsg && !inHandler && enabled()) {
+    if (type != QtDebugMsg && !inHandler && !holdingLock && enabled()) {
         inHandler = true;
         write(QStringLiteral("qt"), QString("%1: %2").arg(typeName(type), msg) + (ctx.category && qstrcmp(ctx.category, "default") != 0 ? QString(" (%1)").arg(ctx.category) : QString()));
         inHandler = false;
@@ -84,7 +92,7 @@ void sessionLine(State& s) { // the first line of a session, once logging is on
 void open(const QString& file, const QString& version, bool preference, bool commandLine) {
     State& s = state();
     {
-        QMutexLocker l(&s.lock);
+        Locked l(s.lock);
         if (s.file != file) s.started = false; // another data folder: a new session line there
         s.file = file;
         s.version = version;
@@ -98,7 +106,7 @@ void open(const QString& file, const QString& version, bool preference, bool com
 
 void setPreference(bool on) {
     State& s = state();
-    QMutexLocker l(&s.lock);
+    Locked l(s.lock);
     if (s.preference == on) return;
     const bool was = s.on;
     s.preference = on;
@@ -112,13 +120,13 @@ void setPreference(bool on) {
 
 bool enabled() {
     State& s = state();
-    QMutexLocker l(&s.lock);
+    Locked l(s.lock);
     return s.on;
 }
 
 QString file() {
     State& s = state();
-    QMutexLocker l(&s.lock);
+    Locked l(s.lock);
     return s.file;
 }
 
@@ -128,7 +136,7 @@ void write(const QString& category, const QString& message) {
     std::function<void(const QString&, const QString&)> failure;
     QString f;
     {
-        QMutexLocker l(&s.lock);
+        Locked l(s.lock);
         if (!s.on) return;
         error = append(s, category, message);
         if (error.isEmpty()) return;
@@ -142,14 +150,14 @@ void write(const QString& category, const QString& message) {
 
 void onFailure(const std::function<void(const QString&, const QString&)>& f) {
     State& s = state();
-    QMutexLocker l(&s.lock);
+    Locked l(s.lock);
     s.failure = f;
 }
 
 void close() {
     write(QStringLiteral("session"), QStringLiteral("EmuLoader closed"));
     State& s = state();
-    QMutexLocker l(&s.lock);
+    Locked l(s.lock);
     s.on = false;
 }
 

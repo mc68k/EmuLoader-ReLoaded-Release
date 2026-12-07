@@ -1,4 +1,5 @@
 #include "GameInfoPage.h"
+#include "Plurals.h"
 
 #include <QDateTime>
 #include <QDir>
@@ -145,7 +146,7 @@ QString GameInfoPage::html(const Input& in) {
     if (g.saveState >= 0) row(emulation, tr("Save State"), g.saveState == 1 ? tr("Supported") : tr("Unsupported"), g.saveState == 1 ? "good" : "bad");
     row(emulation, tr("Your Set"), g.setStatus == 0 ? tr("Available") : g.setStatus == 1 ? tr("Incomplete") : tr("Missing"),
         g.setStatus == 0 ? "good" : g.setStatus == 1 ? "imperfect" : "bad");
-    if (g.played > 0) row(emulation, tr("Played"), g.played == 1 ? tr("Once") : tr("%1 times").arg(QLocale().toString(g.played)));
+    if (g.played > 0) row(emulation, tr("Played"), QString(trp("%1 times", "Once", g.played)).replace("%1", QLocale().toString(g.played)));
     row(emulation, tr("Last Played"), in.lastPlayed);
     row(emulation, tr("Playtime"), in.playtime);
     row(emulation, tr("Emulator"), in.emulator);

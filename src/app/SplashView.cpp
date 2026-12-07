@@ -1,3 +1,4 @@
+#include "BuildRev.h"
 #include "SplashView.h"
 
 #include "ElWidgets.h"
@@ -68,6 +69,7 @@ void SplashView::invalidate() {
 }
 
 void SplashView::changeEvent(QEvent* e) {
+    if (e->type() == QEvent::LayoutDirectionChange) invalidate(); // (the status texts change sides)
 #if QT_VERSION >= QT_VERSION_CHECK(6, 6, 0)
     if (e->type() == QEvent::DevicePixelRatioChange) { // moved to a screen with another scaling
         artworkDpr_ = 0;
@@ -136,8 +138,16 @@ void SplashView::drawShadowText(QPainter& p, const QRect& r, int flags, const QS
     p.drawText(r, flags, shown);
 }
 
+bool SplashView::rightToLeft() const { return layoutDirection() == Qt::RightToLeft; }
+
+QRect SplashView::fromStart(const QRect& r, const QRect& in) const {
+    const QRect box = in.isNull() ? QRect(0, 0, ArtW, ArtH) : in;
+    return rightToLeft() ? QRect(box.left() + box.right() - r.right(), r.y(), r.width(), r.height()) : r;
+}
+
 // The labels of TFormStatus, where uStatus.dfm puts them (StatusChangeLayout,
-// SetLabelSoftwareScanCountVisible).
+// SetLabelSoftwareScanCountVisible); right to left, mirrored: from the picture's right edge.
+// The version stays where it was put (dragged in Customize Splash Screen).
 void SplashView::drawTexts(QPainter& p) const {
     QFont tahoma("Tahoma");
     tahoma.setBold(true);
@@ -149,28 +159,28 @@ void SplashView::drawTexts(QPainter& p) const {
     mono.setPixelSize(12);
     mono.setBold(true);
     const bool alt = s_.alternateLayout;
-    const int vAlign = Qt::AlignLeft | Qt::AlignVCenter;
+    const int vAlign = (rightToLeft() ? Qt::AlignRight : Qt::AlignLeft) | Qt::AlignAbsolute | Qt::AlignVCenter;
     // progress bar, timer and title
     drawProgress(p);
-    drawShadowText(p, QRect(4, alt ? 548 : 566, 67, 16), vAlign, timer_, SplashSettings::Timer, mono);
-    drawShadowText(p, QRect(alt ? 4 : 76, 563, 685 + (alt ? 72 : 0), 19), vAlign, title_, SplashSettings::Title, title);
+    drawShadowText(p, fromStart(QRect(4, alt ? 548 : 566, 67, 16)), vAlign, timer_, SplashSettings::Timer, mono);
+    drawShadowText(p, fromStart(QRect(alt ? 4 : 76, 563, 685 + (alt ? 72 : 0), 19)), vAlign, title_, SplashSettings::Title, title);
     // the count, and the message after it
     int msgX = 4;
     if (!count_.isEmpty()) {
         int w = std::min(QFontMetrics(mono).horizontalAdvance(count_) + 2, 400);
-        drawShadowText(p, QRect(4, 584, w, 16), vAlign, count_, SplashSettings::Count, mono);
+        drawShadowText(p, fromStart(QRect(4, 584, w, 16)), vAlign, count_, SplashSettings::Count, mono);
         msgX = std::max(92, 4 + w + 9);
     }
-    drawShadowText(p, QRect(msgX, 582, 761 - msgX + 200, 17), vAlign, message_, SplashSettings::Message, msg);
+    drawShadowText(p, fromStart(QRect(msgX, 582, 761 - msgX + 200, 17)), vAlign, message_, SplashSettings::Message, msg);
     // the version
     if (!version_.isEmpty()) {
         QRect vr = versionRect();
         // the version, and the build under it (smaller), both starting at the same left edge
         const int verH = QFontMetrics(ver).height() + 2;
         const QRect text = vr.adjusted(3, 0, 0, 0);
-        drawShadowText(p, QRect(text.x(), vr.y(), text.width(), verH), Qt::AlignLeft | Qt::AlignVCenter, version_,
+        drawShadowText(p, QRect(text.x(), vr.y(), text.width(), verH), Qt::AlignLeft | Qt::AlignAbsolute | Qt::AlignVCenter, version_,
                        SplashSettings::Version, ver);
-        drawShadowText(p, QRect(text.x(), vr.y() + verH, text.width(), vr.height() - verH), Qt::AlignLeft | Qt::AlignTop,
+        drawShadowText(p, QRect(text.x(), vr.y() + verH, text.width(), vr.height() - verH), Qt::AlignLeft | Qt::AlignAbsolute | Qt::AlignTop,
                        buildText(), SplashSettings::Version, buildFont());
         if (editable_) { // in Customize Splash Screen: a frame shows it can be dragged
             p.setPen(QPen(ElColorBox::toQColor(s_.textColor[SplashSettings::Version]), 1, Qt::DotLine));
@@ -190,9 +200,6 @@ QFont SplashView::versionFont() {
 
 // "Build: 927183e", under the version: the git revision the program was built from
 QString SplashView::buildText() {
-#ifndef EL_BUILD_REV
-#define EL_BUILD_REV "dev"
-#endif
     return QCoreApplication::translate("eld::SplashView", "Build: %1").arg(QStringLiteral(EL_BUILD_REV));
 }
 
@@ -208,7 +215,8 @@ QRect SplashView::versionRect() const {
     QFontMetrics fm(versionFont()), fb(buildFont());
     int w = std::max(fm.horizontalAdvance(version_), fb.horizontalAdvance(buildText())) + 6;
     int h = fm.height() + 2 + fb.height() + 1;
-    int x = s_.versionX < 0 ? ArtW - w - 10 : std::clamp(s_.versionX, 0, ArtW - w); // -1: against the right edge
+    // -1: against the right edge (the left one, right to left)
+    int x = s_.versionX < 0 ? (rightToLeft() ? 10 : ArtW - w - 10) : std::clamp(s_.versionX, 0, ArtW - w);
     int y = std::clamp(s_.versionY, 0, ArtH - h);
     return QRect(x, y, w, h);
 }
@@ -217,7 +225,7 @@ QRect SplashView::versionRect() const {
 void SplashView::drawProgress(QPainter& p) const {
     if (progress_ < 0) return;
     const ProgressColors c = s_.progressColors();
-    QRect r = s_.alternateLayout ? QRect(76, 547, 64, 14) : QRect(4, 548, 64, 14);
+    const QRect r = fromStart(s_.alternateLayout ? QRect(76, 547, 64, 14) : QRect(4, 548, 64, 14));
     auto grad = [&](const QRect& area, int top, int bottom) {
         QLinearGradient g(0, area.top(), 0, area.bottom() + 1);
         g.setColorAt(0, ElColorBox::toQColor(top));
@@ -227,7 +235,7 @@ void SplashView::drawProgress(QPainter& p) const {
     QRect inner = r.adjusted(1, 1, -1, -1);
     grad(inner, c.backFace, c.backGrad);
     int pos = int(std::round((r.width() - 2) * progress_ / 100.0));
-    if (pos > 0) grad(QRect(inner.left(), inner.top(), pos, inner.height()), c.foreFace, c.foreGrad);
+    if (pos > 0) grad(fromStart(QRect(inner.left(), inner.top(), pos, inner.height()), inner), c.foreFace, c.foreGrad); // (filling from the right, right to left)
     p.setPen(ElColorBox::toQColor(c.border));
     p.setBrush(Qt::NoBrush);
     p.drawRect(r.adjusted(0, 0, -1, -1));

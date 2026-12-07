@@ -1,3 +1,4 @@
+#include "Bidi.h"
 #include "ImageView.h"
 
 #include <cstdlib>
@@ -5,6 +6,7 @@
 #include <QContextMenuEvent>
 #include <QMouseEvent>
 #include <QPainter>
+#include <QStyle>
 #include <QWheelEvent>
 
 namespace eld {
@@ -83,16 +85,19 @@ void ImageView::paintNotFound(QPainter& p) {
         const int textW = std::min(width() - pic.width() - 64, 520);
         const QRect rb = QFontMetrics(rf).boundingRect(QRect(0, 0, std::max(80, textW), 1000), Qt::TextWordWrap, notFoundReason_);
         const int blockW = pic.width() + 24 + std::max(QFontMetrics(hf).horizontalAdvance(notFoundHeading_), rb.width());
+        // the picture, then the text beside it (right to left: the picture on the right)
+        auto fromStart = [&](const QRect& r) { return QStyle::visualRect(layoutDirection(), rect(), r); };
         int x = std::max(16, (width() - blockW) / 2);
-        if (!pic.isNull()) p.drawPixmap(x, (height() - pic.height()) / 2, pic);
+        if (!pic.isNull()) p.drawPixmap(fromStart(QRect(QPoint(x, (height() - pic.height()) / 2), pic.size() / pic.devicePixelRatio())), pic);
         x += pic.width() + 24;
         const int top = (height() - headHeight - 6 - rb.height()) / 2;
         p.setFont(hf);
         p.setPen(head);
-        p.drawText(QRect(x, top, width() - x - 8, headHeight), Qt::AlignLeft | Qt::AlignVCenter, notFoundHeading_);
+        p.drawText(fromStart(QRect(x, top, width() - x - 8, headHeight)), startAlign(layoutDirection()) | Qt::AlignVCenter, notFoundHeading_);
         p.setFont(rf);
         p.setPen(sub);
-        p.drawText(QRect(x, top + headHeight + 6, width() - x - 8, rb.height()), Qt::AlignLeft | Qt::TextWordWrap, notFoundReason_);
+        p.drawText(fromStart(QRect(x, top + headHeight + 6, width() - x - 8, rb.height())), startAlign(layoutDirection()) | Qt::TextWordWrap,
+                   notFoundReason_);
         return;
     }
     const int total = (pic.isNull() ? 0 : pic.height() + 16) + headHeight + 8 + reasonBox.height();
@@ -173,16 +178,18 @@ void ImageView::paintEvent(QPaintEvent*) {
         p.setPen(hint_.frameColor);
         p.drawRect(r.adjusted(0, 0, -1, -1));
     }
-    hintIcon_.paint(&p, QRect(r.left() + 8, r.top() + 8, 16, 16));
+    // inside the box, the icon first (on the right, right to left); the box stays in the corner chosen
+    auto fromStart = [&](const QRect& in) { return QStyle::visualRect(layoutDirection(), r, in); };
+    hintIcon_.paint(&p, fromStart(QRect(r.left() + 8, r.top() + 8, 16, 16)));
     auto text = [&](const QFont& font, int top, const QString& s) {
         p.setFont(font);
-        QPoint at(r.left() + 8 + 16 + 4, r.top() + top + QFontMetrics(font).ascent());
+        const QRect at = fromStart(QRect(r.left() + 8 + 16 + 4, r.top() + top, r.width() - 8 - 16 - 4 - 4, QFontMetrics(font).height()));
         if (hint_.textShadow) {
             p.setPen(hint_.shadow);
-            p.drawText(at + QPoint(1, 1), s);
+            p.drawText(at.translated(1, 1), startAlign(layoutDirection()) | Qt::AlignTop, s);
         }
         p.setPen(hint_.text);
-        p.drawText(at, s);
+        p.drawText(at, startAlign(layoutDirection()) | Qt::AlignTop, s);
     };
     text(f, 5, hintTitle_);
     text(fd, 25, hintDetails_ + (hintZipped_ ? "  [zip]" : ""));

@@ -23,6 +23,17 @@ void apply(QWidget* form);
 // Re-run the align/anchor layout of one container (e.g. after showing or
 // hiding an aligned child, as VCL does automatically).
 void relayout(QWidget* container);
+// A window's docking and anchors done by Qt layouts (one for each container, placing its controls
+// as relayout() does): Qt places them when a container is resized or a control is shown, hidden
+// or resized, and a container added later (reparent) gets one too. Call it after apply(), on a
+// window whose code puts no layouts of its own on its designed containers (the main window).
+void useQtDocking(QWidget* window);
+
+// Places as designed (left to right). In a right-to-left window that docks with Qt layouts the
+// controls are mirrored: put() sets a control's place given as designed, logical() reads it back
+// as designed. Elsewhere they're setGeometry() and geometry().
+void put(QWidget* w, const QRect& r);
+QRect logical(const QWidget* w);
 
 // Move/resize a control from code, like assigning Left/Top/Width/Height (or Parent)
 // in Delphi: the new position becomes the reference for its anchors.

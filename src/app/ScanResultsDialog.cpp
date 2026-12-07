@@ -1,4 +1,5 @@
 #include "ScanResultsDialog.h"
+#include "Plurals.h"
 #include "FileProblem.h"
 
 #include "ChdCheck.h"
@@ -47,7 +48,10 @@ QString problemText(const RomAudit::File& f) {
     case RomAudit::BadLength: { // "INCORRECT LENGTH: 2048 bytes"
         const QRegularExpression n(QStringLiteral(R"((\d+) bytes)"));
         const auto m = n.match(f.text);
-        return m.hasMatch() ? ScanResultsDialog::tr("Incorrect length (%1 bytes)").arg(QLocale().toString(m.captured(1).toLongLong()))
+        const qlonglong bytes = m.hasMatch() ? m.captured(1).toLongLong() : 0;
+        return m.hasMatch() ? pluralText(ScanResultsDialog::tr("Incorrect length (%1 bytes)", "Incorrect length (%1 byte)", int(bytes)),
+                                         "Incorrect length (%1 byte)", "Incorrect length (%1 bytes)", bytes)
+                                  .arg(QLocale().toString(bytes))
                             : ScanResultsDialog::tr("Incorrect length");
     }
     default: return f.text;
@@ -316,7 +320,7 @@ void ScanResultsDialog::filter() {
         it->setHidden(!show);
         shownCount += show;
     }
-    ui_->LabelTotalGames->setText(shownCount == 1 ? tr("1 Game") : tr("%1 Games").arg(QLocale().toString(shownCount)));
+    ui_->LabelTotalGames->setText(trp("%1 Games", "%1 Game", shownCount).arg(QLocale().toString(shownCount)));
 }
 
 // The top bar in layouts: MAME's picture; the versions; the count, the filters (the software list

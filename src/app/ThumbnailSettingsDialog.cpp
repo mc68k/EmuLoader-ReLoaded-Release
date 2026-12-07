@@ -1,3 +1,4 @@
+#include "Plurals.h"
 #include "ThumbnailSettingsDialog.h"
 
 #include "GamesModel.h"
@@ -49,7 +50,7 @@ ThumbnailSettingsDialog::ThumbnailSettingsDialog(const Input& in, QWidget* paren
         slider->setObjectName(name);
         slider->setRange(120, 400);
         value = new QLabel;
-        value->setMinimumWidth(value->fontMetrics().horizontalAdvance(tr("%1 pixels").arg(400)) + 4);
+        value->setMinimumWidth(value->fontMetrics().horizontalAdvance(trp("%1 pixels", "%1 pixel", 400).arg(400)) + 4);
         auto* less = button("", QStringLiteral("◀"), tr("A pixel smaller"));
         auto* more = button("", QStringLiteral("▶"), tr("A pixel bigger"));
         for (QPushButton* b : {less, more}) b->setFixedWidth(b->sizeHint().height() + 4);
@@ -178,8 +179,8 @@ ThumbnailSettings ThumbnailSettingsDialog::settings() const {
 
 void ThumbnailSettingsDialog::preview() {
     ThumbnailSettings s = settings();
-    widthValue_->setText(tr("%1 pixels").arg(s.width));
-    heightValue_->setText(tr("%1 pixels").arg(s.height));
+    widthValue_->setText(trp("%1 pixels", "%1 pixel", s.width).arg(s.width));
+    heightValue_->setText(trp("%1 pixels", "%1 pixel", s.height).arg(s.height));
     const QSize img = GamesIconView::imageArea(s, preview_->font()).size();
     imageSize_->setText(tr("Picture: %1\u00D7%2 pixels").arg(img.width()).arg(img.height()));
     preview_->setHideImages(hideImages_->isChecked());

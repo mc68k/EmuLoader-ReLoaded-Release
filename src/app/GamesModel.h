@@ -12,6 +12,7 @@
 #include <QHash>
 #include <QIcon>
 #include <QSet>
+#include "FilterChange.h"
 #include <QSortFilterProxyModel>
 
 namespace eld {
@@ -106,16 +107,16 @@ public:
     enum Driver { AllStatus, GoodImperfect, Good, Imperfect, Preliminary };
 
     explicit GamesFilter(GamesModel* m, QObject* parent = nullptr);
-    void setHaveMiss(int v) { haveMiss_ = v; invalidateFilter(); }
-    void setParentClone(int v) { parentClone_ = v; invalidateFilter(); }
-    void setDriver(int v) { driver_ = v; invalidateFilter(); }
+    void setHaveMiss(int v) { haveMiss_ = v; EL_INVALIDATE_FILTER(); }
+    void setParentClone(int v) { parentClone_ = v; EL_INVALIDATE_FILTER(); }
+    void setDriver(int v) { driver_ = v; EL_INVALIDATE_FILTER(); }
     // FormArcadeFiltersDriverStatus > Select a Category: which status the Driver Status filter
     // looks at ([ListFilter] DriverStatusCategory).
     enum DriverCategory { CategoryDriver, CategoryEmulation, CategoryColor, CategorySound, CategoryGraphic };
-    void setDriverCategory(int v) { driverCategory_ = v; invalidateFilter(); }
+    void setDriverCategory(int v) { driverCategory_ = v; EL_INVALIDATE_FILTER(); }
     int driverCategory() const { return driverCategory_; }
     static qint8 categoryStatus(const MameGame& g, int category);
-    void setFavoritesOnly(bool v) { favoritesOnly_ = v; invalidateFilter(); }
+    void setFavoritesOnly(bool v) { favoritesOnly_ = v; EL_INVALIDATE_FILTER(); }
     // Search bar (ApplyFilterSearchBar): text searched in one field, chosen in its settings menu,
     // with or without the tool bar filters.
     enum SearchField { SearchTitle, SearchYear, SearchManufacturer, SearchCategory, SearchVersionAdded, SearchLanguage,
@@ -130,7 +131,7 @@ public:
     QString controlSearch() const { return searchControl_; }
     // The main CPU filter (ApplyFilterCPU; Misc Filters > Filter MAME Games by Main CPU): MAME's
     // machines whose main CPU is this one (exact) or has this in its name; with the other filters.
-    void setCpuFilter(const QString& cpu, bool exact) { cpu_ = cpu; cpuExact_ = exact; invalidateFilter(); }
+    void setCpuFilter(const QString& cpu, bool exact) { cpu_ = cpu; cpuExact_ = exact; EL_INVALIDATE_FILTER(); }
     QString cpuFilter() const { return cpu_; }
     void setNaturalSorting(bool on);
     // Grouped view (ButtonViewModeGrouped): each parent followed by its clones, the groups by the
@@ -145,23 +146,23 @@ public:
     // machinesPanel: Enable MAME Machines Filter Panel (the Machines List beside the games list)
     struct MachineTypes { bool arcade = true, withSoftwareLists = true, withoutSoftwareLists = true, softwareGames = true,
                           machinesPanel = false; };
-    void setMachineTypes(const MachineTypes& m) { machines_ = m; invalidateFilter(); }
+    void setMachineTypes(const MachineTypes& m) { machines_ = m; EL_INVALIDATE_FILTER(); }
     const MachineTypes& machineTypes() const { return machines_; }
-    void setConsoleComputer(bool on) { consoleComputer_ = on; invalidateFilter(); }
+    void setConsoleComputer(bool on) { consoleComputer_ = on; EL_INVALIDATE_FILTER(); }
     // Miscellaneous Filters (Misc button) and Games Filters - MAME and Arcade (the "All Games"
     // button: "allgames", "cps1", ...; not used while the favorites list is shown, as in the original).
-    void setMiscFilters(const MiscFilters& m, const MiscFilters::MultiSlot& multiSlot) { misc_ = m; multiSlot_ = multiSlot; invalidateFilter(); }
+    void setMiscFilters(const MiscFilters& m, const MiscFilters::MultiSlot& multiSlot) { misc_ = m; multiSlot_ = multiSlot; EL_INVALIDATE_FILTER(); }
     const MiscFilters& miscFilters() const { return misc_; }
-    void setArcadeFilter(const QString& name) { arcade_ = name.isEmpty() ? QStringLiteral("allgames") : name; invalidateFilter(); }
+    void setArcadeFilter(const QString& name) { arcade_ = name.isEmpty() ? QStringLiteral("allgames") : name; EL_INVALIDATE_FILTER(); }
     const QString& arcadeFilter() const { return arcade_; }
-    void setHbmame(bool on) { hbmame_ = on; invalidateFilter(); }
+    void setHbmame(bool on) { hbmame_ = on; EL_INVALIDATE_FILTER(); }
     // The Machines List panel's machine (ApplyFiltersMachinesList): only the software list games
     // of its lists are listed, with the Have/Miss, Parent/Clone, Driver Status and favorites
     // filters; off when `on` is false.
     void setMachineLists(bool on, const QStringList& lists) {
         panel_ = on;
         panelLists_ = QSet<QString>(lists.cbegin(), lists.cend());
-        invalidateFilter();
+        EL_INVALIDATE_FILTER();
     }
     bool machinePanel() const { return panel_; }
     int haveMiss() const { return haveMiss_; }
@@ -195,6 +196,17 @@ private:
     QSet<QString> panelLists_;
     bool toolBarFiltersAccept(const MameGame& g) const;
     bool basicFiltersAccept(const MameGame& g) const; // Have/Miss, Parent/Clone, Driver Status, favorites
+    // What a sort compares, worked out once per game rather than at each comparison: the sorted
+    // column's text, the title (for ties and the Grouped view) and the last played time, by the
+    // model's row. Built when
+    // first needed; forgotten whenever the model's games change, before the list sorts again.
+    const QString& sortText(int row, int column) const;
+    const QString& sortTitle(int row) const;
+    qint64 sortLastPlayed(int row) const; // the time, in ms (never played, or a bad date: first)
+    void forgetSortTexts();
+    mutable QVector<QString> sortTexts_, sortTitles_;
+    mutable QVector<qint64> sortLastPlayed_;
+    mutable int sortTextsColumn_ = -1;
 };
 
 } // namespace eld

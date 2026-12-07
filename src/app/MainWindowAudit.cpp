@@ -6,6 +6,7 @@
 // unchecked. Creating the games list always does a Quick Scan (a Full Scan of every set takes
 // minutes).
 #include "MainWindow.h"
+#include "Plurals.h"
 #include "FileProblem.h"
 
 #include "ChdCheck.h"
@@ -69,9 +70,13 @@ void showListChanges(QWidget* parent, const QString& scanName, QVector<ListChang
     dlg.setWindowTitle(MainWindow::tr("Scan Games: Changes"));
     dlg.setSizeGripEnabled(true);
     auto* lay = new QVBoxLayout(&dlg);
-    auto* label = new QLabel(changes.size() == 1 ? MainWindow::tr("1 set the games list shows differently from what the %1 found:").arg(scanName)
-                                                 : MainWindow::tr("%1 sets the games list shows differently from what the %2 found:")
-                                                       .arg(QLocale().toString(int(changes.size()))).arg(scanName));
+    auto* label = new QLabel(pluralText(MainWindow::tr("%1 sets the games list shows differently from what the %2 found:",
+                                                         "%1 set the games list shows differently from what the %2 found:",
+                                                         int(changes.size())),
+                                         "%1 set the games list shows differently from what the %2 found:",
+                                         "%1 sets the games list shows differently from what the %2 found:", changes.size())
+                                  .arg(QLocale().toString(int(changes.size())))
+                                  .arg(scanName));
     label->setWordWrap(true);
     lay->addWidget(label);
     auto* tree = new QTreeWidget;
@@ -333,7 +338,7 @@ void MainWindow::scanGames(int which) {
     const int mode = ScanGamesDialog::mode(fe_);
     DiagnosticLog::write("games", QString("Scan Games: %1 sets, mode %2").arg(rows.size()).arg(mode));
     if (mode == 2) { // Force Games Available
-        const QString games = rows.size() == 1 ? tr("1 game") : tr("%1 games").arg(loc.toString(int(rows.size())));
+        const QString games = trp("%1 games", "%1 game", rows.size()).arg(loc.toString(int(rows.size())));
         if (QMessageBox::question(this, title, tr("Mark %1 as available without checking them?").arg(games)) != QMessageBox::Yes)
             return;
         for (int r : rows) {
@@ -390,13 +395,13 @@ void MainWindow::scanGames(int which) {
             }
         }
         RomAudit::save(auditFile(), all);
-        const QString games = rows.size() == 1 ? tr("1 game") : tr("%1 games").arg(loc.toString(int(rows.size())));
+        const QString games = trp("%1 games", "%1 game", rows.size()).arg(loc.toString(int(rows.size())));
         QMessageBox box(QMessageBox::Information, title,
                         tr("The Quick Scan checked %1:").arg(games) + "\n\n" + tr("Found: %1").arg(loc.toString(have)) + "\n" +
                             tr("Not found: %1").arg(loc.toString(int(rows.size()) - have)) + "\n\n" +
                             (changed == 0 ? tr("The games list already showed them so.")
-                                          : changed == 1 ? tr("1 game changed in the games list.")
-                                                         : tr("%1 games changed in the games list.").arg(loc.toString(changed))),
+                                          : trp("%1 games changed in the games list.", "%1 game changed in the games list.", changed)
+                                                         .arg(loc.toString(changed))),
                         QMessageBox::NoButton, this);
         box.setEscapeButton(box.addButton(QMessageBox::Ok));
         QPushButton* view = scan.isEmpty() ? nullptr : box.addButton(tr("View Results"), QMessageBox::ActionRole);
@@ -457,7 +462,7 @@ void MainWindow::scanGames(int which) {
             listChanges << ListChange{it.key(), g.title.isEmpty() ? g.name : g.title, was, st};
         }
     }
-    const QString sets = results.size() == 1 ? tr("1 set") : tr("%1 sets").arg(loc.toString(int(results.size())));
+    const QString sets = trp("%1 sets", "%1 set", results.size()).arg(loc.toString(int(results.size())));
     QString said = (canceled ? tr("The Full Scan was canceled after %1:").arg(sets) : tr("The Full Scan checked %1:").arg(sets)) +
                    "\n\n" + tr("Complete: %1").arg(loc.toString(good)) + "\n" + tr("Incomplete: %1").arg(loc.toString(incomplete)) + "\n" +
                    tr("Not found: %1").arg(loc.toString(notFound));
@@ -468,11 +473,13 @@ void MainWindow::scanGames(int which) {
     if (changes) {
         QStringList diff;
         if (worse)
-            diff << (worse == 1 ? tr("1 set the games list shows as available is incomplete or not found.")
-                                : tr("%1 sets the games list shows as available are incomplete or not found.").arg(loc.toString(worse)));
+            diff << trp("%1 sets the games list shows as available are incomplete or not found.",
+                         "%1 set the games list shows as available is incomplete or not found.", worse)
+                         .arg(loc.toString(worse));
         if (better)
-            diff << (better == 1 ? tr("1 set the games list shows as missing or incomplete is complete.")
-                                 : tr("%1 sets the games list shows as missing or incomplete are complete.").arg(loc.toString(better)));
+            diff << trp("%1 sets the games list shows as missing or incomplete are complete.",
+                          "%1 set the games list shows as missing or incomplete is complete.", better)
+                          .arg(loc.toString(better));
         box.setInformativeText(diff.join('\n') + "\n\n" + tr("Update the games list?"));
         box.setIcon(QMessageBox::Question);
         update = box.addButton(tr("Update"), QMessageBox::AcceptRole);

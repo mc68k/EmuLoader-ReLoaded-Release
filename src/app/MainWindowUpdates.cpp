@@ -8,6 +8,7 @@
 //   Download It Myself  the release's page, with the zip
 // EmuLoaderRL.ini [EmuLoaderRL]: CheckForUpdates, LastUpdateCheck (when it last had an answer,
 // UTC) and SkipUpdateVersion (the version the user said to skip).
+#include "BuildRev.h"
 #include "MainWindow.h"
 
 #include "DiagnosticLog.h"
@@ -249,6 +250,23 @@ void MainWindow::installUpdate(const UpdateCheck::Release& release) {
         cantInstall(tr("EmuLoader isn't allowed to change the files in its folder (%1)").arg(QDir::toNativeSeparators(programDir)));
         return;
     }
+    // GitHub gives each download's checksum, and the download is checked against it; without
+    // one, a damaged or changed download can't be told apart, so it's the user's choice
+    if (release.zip.sha256.isEmpty()) {
+        DiagnosticLog::write("update", "Install Update: the release has no checksum");
+        QMessageBox box(QMessageBox::Warning, tr("Install Update"),
+                        tr("GitHub didn't give a checksum for this download, so EmuLoader can't check that it arrives whole "
+                           "and unchanged."),
+                        QMessageBox::Ok | QMessageBox::Cancel, this);
+        box.setObjectName("UpdateUnverified");
+        box.setInformativeText(tr("Install it anyway? Cancel changes nothing; you can download the update yourself from "
+                                  "its page instead."));
+        box.setDefaultButton(QMessageBox::Cancel);
+        if (box.exec() != QMessageBox::Ok) {
+            DiagnosticLog::write("update", "Install Update: not installed without a checksum");
+            return;
+        }
+    }
     const QString work = UpdateInstall::workFolder(programDir);
     QDir(work).removeRecursively();
     QDir().mkpath(work);
@@ -350,7 +368,9 @@ void MainWindow::restartAfterUpdate(const QString& version, const QString& progr
     QStringList args = QCoreApplication::arguments().mid(1);
     args.removeAll("--after-update");
     args << "--after-update";
-    const QString program = QDir(programDir).filePath(QFileInfo(QCoreApplication::applicationFilePath()).fileName());
+    // the program the update put in place (not this copy, if it's been renamed: that's still the old one)
+    QString program = UpdateInstall::programFile(programDir);
+    if (!QFileInfo::exists(program)) program = QDir(programDir).filePath(QFileInfo(QCoreApplication::applicationFilePath()).fileName());
     connect(qApp, &QCoreApplication::aboutToQuit, qApp, [program, args, programDir] {
         QProcess::startDetached(program, args, programDir);
     });

@@ -30,12 +30,16 @@ public:
     const QHash<QString, PlayStat>& all() const { return stats_; } // keys in lower case
 
     // UpdatePlayedGameArcade: one more play of elapsedMs at now; the line moves to the top and the
-    // file is written (other lines are kept as they are). Returns the new values.
-    PlayStat record(const QString& file, const QString& name, qint64 elapsedMs, const QDateTime& now);
+    // file is written (other lines are kept as they are). Returns the new values. If the file
+    // can't be read (when it's there) or written, it's left as it is and *error says why; the
+    // play is then kept here only, until the file is loaded again.
+    PlayStat record(const QString& file, const QString& name, qint64 elapsedMs, const QDateTime& now,
+                    QString* error = nullptr);
 
     // ResetPlayGameInfo: what 0 = all (the line goes), 1 = total playtime, 2 = last played,
-    // 3 = times played. The lines stay where they are.
-    void reset(const QString& file, const QStringList& names, int what);
+    // 3 = times played. The lines stay where they are. False (and *error says why) if the file
+    // couldn't be read or written; nothing is changed then.
+    bool reset(const QString& file, const QStringList& names, int what, QString* error = nullptr);
 
     static QDateTime fromDosDate(qint32 d);
     static qint32 toDosDate(const QDateTime& t);
@@ -46,6 +50,9 @@ public:
 
 private:
     static bool parseLine(const QString& line, QString* name, PlayStat* s);
+    // The file's lines (none if it isn't there); false, and *error, if it's there but can't be read.
+    static bool readLines(const QString& file, QStringList* lines, QString* error);
+    static bool writeLines(const QString& file, const QStringList& lines, QString* error);
     QHash<QString, PlayStat> stats_;
     QStringList order_;
 };

@@ -1,5 +1,6 @@
 #include "UpdateInstall.h"
 
+#include "TextFile.h"
 #include "ZipArchive.h"
 
 #include <QCoreApplication>
@@ -10,7 +11,11 @@
 #include <QFileInfo>
 #include <QPair>
 #include <QSaveFile>
+#include <QSet>
+#include <QSettings>
 #include <QVector>
+
+#include <algorithm>
 
 #ifdef Q_OS_WIN
 #include <windows.h>
@@ -46,6 +51,7 @@ bool safeName(const QString& rel) {
 } // namespace
 
 QString workFolder(const QString& programDir) { return QDir(programDir).filePath("update-download"); }
+QString programFile(const QString& programDir) { return QDir(programDir).filePath(QString::fromLatin1(kProgram)); }
 QString previousFolder(const QString& programDir) { return QDir(programDir).filePath("previous-version"); }
 
 bool canWrite(const QString& dir) {
@@ -160,7 +166,65 @@ bool install(const QString& unpacked, const QString& programDir, const QString& 
         QFile f(QDir(previousDir).filePath("About this folder.txt"));
         if (f.open(QIODevice::WriteOnly | QIODevice::Text)) f.write(about.toUtf8());
     }
+    const QString list = setupFileList(programDir);
+    if (QFileInfo::exists(list)) addToFileList(list, files); // (the files are in place: not undone if it fails)
     return true;
+}
+
+QString setupFileList(const QString& programDir) {
+    return QDir(programDir).filePath("Uninstall EmuLoader ReLoaded - files.txt"); // (the setup's name for it)
+}
+
+bool addToFileList(const QString& list, const QStringList& added) {
+    QString text;
+    readTextFile(list, text);
+    QStringList files, dirs;
+    QSet<QString> seen; // (Windows' names: any case)
+    auto add = [&](QString rel, bool dir) {
+        rel = QDir::toNativeSeparators(rel).replace('/', '\\');
+        while (rel.endsWith('\\')) rel.chop(1);
+        const QString key = rel.toLower() + (dir ? "\\" : "");
+        if (rel.isEmpty() || seen.contains(key)) return;
+        seen.insert(key);
+        (dir ? dirs : files) << rel;
+    };
+    for (QString line : text.split('\n')) {
+        line = line.trimmed();
+        if (!line.isEmpty()) add(line, line.endsWith('\\'));
+    }
+    for (QString rel : added) {
+        rel = QDir::fromNativeSeparators(rel);
+        add(rel, false);
+        for (qsizetype slash = rel.lastIndexOf('/'); slash > 0; slash = rel.lastIndexOf('/', slash - 1))
+            add(rel.left(slash), true); // its folders
+    }
+    std::sort(files.begin(), files.end(), [](const QString& a, const QString& b) { return a.compare(b, Qt::CaseInsensitive) < 0; });
+    std::stable_sort(dirs.begin(), dirs.end(), [](const QString& a, const QString& b) {
+        const qsizetype da = a.count('\\'), db = b.count('\\');
+        return da != db ? da > db : a.compare(b, Qt::CaseInsensitive) < 0;
+    });
+    QString out;
+    for (const QString& f : files) out += f + "\r\n";
+    for (const QString& d : dirs) out += d + "\\\r\n";
+    QSaveFile f(list);
+    if (!f.open(QIODevice::WriteOnly)) return false;
+    f.write("\xFF\xFE", 2);
+    f.write(reinterpret_cast<const char*>(out.utf16()), out.size() * 2);
+    return f.commit();
+}
+
+void refreshSetupEntry(const QString& programDir, const QString& version) {
+#ifdef Q_OS_WIN
+    QSettings entry("HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\EmuLoader-ReLoaded",
+                    QSettings::NativeFormat);
+    const QString where = entry.value("InstallLocation").toString();
+    if (where.isEmpty() || QDir::cleanPath(QDir::fromNativeSeparators(where)).compare(QDir::cleanPath(programDir), Qt::CaseInsensitive) != 0)
+        return;
+    if (entry.value("DisplayVersion").toString() != version) entry.setValue("DisplayVersion", version);
+#else
+    Q_UNUSED(programDir);
+    Q_UNUSED(version);
+#endif
 }
 
 void cleanUp(const QString& programDir) {

@@ -1,3 +1,4 @@
+#include "BuildRev.h"
 #include "AboutDialog.h"
 
 #include <QApplication>

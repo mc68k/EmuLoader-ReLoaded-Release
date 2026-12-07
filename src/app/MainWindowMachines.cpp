@@ -3,6 +3,7 @@
 // and the games list shows the games of its software lists; they run with it. Its filters, icon
 // size, columns and width are kept in EmuLoaderRL.ini [MAMEMachinesFilterPanel], the original's
 // keys. Customize MAME Software List and Customize MAME Machines List are here too.
+#include "Bidi.h"
 #include "MainWindow.h"
 #include "ScriptFonts.h"
 
@@ -295,8 +296,9 @@ void MainWindow::updateMachinesStatus() {
         ui_->IconMachineDriverStatus->clear();
         return;
     }
-    ui_->StatusBar_MachinesGameName->setText(m->cloneOf.isEmpty() ? m->name : QString("%1 [%2]").arg(m->name, m->cloneOf));
-    ui_->StatusBar_MachinesGameName->adjustSize();
+    ui_->StatusBar_MachinesGameName->setText(ownDirection(m->cloneOf.isEmpty() ? m->name : QString("%1 [%2]").arg(m->name, m->cloneOf)));
+    vcl::put(ui_->StatusBar_MachinesGameName, QRect(vcl::logical(ui_->StatusBar_MachinesGameName).topLeft(),
+                                                    ui_->StatusBar_MachinesGameName->sizeHint())); // (adjustSize, the designed edge kept)
     static const char* icons[] = {"scanresult_ok.ico", "scanresult_missroms.ico", "scanresult_badcrc.ico"};
     if (m->driverStatus >= 0 && m->driverStatus <= 2)
         ui_->IconMachineDriverStatus->setPixmap(QIcon(fe_.mainIcon(icons[int(m->driverStatus)])).pixmap(16, 16));

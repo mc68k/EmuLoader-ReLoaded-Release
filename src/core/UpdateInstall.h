@@ -8,6 +8,7 @@
 #pragma once
 
 #include <QString>
+#include <QStringList>
 #include <functional>
 
 namespace eld {
@@ -16,7 +17,9 @@ namespace UpdateInstall {
 
 // The folders in the program folder: the download and its unpacked files (removed after), and
 // the version replaced
-QString workFolder(const QString& programDir);     // <program>/update-download
+QString workFolder(const QString& programDir);
+// The program an update puts in place (EmuLoader-ReLoaded.exe), whatever the running copy is called
+QString programFile(const QString& programDir);     // <program>/update-download
 QString previousFolder(const QString& programDir); // <program>/previous-version
 
 // Can files be created and moved in the folder? (not in Program Files without rights, ...)
@@ -38,6 +41,18 @@ bool install(const QString& unpacked, const QString& programDir, const QString& 
 
 // The download folder left by an update (removed at the next start)
 void cleanUp(const QString& programDir);
+
+// ---- installed with the setup program (tools/installer.nsi)
+// The list of the program's own files its uninstaller removes, next to it: one path a line,
+// relative to the program folder, files first, then folders (ending in \) deepest first; UTF-16
+// with a BOM. install() adds the new version's files to it, when it's there, so they go too.
+QString setupFileList(const QString& programDir);
+// Adds files (relative to the program folder) and their folders to the list (kept as it was
+// when it can't be written)
+bool addToFileList(const QString& list, const QStringList& files);
+// Windows' installed apps entry the setup made: the version shown there, made `version` when
+// the entry is this folder's (after Install Update, or a zip unpacked over it). Not on Linux.
+void refreshSetupEntry(const QString& programDir, const QString& version);
 
 } // namespace UpdateInstall
 

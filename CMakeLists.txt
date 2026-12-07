@@ -1,9 +1,9 @@
 cmake_minimum_required(VERSION 3.19)
 # EmuLoader ReLoaded: the version is set here only. EL_VERSION_LABEL is what people see
 # ("1.0.0"); the numbers go into the Windows file properties.
-project(EmuLoaderRL VERSION 1.1.1 LANGUAGES C CXX)
+project(EmuLoaderRL VERSION 1.2.0 LANGUAGES C CXX)
 set(EL_PRODUCT_NAME "EmuLoader ReLoaded")
-set(EL_VERSION_LABEL "1.1.1")
+set(EL_VERSION_LABEL "1.2.0")
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -30,6 +30,7 @@ find_package(Qt6 QUIET COMPONENTS UiTools)
 # ------------------------------------------------------------- core (no GUI)
 add_library(el_core STATIC
   src/core/TextFile.cpp
+  src/core/SizeText.cpp
   src/core/WinIni.cpp
   src/core/MameIni.cpp
   src/core/ElDatabase.cpp
@@ -48,6 +49,7 @@ add_library(el_core STATIC
   src/core/ZipArchive.cpp
   src/core/SoftwareLists.cpp
   src/core/MultiSlot.cpp
+  src/core/Plurals.cpp
   src/core/DiagnosticLog.cpp
   src/core/GameInfoPage.cpp
   src/core/RomAudit.cpp
@@ -79,6 +81,7 @@ set_target_properties(el_core PROPERTIES AUTOMOC OFF AUTOUIC OFF)
 # ------------------------------------------------- VCL look-alike Qt widgets
 add_library(el_ui STATIC
   src/ui/ElWidgets.cpp
+  src/ui/FlowLayout.cpp
   src/ui/ScriptFonts.cpp
   src/ui/VclRuntime.cpp)
 target_include_directories(el_ui PUBLIC src/ui)
@@ -150,6 +153,13 @@ add_library(el_app STATIC
   src/app/ScanGamesDialog.cpp
   src/app/ScanResultsDialog.cpp
   src/app/MainWindowAudit.cpp
+  src/app/MainWindowMenus.cpp
+  src/app/MainWindowLook.cpp
+  src/app/MainWindowFilters.cpp
+  src/app/MainWindowEmulator.cpp
+  src/app/MainWindowPictures.cpp
+  src/app/MainWindowRun.cpp
+  src/app/MainWindowLists.cpp
   src/app/MainWindowToolBar.cpp
   src/app/MainWindowGameFailed.cpp
   src/app/MainWindowEmptyList.cpp
@@ -160,6 +170,7 @@ add_library(el_app STATIC
   src/app/MainWindowUpdates.cpp
   src/app/UpdateFetch.cpp
   src/app/UpdateDownload.cpp
+  src/app/WaitForProgram.cpp
   src/app/ToolBarCustomizer.cpp
   src/app/MainWindowSettings.cpp
   src/app/SettingsDialog.cpp
@@ -207,13 +218,30 @@ endif()
 # Press Start 2P (SIL Open Font License, resources/fonts/PressStart2P-OFL.txt): the splash
 # screen's arcade lettering (high scores, INSERT COIN)
 qt_add_resources(el_app "fonts" PREFIX "/fonts" BASE resources/fonts FILES resources/fonts/PressStart2P-Regular.ttf)
-# The build (the git revision; tools/package-windows.sh passes it) is shown wherever the version
-# is: the splash screen, About, the main window's title (while EL_TITLE_BUILD is on, as it is for
-# releases too: "EmuLoader ReLoaded 1.0.0 (build 7e50476)"), the file properties, the logs and the
-# game info pages.
-set(EL_BUILD_REV "dev" CACHE STRING "Build identifier shown with the version")
-target_compile_definitions(el_app PUBLIC EL_PRODUCT_NAME="${EL_PRODUCT_NAME}" EL_VERSION_LABEL="${EL_VERSION_LABEL}"
-                           EL_BUILD_REV="${EL_BUILD_REV}")
+# The build (the git revision) is shown wherever the version is: the splash screen, About, the
+# main window's title (while EL_TITLE_BUILD is on, as it is for releases too: "EmuLoader ReLoaded
+# 1.0.0 (build 7e50476)"), the file properties, the logs and the game info pages. It's read from
+# git at each build (tools/build-rev.cmake, into BuildRev.h), so it's never left over from when
+# the build folder was set up; EL_BUILD_ID gives one instead (tools/package-windows.sh's).
+set(EL_BUILD_ID "" CACHE STRING "Build identifier shown with the version (empty: the git revision, read at each build)")
+set(EL_GENERATED ${CMAKE_BINARY_DIR}/generated)
+file(MAKE_DIRECTORY ${EL_GENERATED})
+set(EL_BUILD_REV_ARGS -DID=${EL_BUILD_ID} -DSRC=${CMAKE_SOURCE_DIR} -DOUT=${EL_GENERATED})
+set(EL_BUILD_REV_FILES ${EL_GENERATED}/BuildRev.h)
+if(WIN32)
+  list(APPEND EL_BUILD_REV_ARGS -DRC_IN=${CMAKE_SOURCE_DIR}/src/app/emuloader.rc.in -DRC_OUT=${CMAKE_BINARY_DIR}/emuloader.rc
+       "-DEL_PRODUCT_NAME=${EL_PRODUCT_NAME}" -DEL_VERSION_LABEL=${EL_VERSION_LABEL}
+       -DPROJECT_VERSION_MAJOR=${PROJECT_VERSION_MAJOR} -DPROJECT_VERSION_MINOR=${PROJECT_VERSION_MINOR}
+       -DPROJECT_VERSION_PATCH=${PROJECT_VERSION_PATCH})
+  list(APPEND EL_BUILD_REV_FILES ${CMAKE_BINARY_DIR}/emuloader.rc)
+endif()
+add_custom_target(el_build_rev ALL
+                  COMMAND ${CMAKE_COMMAND} ${EL_BUILD_REV_ARGS} -P ${CMAKE_SOURCE_DIR}/tools/build-rev.cmake
+                  BYPRODUCTS ${EL_BUILD_REV_FILES}
+                  COMMENT "Build identifier from git" VERBATIM)
+add_dependencies(el_app el_build_rev)
+target_include_directories(el_app PUBLIC ${EL_GENERATED})
+target_compile_definitions(el_app PUBLIC EL_PRODUCT_NAME="${EL_PRODUCT_NAME}" EL_VERSION_LABEL="${EL_VERSION_LABEL}")
 option(EL_TITLE_BUILD "Show the version and build in the main window's title" ON)
 set_source_files_properties(src/app/MainWindow.cpp PROPERTIES COMPILE_DEFINITIONS "EL_TITLE_BUILD=$<BOOL:${EL_TITLE_BUILD}>")
 if(WIN32)
@@ -227,8 +255,8 @@ target_link_libraries(emuloader PRIVATE el_app)
 set_target_properties(emuloader PROPERTIES OUTPUT_NAME EmuLoader-ReLoaded)
 qt_add_resources(emuloader "menus" PREFIX "/forms" BASE forms FILES forms/FormMain.menus.json)
 if(WIN32)
-  configure_file(src/app/emuloader.rc.in ${CMAKE_BINARY_DIR}/emuloader.rc @ONLY)
-  target_sources(emuloader PRIVATE ${CMAKE_BINARY_DIR}/emuloader.rc)
+  target_sources(emuloader PRIVATE ${CMAKE_BINARY_DIR}/emuloader.rc) # (made at each build: tools/build-rev.cmake)
+  add_dependencies(emuloader el_build_rev)
 endif()
 
 # EmuLoader's icons, images and filter files, copied next to the program and

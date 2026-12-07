@@ -1,4 +1,5 @@
 #include "SplashCustomizeDialog.h"
+#include "Plurals.h"
 #include "FileProblem.h"
 
 #include "ElWidgets.h"
@@ -39,7 +40,7 @@ SplashCustomizeDialog::SplashCustomizeDialog(const QString& imagesFolder, const 
     view_->setScale(most);
     view_->setVersionText(QStringLiteral(EL_PRODUCT_NAME " " EL_VERSION_LABEL));
     view_->setTitle(tr("Create Arcade Games List"));
-    view_->setMessage(tr("Saving the games list (%1 machines)...").arg(QLocale().toString(47821)));
+    view_->setMessage(trp("Saving the games list (%1 machines)...", "Saving the games list (%1 machine)...", 47821).arg(QLocale().toString(47821)));
     view_->setCount(tr("%1 of %2").arg("012", "100"));
     view_->setProgress(55);
     view_->setTimer(83000);
@@ -168,6 +169,8 @@ SplashCustomizeDialog::SplashCustomizeDialog(const QString& imagesFolder, const 
     }
     versionX_ = slider(SplashView::ArtW, versionXV_);
     versionY_ = slider(SplashView::ArtH, versionYV_);
+    // a place on the picture, which isn't mirrored: right to left too, the left end is 0
+    versionX_->setInvertedAppearance(isRightToLeft());
     // moved by hand: a place of its own (the default, -1, keeps it against the right edge)
     for (QSlider* sl : {versionX_, versionY_})
         connect(sl, &QSlider::valueChanged, this, [this, sl](int v) {

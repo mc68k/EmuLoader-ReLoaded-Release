@@ -1,4 +1,5 @@
 #include "MultiSlotDialog.h"
+#include "Plurals.h"
 
 #include "ElWidgets.h"
 #include "VclRuntime.h"
@@ -37,7 +38,9 @@ MultiSlotDialog::MultiSlotDialog(const Input& in, QWidget* parent)
     setWindowTitle(MultiSlot::title(in_.machine));
     const bool neoGeo = in_.machine == QLatin1String("neogeo") && !in_.boards.isEmpty();
 
-    ui_->LabelHelpText->setText(tr("Choose a cartridge slot for each game (%1 slots max)").arg(MultiSlot::maxSlots(in_.machine)));
+    ui_->LabelHelpText->setText(trp("Choose a cartridge slot for each game (%1 slots max)", "Choose a cartridge slot for each game (%1 slot max)",
+                                    MultiSlot::maxSlots(in_.machine))
+                                    .arg(MultiSlot::maxSlots(in_.machine)));
     ui_->ButtonOk->setText(tr("OK"));
     ui_->ButtonNo->setText(tr("Cancel"));
     ui_->ButtonUp->setText(tr("Move Up"));
@@ -169,7 +172,7 @@ void MultiSlotDialog::updateSlots() {
         const bool missing = games_->item(r, 0)->data(StatusRole).toInt() == 1;
         for (int c = 0; c < games_->columnCount(); ++c)
             games_->item(r, c)->setForeground(out ? QColor(0x80, 0x80, 0x80) : missing ? QColor(0xC0, 0, 0) : QColor(0x40, 0x40, 0x40));
-        games_->item(r, 0)->setToolTip(out ? tr("This machine has %1 slots: this game stays out").arg(count) : QString());
+        games_->item(r, 0)->setToolTip(out ? trp("This machine has %1 slots: this game stays out", "This machine has %1 slot: this game stays out", count).arg(count) : QString());
     }
     ui_->ButtonOk->setEnabled(games_->rowCount() > 0 && !boardsShown());
     const int n = int(ui_->GamesList->selectionModel() ? ui_->GamesList->selectionModel()->selectedRows().size() : 0);

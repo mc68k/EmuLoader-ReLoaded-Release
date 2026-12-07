@@ -1,3 +1,4 @@
+#include "Bidi.h"
 #include "GamesIconView.h"
 
 #include "ElDatabase.h"
@@ -8,6 +9,7 @@
 #include <QScrollBar>
 #include <QImageReader>
 #include <QPainter>
+#include <QStyle>
 #include <QPainterPath>
 #include <QPointer>
 #include <QRunnable>
@@ -100,23 +102,26 @@ public:
         p->setPen(text);
         const QString caption = title.data(Qt::DisplayRole).toString();
         const QIcon icon = v_->model_->icon(g);
+        // laid out from the left; right to left, mirrored in the cell (the icon at its right)
+        auto fromStart = [&](const QRect& r) { return QStyle::visualRect(option.direction, cell, r); };
         switch (v_->mode_) {
         case GamesIconView::SmallIcons: {
-            icon.paint(p, QRect(cell.left() + 2, cell.top() + (cell.height() - 16) / 2, 16, 16));
-            const QRect t(cell.left() + 22, cell.top(), cell.width() - 24, cell.height());
-            p->drawText(t, Qt::AlignLeft | Qt::AlignVCenter, QFontMetrics(font).elidedText(caption, Qt::ElideRight, t.width()));
+            icon.paint(p, fromStart(QRect(cell.left() + 2, cell.top() + (cell.height() - 16) / 2, 16, 16)));
+            const QRect t = fromStart(QRect(cell.left() + 22, cell.top(), cell.width() - 24, cell.height()));
+            p->drawText(t, startAlign(option.direction) | Qt::AlignVCenter,
+                        ownDirection(QFontMetrics(font).elidedText(caption, Qt::ElideRight, t.width()), option.direction));
             break;
         }
         case GamesIconView::LargeIcons: {
             icon.paint(p, QRect(cell.left() + (cell.width() - 32) / 2, cell.top() + 4, 32, 32));
             const QRect t(cell.left() + 2, cell.top() + 40, cell.width() - 4, cell.height() - 42);
-            p->drawText(t, Qt::AlignHCenter | Qt::AlignTop | Qt::TextWordWrap, twoLines(caption, font, t.width()));
+            p->drawText(t, Qt::AlignHCenter | Qt::AlignTop | Qt::TextWordWrap, ownDirection(twoLines(caption, font, t.width())));
             break;
         }
         case GamesIconView::Tiles: {
             const TileLook& tl = kTiles[std::clamp(v_->tileSize_, 0, 3)];
             const int is = tl.icon;
-            icon.paint(p, QRect(cell.left() + 4, cell.top() + (cell.height() - is) / 2, is, is));
+            icon.paint(p, fromStart(QRect(cell.left() + 4, cell.top() + (cell.height() - is) / 2, is, is)));
             const int x = cell.left() + is + 12, w = cell.right() - x - 4;
             QFont detail = font;
             detail.setBold(false);
@@ -131,12 +136,14 @@ public:
             lines << (g.cloneOf.isEmpty() ? g.name : QString("%1 (%2)").arg(g.name, g.cloneOf));
             const int total = fm.height() + int(lines.size()) * dm.height() + 2;
             int y = cell.top() + std::max(2, (cell.height() - total) / 2);
-            p->drawText(QRect(x, y, w, fm.height()), Qt::AlignLeft | Qt::AlignVCenter, fm.elidedText(caption, Qt::ElideRight, w));
+            p->drawText(fromStart(QRect(x, y, w, fm.height())), startAlign(option.direction) | Qt::AlignVCenter,
+                        ownDirection(fm.elidedText(caption, Qt::ElideRight, w), option.direction));
             y += fm.height() + 2;
             p->setFont(detail);
             p->setPen(selected ? text : QColor(0x60, 0x60, 0x60));
             for (const QString& l : lines) {
-                p->drawText(QRect(x, y, w, dm.height()), Qt::AlignLeft | Qt::AlignVCenter, dm.elidedText(l, Qt::ElideRight, w));
+                p->drawText(fromStart(QRect(x, y, w, dm.height())), startAlign(option.direction) | Qt::AlignVCenter,
+                            ownDirection(dm.elidedText(l, Qt::ElideRight, w), option.direction));
                 y += dm.height();
             }
             break;
@@ -233,7 +240,7 @@ private:
         }
         if (t.showTitle) {
             const QRect tr(cell.left() + 2, area.bottom() + 4, cell.width() - 4, cell.bottom() - area.bottom() - 4);
-            p->drawText(tr, Qt::AlignHCenter | Qt::AlignTop | Qt::TextWordWrap, twoLines(caption, font, tr.width()));
+            p->drawText(tr, Qt::AlignHCenter | Qt::AlignTop | Qt::TextWordWrap, ownDirection(twoLines(caption, font, tr.width())));
         }
     }
 };

@@ -50,6 +50,13 @@ void commandPromptBox(QProcess* p, bool hide, bool readOutput = false);
 
 class ElButton;
 
+// The search bar's field (FilterGameTitle_ToolBar.Tag) and its settings menu items, in Tag order.
+inline const char* const kSearchItems[GamesFilter::SearchFieldCount] = {
+    "FilterGameTitle_Title", "FilterGameTitle_Year", "FilterGameTitle_Manufacturer", "FilterGameTitle_Category",
+    "FilterGameTitle_VersionAdded", "FilterGameTitle_Language", "FilterGameTitle_DriverName", "FilterGameTitle_BiosName",
+    "FilterGameTitle_ScreenResolution", "FilterGameTitle_GameName", "FilterGameTitle_CloneOf",
+    "FilterGameTitle_SoftwareListName", "FilterGameTitle_NumberofPlayers"};
+
 class MainWindow : public QWidget {
     Q_OBJECT
 public:
@@ -212,6 +219,7 @@ private:
         ~SetupAsking() { --w->setupAsking_; w->updateEmptyListMessage(); }
     };
     void showGameNotStarted(const QString& emulator, const QString& exe, const QString& reason);
+    void showPlayNotSaved(const QString& title, qint64 elapsedMs, const QString& file, const QString& reason);
     // .7z picture and icon archives (MainWindowSevenZip.cpp)
     QStringList sevenZipArchives() const;
     void offerSevenZipConversion(bool atStart);
@@ -222,6 +230,9 @@ private:
     // restarted on the new version (MainWindowUpdates.cpp)
     void installUpdate(const UpdateCheck::Release& release);
     void restartAfterUpdate(const QString& version, const QString& programDir);
+    // a double-click runs the game once its button is up (MainWindow.cpp)
+    void runGameAfterRelease();
+    bool runAfterRelease_ = false;
     // fn run once nothing else is shown (the splash screen, another window's question)
     void whenNothingShown(std::function<void()> fn);
     // The main CPU filter's row under the tool bar (MainWindowToolBar.cpp)
@@ -329,6 +340,9 @@ private:
     struct MenuPlace { QString name, title; QPoint at; };
     QList<MenuPlace> menuPlaces() const;
     void findSetting(const QString& query = {}, int row = -1);
+    QByteArray settingsFingerprint() const;
+    struct KeptSettings; // the Settings and MAME Settings windows' settings, kept while nothing changes
+    std::shared_ptr<KeptSettings> keptSettings_;
     void styleSplitters();
     void layoutImageToolBar();
     // game documents (MainWindowDocs.cpp)
@@ -413,6 +427,7 @@ private:
     QTreeView* list_ = nullptr;
     Menus menus_;
     QPointer<QProcess> running_;
+    bool closeAfterGame_ = false; // closed while a game runs: closes when it ends (unless shown again)
     MiscFilters::MultiSlot multiSlot_;           // arcade\games\mame_multicart_neogeo.ini, _stv.ini
     QList<GamesFiltersDialog::Filter> arcadeFilters_; // arcade\filters\mame_filters.ini
     VideoPreviewSettings video_;

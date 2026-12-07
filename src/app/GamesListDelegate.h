@@ -52,7 +52,10 @@ private:
     // Show Favorite Icon in Games: room for the star before the Title column's icon (the
     // original's state image), except while the favorites list is shown.
     int favoriteSpace(const QModelIndex& index) const;
-    void paintFavorite(QPainter* p, const QRect& cell, const QModelIndex& index) const;
+    void paintFavorite(QPainter* p, const QRect& cell, const QModelIndex& index, Qt::LayoutDirection d) const;
+    // The row across the shown columns, in the viewport (to the left of it when scrolled; right
+    // to left, the first column is at its right end)
+    QRect rowSpan(int top, int height) const;
     void paintSelectionBar(QPainter* p, const QStyleOptionViewItem& o, const QModelIndex& index) const;
 };
 

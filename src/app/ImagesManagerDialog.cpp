@@ -1,4 +1,6 @@
+#include "SizeText.h"
 #include "ImagesManagerDialog.h"
+#include "Plurals.h"
 
 #include "ProgressWindow.h"
 #include "RecycleBin.h"
@@ -42,10 +44,6 @@ enum Role { NameRole = Qt::UserRole + 1, CloneRole, FileRole, OriginalRole, Sort
 const int kGameColumns[] = {270, 85, 85, 90, 85, 60, 300};
 const int kGameColumnCount = 7;
 
-QString sizeText(qint64 bytes) {
-    if (bytes < 1024) return ImagesManagerDialog::tr("%1 Bytes").arg(bytes);
-    return QLocale().formattedDataSize(bytes, 2, QLocale::DataSizeTraditionalFormat);
-}
 
 // The question before deleting: the zip part only when some pictures are inside zip files
 QString deleteQuestion(const QString& first, int zipped) {
@@ -530,7 +528,8 @@ void ImagesManagerDialog::updateLabels() {
     const bool icons = category_ == ImageFinder::Icons;
     const QString valid = QLocale().toString(validImages_), listed = QLocale().toString(games);
     set(ui_->LabelTotalItemsMissing, mode_ == NotUsed ? (icons ? tr("Icons Found: %1") : tr("Images Found: %1")).arg(games)
-                                     : mode_ == Valid ? (icons ? tr("Valid Icons: %1 (%2 games)") : tr("Valid Images: %1 (%2 games)")).arg(valid, listed)
+                                     : mode_ == Valid ? (icons ? tr("Valid Icons: %1 (%2)") : tr("Valid Images: %1 (%2)"))
+                                                            .arg(valid, trp("%1 games", "%1 game", games).arg(listed))
                                                       : (icons ? tr("Missing Icons: %1") : tr("Missing Images: %1")).arg(games));
     set(ui_->LabelTotalItemsNotUsed, (icons ? tr("Invalid Icons: %1") : tr("Invalid Images: %1")).arg(files));
     ui_->ButtonNotUsedImagesDeleteFiles->setVisible(mode_ == NotUsed && games > 0);
@@ -558,7 +557,7 @@ bool ImagesManagerDialog::indexOf(int c, bool fresh, bool content, ProgressWindo
     std::function<bool(int, int)> progress;
     if (win)
         progress = [win, barValue](int done, int) {
-            win->setProgress(barValue, tr("%1 files").arg(QLocale().toString(done)));
+            win->setProgress(barValue, trp("%1 files", "%1 file", done).arg(QLocale().toString(done)));
             return !win->canceled();
         };
     const bool ok = idx.build(*s_.finder, c, content, progress, &edits_);
@@ -926,7 +925,7 @@ QString ImagesManagerDialog::extractForView(const QString& zip, const QString& e
     if (!za.open(zip)) return {};
     QByteArray data = za.read(entry);
     if (data.isEmpty()) return {};
-    QString to = viewDir_->filePath(QString(entry).replace('/', ' '));
+    QString to = viewDir_->filePath(flatName(entry));
     QFile f(to);
     if (!f.open(QFile::WriteOnly) || f.write(data) != data.size()) return {};
     return to;
@@ -1469,9 +1468,8 @@ void ImagesManagerDialog::showSummary(const QList<Summary>& rows) {
 // ---------------------------------------------------------------- Zip Images / Unzip Images
 
 namespace {
-QString bytesText(qint64 b) { return QLocale().formattedDataSize(b, 1, QLocale::DataSizeTraditionalFormat); }
 QString imagesText(int n) {
-    return n == 1 ? ImagesManagerDialog::tr("1 image") : ImagesManagerDialog::tr("%1 images").arg(QLocale().toString(n));
+    return pluralText(ImagesManagerDialog::tr("%1 images", "%1 image", int(n)), "%1 image", "%1 images", n).arg(QLocale().toString(n));
 }
 }
 
@@ -1617,7 +1615,7 @@ void ImagesManagerDialog::zipImages(ZipScope scope) {
     for (const ZipJob& j : jobs) {
         if (j.files.isEmpty() && j.invalid.isEmpty()) continue;
         if (++shown > 12) continue;
-        text += "\n" + tr("%1 (%2): %3 -> %4").arg(imagesText(int(j.files.size())), bytesText(j.bytes),
+        text += "\n" + tr("%1 (%2): %3 -> %4").arg(imagesText(int(j.files.size())), sizeText(j.bytes),
                                                          QDir::toNativeSeparators(j.folder), QDir::toNativeSeparators(j.zip));
         if (j.inZip) text += " " + tr("(added to the %1 already in it)").arg(imagesText(j.inZip));
     }
@@ -1641,7 +1639,8 @@ void ImagesManagerDialog::zipImages(ZipScope scope) {
     int conflicts = 0;
     for (const ZipJob& j : jobs) conflicts += j.conflicts;
     if (scope == ZipAllCategories && conflicts) {
-        lay->addWidget(new QLabel(tr("When an image is already in the zip (%1 images):").arg(loc.toString(conflicts)), &d));
+        lay->addWidget(new QLabel(trp("When an image is already in the zip (%1 images):", "When an image is already in the zip (%1 image):", conflicts)
+                                      .arg(loc.toString(conflicts)), &d));
         repl = new QRadioButton(tr("Replace it with the folder's"), &d);
         keep = new QRadioButton(tr("Keep the zip's"), &d);
         repl->setChecked(true);
@@ -1670,7 +1669,7 @@ void ImagesManagerDialog::zipImages(ZipScope scope) {
         const qint64 free = QStorageInfo(it.key()).bytesAvailable();
         if (free >= 0 && free < it.value() + 50 * 1024 * 1024) {
             QMessageBox::warning(this, tr("Zip Images"), tr("There isn't enough free space on %1: %2 are needed, %3 are free.")
-                                                             .arg(QDir::toNativeSeparators(it.key()), bytesText(it.value()), bytesText(free)));
+                                                             .arg(QDir::toNativeSeparators(it.key()), sizeText(it.value()), sizeText(free)));
             return;
         }
     }
@@ -1704,8 +1703,9 @@ void ImagesManagerDialog::sevenZipReadOnly(int count) {
     const QString then = tr("Convert it to a .zip first (Menu Options > Images > Convert .7z Picture Archives to .zip), "
                             "or unzip it (Unzip Images).");
     QMessageBox::information(this, windowTitle(),
-                             (count == 1 ? tr("1 picture inside a .7z archive was left as it is: a .7z can only be read.")
-                                         : tr("%1 pictures inside .7z archives were left as they are: a .7z can only be read.").arg(count)) +
+                             trp("%1 pictures inside .7z archives were left as they are: a .7z can only be read.",
+                                  "%1 picture inside a .7z archive was left as it is: a .7z can only be read.", count)
+                                  .arg(count) +
                                  "\n\n" + then);
 }
 
@@ -1786,7 +1786,7 @@ void ImagesManagerDialog::unzipImages() {
             bytes += e.size;
             existing += QFileInfo::exists(QDir(folder).filePath(e.name));
         }
-        text += "\n" + tr("%1 (%2): %3 -> %4").arg(imagesText(za.count()), bytesText(bytes), QDir::toNativeSeparators(zip),
+        text += "\n" + tr("%1 (%2): %3 -> %4").arg(imagesText(za.count()), sizeText(bytes), QDir::toNativeSeparators(zip),
                                                          QDir::toNativeSeparators(folder));
     }
     text += "\n\n" + tr("This may take a few minutes. You can cancel at any time.");

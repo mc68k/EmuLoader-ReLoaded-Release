@@ -16,7 +16,7 @@ if [ -n "$EL_REV" ]; then REV=$EL_REV; else
 fi
 # (-ffile-prefix-map: the program's line numbers name its files from "emuloader", not from this
 # computer's folders)
-cmake -S "$SRC" -B "$B" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS_RELEASE="-O2 -DNDEBUG -g1 -ffile-prefix-map=$SRC=emuloader" -DCMAKE_C_FLAGS_RELEASE="-O2 -DNDEBUG -ffile-prefix-map=$SRC=emuloader" -DEL_BUILD_REV="$REV" \
+cmake -S "$SRC" -B "$B" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_FLAGS_RELEASE="-O2 -DNDEBUG -g1 -ffile-prefix-map=$SRC=emuloader" -DCMAKE_C_FLAGS_RELEASE="-O2 -DNDEBUG -ffile-prefix-map=$SRC=emuloader" -DEL_BUILD_ID="$REV" \
   -DCMAKE_TOOLCHAIN_FILE="$SRC/tools/mingw-toolchain.cmake" -DCMAKE_PREFIX_PATH="$QT" \
   -DQT_HOST_PATH=/usr -DQT_HOST_PATH_CMAKE_DIR=/usr/lib/x86_64-linux-gnu/cmake
 cmake --build "$B" --target emuloader langcheck
@@ -73,3 +73,35 @@ find "$OUT" -name '*.dll' -exec x86_64-w64-mingw32-strip {} \;
 # Python's zipfile marks non-ASCII file names as UTF-8, which Windows reads correctly.
 (cd "$SRC/dist" && rm -f "$ZIP" && python3 -m zipfile -c "$ZIP" EmuLoader-ReLoaded)
 echo "Packaged: $SRC/dist/$ZIP (build $REV)"
+
+# The setup program (tools/installer.nsi), for those who'd rather not unzip, when NSIS's makensis
+# is there (apt install nsis). Its uninstaller deletes the package's files one by one, from a list
+# made here and installed with them, so it never takes another program's files from a shared folder.
+if command -v makensis >/dev/null 2>&1; then
+  SETUP=EmuLoader-ReLoaded-$VERSION-setup.exe
+  LIST=$SRC/dist/uninstall-files.txt
+  # (one path a line, files first, then folders ending in \ deepest first; UTF-16 with a BOM, as
+  # UpdateInstall::addToFileList writes it)
+  python3 - "$OUT" "$LIST" <<'PY'
+import os, sys
+root, out = sys.argv[1], sys.argv[2]
+files, dirs = [], []
+for d, subdirs, names in os.walk(root):
+    rel = os.path.relpath(d, root)
+    if rel != '.': dirs.append(rel.replace('/', '\\'))
+    files += [os.path.normpath(os.path.join(rel, n)).replace('/', '\\') for n in names]
+files.sort(key=str.lower)
+dirs.sort(key=lambda p: (-p.count('\\'), p.lower()))
+text = ''.join(p + '\r\n' for p in files) + ''.join(p + '\\\r\n' for p in dirs)
+with open(out, 'wb') as f: f.write(b'\xff\xfe' + text.encode('utf-16-le'))
+PY
+  NUM=$(echo "$VERSION" | grep -o '^[0-9.]*' | sed 's/\.$//')
+  VI=$(echo "$NUM.0.0.0" | cut -d. -f1-4)
+  SIZE=$(du -sk "$OUT" | cut -f1)
+  makensis -V2 -DVERSION="$VERSION" -DVIVERSION="$VI" -DSRCDIR="$OUT" -DFILELIST="$LIST" -DSIZEKB="$SIZE" \
+           -DOUTFILE="$SRC/dist/$SETUP" "$SRC/tools/installer.nsi"
+  rm -f "$LIST"
+  echo "Setup: $SRC/dist/$SETUP"
+else
+  echo "Note: no makensis (apt install nsis): no setup program made"
+fi

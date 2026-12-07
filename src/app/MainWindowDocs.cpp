@@ -3,6 +3,7 @@
 // Images / Docs tab buttons and the PopupGameDocuments menu. Settings: el_extras.ini
 // [GameDocuments] (on/off, layout, sizes, order, display mode, tab) and
 // ini_files\lightmode.ini [GameDocuments] (colors, font, status bar).
+#include "BuildRev.h"
 #include "MainWindow.h"
 #include "ScriptFonts.h"
 #include "DiagnosticLog.h"
@@ -212,20 +213,20 @@ void MainWindow::applyDocsLayout() {
         align(split, sides[docsLayout_]);
         switch (docsLayout_) {
         case 0:
-            docs->setGeometry(0, 0, r.width(), size);
-            split->setGeometry(0, size, r.width(), 7);
+            vcl::put(docs, QRect(0, 0, r.width(), size));
+            vcl::put(split, QRect(0, size, r.width(), 7));
             break;
         case 1:
-            docs->setGeometry(0, r.height() - size, r.width(), size);
-            split->setGeometry(0, r.height() - size - 7, r.width(), 7);
+            vcl::put(docs, QRect(0, r.height() - size, r.width(), size));
+            vcl::put(split, QRect(0, r.height() - size - 7, r.width(), 7));
             break;
         case 2:
-            docs->setGeometry(0, 0, size, r.height());
-            split->setGeometry(size, 0, 7, r.height());
+            vcl::put(docs, QRect(0, 0, size, r.height()));
+            vcl::put(split, QRect(size, 0, 7, r.height()));
             break;
         default:
-            docs->setGeometry(r.width() - size, 0, size, r.height());
-            split->setGeometry(r.width() - size - 7, 0, 7, r.height());
+            vcl::put(docs, QRect(r.width() - size, 0, size, r.height()));
+            vcl::put(split, QRect(r.width() - size - 7, 0, 7, r.height()));
             break;
         }
         split->setCursor(docsLayout_ < 2 ? Qt::SplitVCursor : Qt::SplitHCursor);

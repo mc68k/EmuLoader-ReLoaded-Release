@@ -1,3 +1,4 @@
+#include "SizeText.h"
 #include "ImageDeleteRenameDialog.h"
 
 #include "RecycleBin.h"
@@ -17,10 +18,6 @@
 namespace eld {
 
 namespace {
-QString sizeText(qint64 bytes) {
-    if (bytes < 1024) return ImageDeleteRenameDialog::tr("%1 Bytes").arg(bytes);
-    return QLocale().formattedDataSize(bytes, 2, QLocale::DataSizeTraditionalFormat);
-}
 } // namespace
 
 ImageDeleteRenameDialog::ImageDeleteRenameDialog(const Input& in, QWidget* parent)

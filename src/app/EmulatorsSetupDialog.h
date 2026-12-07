@@ -35,9 +35,10 @@ public:
     ~EmulatorsSetupDialog() override;
 
     // Runs "<exe> -version" (GetArcadeEmulatorVersion) and describes the emulator.
-    static EmulatorInfo detect(SystemId s, const QString& exe, const std::function<void(QProcess*)>& prepare);
+    static EmulatorInfo detect(SystemId s, const QString& exe, const std::function<void(QProcess*)>& prepare,
+                               QWidget* over = nullptr);
     // CheckMAMEIniFile: mame.ini (and ui.ini) are written with -createconfig when missing.
-    static void ensureIniFiles(Frontend& fe, SystemId s, const std::function<void(QProcess*)>& prepare);
+    static void ensureIniFiles(Frontend& fe, SystemId s, const std::function<void(QProcess*)>& prepare, QWidget* over = nullptr);
 
     void reject() override;
     // As the Settings window's Emulators tab: groups that fill the tab (SettingsLayout)

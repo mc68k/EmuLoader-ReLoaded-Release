@@ -22,6 +22,63 @@ FILE* openFile(const QString& file, bool write) {
     return fopen(QFile::encodeName(file).constData(), write ? "wb" : "rb");
 #endif
 }
+
+// The DOS character set (code page 437): the zip format's for names not marked as UTF-8, as the
+// older zip programs wrote them (PKZIP, early WinZip, Windows before 11). Its upper half here.
+const char16_t kCp437High[] =
+    u"\u00C7\u00FC\u00E9\u00E2\u00E4\u00E0\u00E5\u00E7\u00EA\u00EB\u00E8\u00EF\u00EE\u00EC\u00C4\u00C5"
+    u"\u00C9\u00E6\u00C6\u00F4\u00F6\u00F2\u00FB\u00F9\u00FF\u00D6\u00DC\u00A2\u00A3\u00A5\u20A7\u0192"
+    u"\u00E1\u00ED\u00F3\u00FA\u00F1\u00D1\u00AA\u00BA\u00BF\u2310\u00AC\u00BD\u00BC\u00A1\u00AB\u00BB"
+    u"\u2591\u2592\u2593\u2502\u2524\u2561\u2562\u2556\u2555\u2563\u2551\u2557\u255D\u255C\u255B\u2510"
+    u"\u2514\u2534\u252C\u251C\u2500\u253C\u255E\u255F\u255A\u2554\u2569\u2566\u2560\u2550\u256C\u2567"
+    u"\u2568\u2564\u2565\u2559\u2558\u2552\u2553\u256B\u256A\u2518\u250C\u2588\u2584\u258C\u2590\u2580"
+    u"\u03B1\u00DF\u0393\u03C0\u03A3\u03C3\u00B5\u03C4\u03A6\u0398\u03A9\u03B4\u221E\u03C6\u03B5\u2229"
+    u"\u2261\u00B1\u2265\u2264\u2320\u2321\u00F7\u2248\u00B0\u2219\u00B7\u221A\u207F\u00B2\u25A0\u00A0";
+
+quint16 u16(const unsigned char* p) { return quint16(p[0] | p[1] << 8); }
+quint32 u32(const unsigned char* p) { return quint32(p[0]) | quint32(p[1]) << 8 | quint32(p[2]) << 16 | quint32(p[3]) << 24; }
+
+// The UTF-8 copy of an entry's name that some zip programs add beside the old one (Info-ZIP's
+// Unicode Path, extra field 0x7075), if it's there and still matches the name (its CRC-32)
+QString unicodePath(mz_zip_archive* za, const mz_zip_archive_file_stat& st, const QByteArray& raw) {
+    if (!za->m_pRead) return {};
+    const mz_uint64 at = za->m_central_directory_file_ofs + st.m_central_dir_ofs;
+    unsigned char head[46];
+    if (za->m_pRead(za->m_pIO_opaque, at, head, sizeof head) != sizeof head || u32(head) != 0x02014b50) return {};
+    const quint16 nameLen = u16(head + 28), extraLen = u16(head + 30);
+    if (!extraLen) return {};
+    QByteArray extra(extraLen, Qt::Uninitialized);
+    if (za->m_pRead(za->m_pIO_opaque, at + sizeof head + nameLen, extra.data(), extraLen) != extraLen) return {};
+    const auto* e = reinterpret_cast<const unsigned char*>(extra.constData());
+    for (int i = 0; i + 4 <= extraLen;) {
+        const quint16 id = u16(e + i), size = u16(e + i + 2);
+        if (i + 4 + size > extraLen) break;
+        if (id == 0x7075 && size >= 5 && e[i + 4] == 1 &&
+            u32(e + i + 5) == quint32(mz_crc32(MZ_CRC32_INIT, reinterpret_cast<const unsigned char*>(raw.constData()), size_t(raw.size()))))
+            return QString::fromUtf8(reinterpret_cast<const char*>(e + i + 9), size - 5);
+        i += 4 + size;
+    }
+    return {};
+}
+
+// A zip entry's name: as UTF-8 when the zip marks it so (general purpose flag bit 11) or it's plain
+// ASCII (the same either way); else the UTF-8 copy the entry carries, if any; else in the DOS
+// character set. ("\" made "/".)
+QString entryName(mz_zip_archive* za, const mz_zip_archive_file_stat& st) {
+    const QByteArray raw(st.m_filename);
+    QString name;
+    bool ascii = true;
+    for (char c : raw) ascii = ascii && uchar(c) < 0x80;
+    if (ascii || (st.m_bit_flag & (1u << 11))) name = QString::fromUtf8(raw);
+    else {
+        name = unicodePath(za, st, raw);
+        if (name.isEmpty()) {
+            name.reserve(raw.size());
+            for (char c : raw) name += uchar(c) < 0x80 ? QChar(uchar(c)) : QChar(kCp437High[uchar(c) - 0x80]);
+        }
+    }
+    return name.replace('\\', '/');
+}
 } // namespace
 
 struct ZipArchive::Impl {
@@ -71,9 +128,9 @@ bool ZipArchive::open(const QString& file) {
     const mz_uint n = mz_zip_reader_get_num_files(&d_->za);
     index_.reserve(n);
     for (mz_uint i = 0; i < n; ++i) {
-        char buf[1024];
-        mz_zip_reader_get_filename(&d_->za, i, buf, sizeof buf);
-        index_.insert(QString::fromUtf8(buf).replace('\\', '/').toLower(), i);
+        mz_zip_archive_file_stat st;
+        if (!mz_zip_reader_file_stat(&d_->za, i, &st)) continue;
+        index_.insert(entryName(&d_->za, st).toLower(), i);
     }
     return true;
 }
@@ -118,7 +175,7 @@ QVector<ZipArchive::Entry> ZipArchive::entries() const {
         mz_zip_archive_file_stat st;
         if (!mz_zip_reader_file_stat(&d_->za, i, &st) || st.m_is_directory) continue;
         Entry e;
-        e.name = QString::fromUtf8(st.m_filename).replace('\\', '/');
+        e.name = entryName(&d_->za, st);
         e.size = qint64(st.m_uncomp_size);
         e.modified = QDateTime::fromSecsSinceEpoch(qint64(st.m_time));
         out << e;
@@ -249,7 +306,7 @@ QString addToZip(const QString& zip, const QVector<ZipAdd>& files, bool replace,
             if (progress && i % 200 == 0 && !progress(int(i), total)) { error = QStringLiteral("canceled"); return false; }
             mz_zip_archive_file_stat st;
             if (!mz_zip_reader_file_stat(&in, i, &st)) { error = QStringLiteral("damaged zip file"); return false; }
-            const QString key = QString::fromUtf8(st.m_filename).replace('\\', '/').toLower();
+            const QString key = entryName(&in, st).toLower();
             if (replace && adding.contains(key)) continue;
             if (!mz_zip_writer_add_from_zip_reader(&out, &in, i)) { error = QStringLiteral("can't copy ") + key; return false; }
             inZip.insert(key);
@@ -292,6 +349,14 @@ QString addToZip(const QString& zip, const QVector<ZipAdd>& files, bool replace,
     const QString r = replaceZip(zip, tmp, expected);
     if (!r.isEmpty() && added) added->clear();
     return r;
+}
+
+QString flatName(const QString& entry) {
+    QString n = entry;
+    for (QChar& c : n)
+        if (c == '/' || c == '\\' || c == ':') c = ' ';
+    n = n.trimmed();
+    return n.isEmpty() || n == "." || n == ".." ? QStringLiteral("_") : n;
 }
 
 QString extractZip(const QString& zip, const QString& folder, bool replace, const std::function<bool(int, int)>& progress,
@@ -339,7 +404,7 @@ QString extractZip(const QString& zip, const QString& folder, bool replace, cons
         if (progress && i % 20 == 0 && !progress(int(i), int(n))) { error = QStringLiteral("canceled"); break; }
         mz_zip_archive_file_stat st;
         if (!mz_zip_reader_file_stat(&in, i, &st) || st.m_is_directory) continue;
-        const QString name = QString::fromUtf8(st.m_filename).replace('\\', '/');
+        const QString name = entryName(&in, st);
         const QString to = QDir::cleanPath(root.filePath(name));
         if (!to.startsWith(QDir::cleanPath(root.absolutePath()) + "/")) continue; // no "../" out of the folder
         if (QFileInfo::exists(to) && !replace) continue;
@@ -407,9 +472,9 @@ QString ZipEditor::apply(const QString& removedDir, QStringList* extracted, cons
             for (mz_uint i = 0; i < n; ++i) {
                 mz_zip_archive_file_stat st;
                 if (!mz_zip_reader_file_stat(&in, i, &st) || st.m_is_directory) continue;
-                QString name = QString::fromUtf8(st.m_filename).replace('\\', '/');
+                QString name = entryName(&in, st);
                 if (!removed_.contains(name.toLower())) continue;
-                QString to = QDir(removedDir).filePath(QString(name).replace('/', ' '));
+                QString to = QDir(removedDir).filePath(flatName(name));
                 FILE* f = openFile(to, true);
                 if (!f) return fail(QStringLiteral("can't write ") + to);
                 bool ok = mz_zip_reader_extract_to_cfile(&in, i, f, 0);
@@ -428,7 +493,7 @@ QString ZipEditor::apply(const QString& removedDir, QStringList* extracted, cons
             if (progress && i % 200 == 0 && !progress(int(i), int(n))) return fail(QStringLiteral("canceled"));
             mz_zip_archive_file_stat st;
             if (!mz_zip_reader_file_stat(&in, i, &st)) return fail(QStringLiteral("damaged zip file"));
-            QString name = QString::fromUtf8(st.m_filename).replace('\\', '/');
+            QString name = entryName(&in, st);
             const QString key = name.toLower();
             if (removed_.contains(key)) continue;
             auto rn = renamed_.find(key);

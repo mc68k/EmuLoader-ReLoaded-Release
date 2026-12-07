@@ -1,4 +1,5 @@
 #include "EmulatorsSetupDialog.h"
+#include "WaitForProgram.h"
 
 #include "SettingsLayout.h"
 #include "VclRuntime.h"
@@ -182,20 +183,19 @@ void EmulatorsSetupDialog::settingsLayout() {
     showSystem(shown_);
 }
 
-EmulatorInfo EmulatorsSetupDialog::detect(SystemId s, const QString& exe, const std::function<void(QProcess*)>& prepare) {
-    QProcess p;
-    p.setWorkingDirectory(QFileInfo(exe).absolutePath());
-    if (prepare) prepare(&p);
-    p.start(exe, {"-version"});
-    QString answer;
-    if (p.waitForStarted(5000)) {
-        p.waitForFinished(15000);
-        answer = QString::fromUtf8(p.readAllStandardOutput());
-    }
-    return Frontend::describe(s, exe, answer);
+EmulatorInfo EmulatorsSetupDialog::detect(SystemId s, const QString& exe, const std::function<void(QProcess*)>& prepare,
+                                          QWidget* over) {
+    ProgramCall call;
+    call.program = exe;
+    call.arguments = QStringList{"-version"};
+    call.workingDirectory = QFileInfo(exe).absolutePath();
+    call.prepare = prepare;
+    call.timeoutMs = 15000;
+    const ProgramAnswer a = waitForProgram(over, tr("Asking %1 for its version...").arg(QFileInfo(exe).fileName()), call);
+    return Frontend::describe(s, exe, a.finished ? QString::fromUtf8(a.output) : QString());
 }
 
-void EmulatorsSetupDialog::ensureIniFiles(Frontend& fe, SystemId s, const std::function<void(QProcess*)>& prepare) {
+void EmulatorsSetupDialog::ensureIniFiles(Frontend& fe, SystemId s, const std::function<void(QProcess*)>& prepare, QWidget* over) {
     QString exe = fe.emulatorFile(s);
     if (exe.isEmpty() || !QFileInfo::exists(exe)) return;
     QString folder = QFileInfo(exe).absolutePath();
@@ -204,11 +204,12 @@ void EmulatorsSetupDialog::ensureIniFiles(Frontend& fe, SystemId s, const std::f
     int build = fe.mameBuild(s);
     if (!missing && (build >= 172 || build < 0) && !QFileInfo::exists(QDir(folder).filePath("ui.ini"))) missing = true;
     if (!missing) return;
-    QProcess c;
-    c.setWorkingDirectory(folder);
-    if (prepare) prepare(&c);
-    c.start(exe, {"-createconfig"});
-    c.waitForFinished(30000);
+    ProgramCall call;
+    call.program = exe;
+    call.arguments = QStringList{"-createconfig"};
+    call.workingDirectory = folder;
+    call.prepare = prepare;
+    waitForProgram(over, tr("%1 is making its settings files...").arg(QFileInfo(exe).fileName()), call);
 }
 
 // ButtonBrowseArcade_execClick
@@ -224,9 +225,7 @@ void EmulatorsSetupDialog::browse() {
 #endif
     );
     if (exe.isEmpty()) return;
-    QApplication::setOverrideCursor(Qt::WaitCursor);
-    EmulatorInfo e = detect(id, exe, hooks_.prepare);
-    QApplication::restoreOverrideCursor();
+    EmulatorInfo e = detect(id, exe, hooks_.prepare, this);
     if (e.build.isEmpty())
         QMessageBox::warning(this, windowTitle(),
                              tr("%1 didn't answer \"-version\", so it may not be MAME. It is kept; check the file.")
@@ -246,9 +245,7 @@ void EmulatorsSetupDialog::resetSystem() {
     SystemId id = current();
     QString exe = pending_[int(id)].file;
     if (exe.isEmpty() || !QFileInfo::exists(exe)) return;
-    QApplication::setOverrideCursor(Qt::WaitCursor);
-    pending_[int(id)] = detect(id, exe, hooks_.prepare);
-    QApplication::restoreOverrideCursor();
+    pending_[int(id)] = detect(id, exe, hooks_.prepare, this);
     showSystem(shown_);
 }
 
@@ -265,7 +262,7 @@ void EmulatorsSetupDialog::defaultSettings() {
     }
     fe_.setEmulator(id, e);
     applied_ = true;
-    ensureIniFiles(fe_, id, hooks_.prepare);
+    ensureIniFiles(fe_, id, hooks_.prepare, this);
     if (hooks_.openSettings) hooks_.openSettings(id);
 }
 
@@ -279,18 +276,16 @@ void EmulatorsSetupDialog::accept() {
                                  "or use Cancel."));
         return;
     }
-    QApplication::setOverrideCursor(Qt::WaitCursor);
-    for (SystemId id : ids_) {
+    for (SystemId id : ids_) { // (each answer waited for with the windows drawn: waitForProgram)
         EmulatorInfo e = pending_[int(id)];
         if (e.file.isEmpty() || !QFileInfo::exists(e.file)) {
             fe_.setEmulator(id, EmulatorInfo{}); // a missing file is not kept
             continue;
         }
-        e = detect(id, e.file, hooks_.prepare);
+        e = detect(id, e.file, hooks_.prepare, this);
         fe_.setEmulator(id, e);
-        ensureIniFiles(fe_, id, hooks_.prepare);
+        ensureIniFiles(fe_, id, hooks_.prepare, this);
     }
-    QApplication::restoreOverrideCursor();
     fe_.saveIni();
     QDialog::accept();
 }

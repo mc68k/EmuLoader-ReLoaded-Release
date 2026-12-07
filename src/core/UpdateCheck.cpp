@@ -38,7 +38,7 @@ Answer parse(const QByteArray& json, Release* out, QString* error) {
         out->notes = o.value("body").toString();
         out->prerelease = o.value("prerelease").toBool();
         out->zip = {};
-        for (const QJsonValue& v : o.value("assets").toArray()) {
+        for (const QJsonValue v : o.value("assets").toArray()) {
             const QJsonObject a = v.toObject();
             const QString name = a.value("name").toString();
             if (!name.endsWith("-windows.zip", Qt::CaseInsensitive)) continue;

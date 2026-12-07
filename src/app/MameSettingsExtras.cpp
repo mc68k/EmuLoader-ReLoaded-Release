@@ -12,6 +12,7 @@
 //   audio_latency                          frames (decimal) from MAME 0.278, 1..5 before
 //   gl_lib                                 SDL: auto or a custom library
 //   skip_warnings                          lives in ui.ini, next to mame.ini
+#include "Plurals.h"
 #include "MameSettingsDialog.h"
 #include "FileProblem.h"
 #include "TextFile.h"
@@ -264,7 +265,7 @@ void MameSettingsDialog::enableForMameIni(const MameIniFile& mameIni) {
                 ui_->RAMSize->addItem(o.first);
                 bool num = false;
                 const qlonglong bytes = o.second.toLongLong(&num);
-                ui_->RAMSize->setItemData(ui_->RAMSize->count() - 1, num ? tr("%1 bytes").arg(QLocale().toString(bytes)) : o.second,
+                ui_->RAMSize->setItemData(ui_->RAMSize->count() - 1, num ? trp("%1 bytes", "%1 byte", bytes).arg(QLocale().toString(bytes)) : o.second,
                                           Qt::ToolTipRole);
             }
             if (!ram.defaultName.isEmpty()) {

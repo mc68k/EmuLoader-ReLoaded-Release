@@ -80,6 +80,9 @@ private:
     void invalidate();                  // the texts or the look changed: compose again
     const QImage& base();               // artwork + texts, at the device's resolution
     void drawTexts(QPainter& p) const;
+    bool rightToLeft() const;
+    // `r`, laid out from the left, mirrored in `in` (the picture) right to left
+    QRect fromStart(const QRect& r, const QRect& in = QRect()) const;
     void drawProgress(QPainter& p) const;
     void drawShadowText(QPainter& p, const QRect& r, int flags, const QString& text, int which, const QFont& f) const;
     double effectTime() const;
