@@ -55,6 +55,10 @@ public:
     QVector<Entry> entries() const; // the files (not the folders), in the archive's order
     // The first `bytes` bytes of a file (to tell what it is without unpacking all of it)
     QByteArray readHead(const QString& name, int bytes) const;
+    // A file's size unpacked (-1: not in the archive), and whether read() loads it: nothing over
+    // SevenZip::kMaxLoad (512 MB) is loaded to be shown
+    qint64 size(const QString& name) const;
+    bool tooLarge(const QString& name) const;
 
 private:
     struct Impl;

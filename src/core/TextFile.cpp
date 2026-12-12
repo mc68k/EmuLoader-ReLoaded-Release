@@ -68,13 +68,34 @@ bool readTextFile(const QString& path, QString& out, bool* wasUtf8) {
     return true;
 }
 
+// Whether Windows-1252 has every character of the text
+static bool fitsCp1252(const QString& s) {
+    static const char16_t hi[27] = {0x20AC, 0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021, 0x02C6, 0x2030, 0x0160, 0x2039, 0x0152, 0x017D, 0x2018,
+                                    0x2019, 0x201C, 0x201D, 0x2022, 0x2013, 0x2014, 0x02DC, 0x2122, 0x0161, 0x203A, 0x0153, 0x017E, 0x0178};
+    for (QChar ch : s) {
+        const char16_t u = ch.unicode();
+        if (u < 0x80 || (u >= 0xA0 && u < 0x100) || u == 0x81 || u == 0x8D || u == 0x8F || u == 0x90 || u == 0x9D) continue;
+        if (std::find(std::begin(hi), std::end(hi), u) == std::end(hi)) return false;
+    }
+    return true;
+}
+
 bool writeTextFile(const QString& path, const QString& text, bool utf8, bool bom) {
+    // An ANSI file can't hold every character (a folder named in Japanese, a Hungarian "\u0151"):
+    // rather than a "?" in its place, the file is written as UTF-8 with its mark, which this
+    // program, the original EmuLoader and MAME all read as UTF-8.
+    if (!utf8 && !fitsCp1252(text)) utf8 = bom = true;
     QDir().mkpath(QFileInfo(path).absolutePath());
     QSaveFile f(path);
     if (!f.open(QFile::WriteOnly)) return false;
     if (utf8 && bom) f.write("\xEF\xBB\xBF");
     f.write(utf8 ? text.toUtf8() : encodeCp1252(text));
     return f.commit();
+}
+
+bool writeMameTextFile(const QString& path, const QString& text) {
+    const bool ascii = std::all_of(text.cbegin(), text.cend(), [](QChar c) { return c.unicode() < 0x80; });
+    return writeTextFile(path, text, true, !ascii);
 }
 
 QString toNative(const QString& p) { return QDir::fromNativeSeparators(QString(p).replace('\\', '/')); }

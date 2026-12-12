@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <new>
 #include <vector>
 
 namespace eld {
@@ -65,11 +66,23 @@ QImage resampleImage(const QImage& src, const QSize& size, Resampler r) {
     if (src.isNull() || size.isEmpty()) return {};
     if (r == Resampler::Off) return src.scaled(size, Qt::IgnoreAspectRatio, Qt::FastTransformation);
     if (r == Resampler::Linear) return src.scaled(size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+    // Without the memory for it (a huge picture): Qt's own smooth scaling, or nothing, not a crash
+    const auto plain = [&] { return src.scaled(size, Qt::IgnoreAspectRatio, Qt::SmoothTransformation); };
     const QImage in = src.convertToFormat(QImage::Format_ARGB32_Premultiplied);
+    if (in.isNull()) return plain();
     const int sw = in.width(), sh = in.height(), dw = size.width(), dh = size.height();
+    QImage out(size, QImage::Format_ARGB32_Premultiplied);
+    if (out.isNull()) return plain();
     // Across, into floats (4 channels), then down.
-    const auto cx = contributions(sw, dw, r), cy = contributions(sh, dh, r);
-    std::vector<float> mid(size_t(dw) * sh * 4);
+    std::vector<Contrib> cx, cy;
+    std::vector<float> mid;
+    try {
+        cx = contributions(sw, dw, r);
+        cy = contributions(sh, dh, r);
+        mid.resize(size_t(dw) * sh * 4);
+    } catch (const std::bad_alloc&) {
+        return plain();
+    }
     for (int y = 0; y < sh; ++y) {
         const QRgb* line = reinterpret_cast<const QRgb*>(in.constScanLine(y));
         float* o = &mid[size_t(y) * dw * 4];
@@ -84,7 +97,6 @@ QImage resampleImage(const QImage& src, const QSize& size, Resampler r) {
             o[x * 4] = a; o[x * 4 + 1] = rr; o[x * 4 + 2] = g; o[x * 4 + 3] = b;
         }
     }
-    QImage out(size, QImage::Format_ARGB32_Premultiplied);
     auto clamp = [](float v, int hi) { return std::clamp(int(std::lround(v)), 0, hi); };
     for (int y = 0; y < dh; ++y) {
         QRgb* line = reinterpret_cast<QRgb*>(out.scanLine(y));

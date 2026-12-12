@@ -1,4 +1,5 @@
 #include "Favorites.h"
+#include "TextFile.h"
 
 #include <QDir>
 #include <QFile>
@@ -7,17 +8,23 @@
 
 namespace eld {
 
+// TStringList.SaveToFile: ANSI as the original EmuLoader writes and reads it; UTF-8 with its
+// mark when a title has a character ANSI can't hold (both programs read that too)
+static bool writeLines(const QString& path, const QStringList& lines) {
+    QString out;
+    for (const QString& l : lines) out += l + "\r\n";
+    return writeTextFile(path, out, false);
+}
+
 bool Favorites::load(const QString& file, const QString& system) {
     file_ = file;
     system_ = system.toLower();
     lines_.clear();
     names_.clear();
-    QFile f(file);
-    if (!f.open(QIODevice::ReadOnly)) return false;
-    // TStringList.LoadFromFile: ANSI (or UTF-8 with a BOM); game names are plain ASCII.
-    QByteArray data = f.readAll();
-    if (data.startsWith("\xEF\xBB\xBF")) data.remove(0, 3);
-    QString text = QString::fromUtf8(data);
+    // TStringList.LoadFromFile: ANSI, or UTF-8 (with a BOM or not). Game names are plain ASCII;
+    // a profile's title may have any character.
+    QString text;
+    if (!readTextFile(file, text)) return false;
     text.replace("\r\n", "\n");
     lines_ = text.split('\n');
     if (!lines_.isEmpty() && lines_.last().isEmpty()) lines_.removeLast(); // the final line break
@@ -31,13 +38,7 @@ bool Favorites::load(const QString& file, const QString& system) {
 }
 
 bool Favorites::save() const {
-    QDir().mkpath(QFileInfo(file_).absolutePath());
-    QSaveFile f(file_);
-    if (!f.open(QIODevice::WriteOnly)) return false;
-    QByteArray out;
-    for (const QString& l : lines_) out += l.toUtf8() + "\r\n"; // TStringList.SaveToFile
-    f.write(out);
-    return f.commit();
+    return writeLines(file_, lines_);
 }
 
 bool Favorites::add(const QString& name) {
@@ -64,13 +65,10 @@ bool Favorites::remove(const QString& name) {
 namespace FavoriteProfiles {
 
 static QStringList readLines(const QString& path, bool* ok = nullptr) {
-    QFile f(path);
-    if (ok) *ok = f.open(QIODevice::ReadOnly);
-    else f.open(QIODevice::ReadOnly);
-    if (!f.isOpen()) return {};
-    QByteArray data = f.readAll();
-    if (data.startsWith("\xEF\xBB\xBF")) data.remove(0, 3);
-    QString text = QString::fromUtf8(data);
+    QString text;
+    const bool read = readTextFile(path, text);
+    if (ok) *ok = read;
+    if (!read) return {};
     text.replace("\r\n", "\n");
     QStringList lines = text.split('\n');
     while (!lines.isEmpty() && lines.last().isEmpty()) lines.removeLast();
@@ -78,13 +76,7 @@ static QStringList readLines(const QString& path, bool* ok = nullptr) {
 }
 
 static bool writeLines(const QString& path, const QStringList& lines) {
-    QDir().mkpath(QFileInfo(path).absolutePath());
-    QSaveFile f(path);
-    if (!f.open(QIODevice::WriteOnly)) return false;
-    QByteArray out;
-    for (const QString& l : lines) out += l.toUtf8() + "\r\n";
-    f.write(out);
-    return f.commit();
+    return eld::writeLines(path, lines);
 }
 
 static int titleLine(const QStringList& lines) {

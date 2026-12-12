@@ -2238,7 +2238,7 @@
   {
    "name": "PopupFontSettings",
    "caption": "Customize Game Fonts",
-   "hint": "",
+   "hint": "The font and color of the games list's text, for each kind of set (parent, clone, preliminary, missing ROMs).",
    "checked": false,
    "radio": false,
    "group": 0,
@@ -4355,7 +4355,7 @@
     {
      "name": "MenuFontSettings",
      "caption": "Customize Game Fonts",
-     "hint": "",
+     "hint": "The font and color of the games list's text, for each kind of set (parent, clone, preliminary, missing ROMs).",
      "checked": false,
      "radio": false,
      "group": 0,

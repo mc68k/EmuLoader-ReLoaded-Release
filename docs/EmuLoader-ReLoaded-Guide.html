@@ -113,7 +113,7 @@ figcaption { color: var(--muted); font-size: 14px; margin-top: 4px; }
 </nav>
 <main>
 
-<h1>EmuLoader ReLoaded 1.2.0</h1>
+<h1>EmuLoader ReLoaded 1.2.1</h1>
 <p class="build">Build: dev</p>
 <p>User guide for EmuLoader ReLoaded, the C++/Qt continuation of EmuLoader, for MAME and HBMAME.</p>
 
@@ -144,8 +144,8 @@ listed in <a href="#differences">Differences from the original</a>.</p>
 <a href="#notyet">Left out on purpose</a>.</div>
 
 <h2 id="start">Getting started</h2>
-<p>EmuLoader comes as a zip file (<code>EmuLoader-ReLoaded-1.2.0-windows.zip</code>) and, for those who'd rather
-not unzip, as a setup program (<code>EmuLoader-ReLoaded-1.2.0-setup.exe</code>). Both hold the same program.</p>
+<p>EmuLoader comes as a zip file (<code>EmuLoader-ReLoaded-1.2.1-windows.zip</code>) and, for those who'd rather
+not unzip, as a setup program (<code>EmuLoader-ReLoaded-1.2.1-setup.exe</code>). Both hold the same program.</p>
 <h3><span class="tag new">New</span> With the setup program</h3>
 <ol>
   <li>Start the setup program. It looks for MAME on your drives and shows the MAME program it found; click
@@ -171,7 +171,7 @@ EmuLoader's files are never deleted.</p>
 <h3>Using your existing EmuLoader folder</h3>
 <ol>
   <li>Make a backup copy of your EmuLoader folder.</li>
-  <li>Unzip <code>EmuLoader-ReLoaded-1.2.0-windows.zip</code>. Then either:
+  <li>Unzip <code>EmuLoader-ReLoaded-1.2.1-windows.zip</code>. Then either:
     <ul>
       <li>copy the <em>contents</em> of its <code>EmuLoader-ReLoaded</code> folder into your EmuLoader folder
       (nothing of the original is overwritten; the program is <code>EmuLoader-ReLoaded.exe</code>), or</li>
@@ -276,9 +276,16 @@ one (<code>resources\main_icons\alternate</code>): the MAME and HBMAME icons, th
   <li><b>Sorting.</b> Titles sort in natural number order ("2" before "10") by default. Settings &gt; Games List &gt;
   Disable Natural Sorting switches to Windows' plain word sort: apostrophes and hyphens are ignored, so
   <i>'88 Games</i> sorts among the "8"s, after <i>005</i> and <i>1 on 1 Government</i>.</li>
-  <li><b>Fonts.</b> Menu Options &gt; Games List &gt; Customize Game Fonts sets the font and color for
-  each kind of set. They're saved in <code>sysgamecustomfont.ini</code>.</li>
+  <li><b>Fonts and text colors.</b> Menu Options &gt; Games List &gt; Customize Game Fonts (also on the games list's
+  right-click menu, and Settings &gt; Colors &gt; Games List Text) sets the font and the color of the games list's text
+  for each kind of set: parent, clone, preliminary (struck out), missing ROMs, and missing ROMs and preliminary.
+  The Color column shows each one's color. Select a set, then click <b>Change Font...</b> or <b>Change Color...</b>
+  under the list, or double-click its font or its color; <b>Set Selected to Default Font</b> puts back its font and
+  color, and right-click has <b>Set All to Default Fonts</b>. Click <b>OK</b> to see them in the list. They're saved in
+  <code>sysgamecustomfont.ini</code> (in Night Mode, <code>sysgamecustomfont_nightmode.ini</code>). The selected game's text color is
+  the selection bar's, in Settings &gt; Colors.</li>
 </ul>
+<figure><a href="guide-images/game-fonts.png"><img src="guide-images/game-fonts.png" alt="Customize Game Fonts." loading="lazy"></a><figcaption>Customize Game Fonts: each kind of set in its own font and color.</figcaption></figure>
 <h3>Finding and marking games</h3>
 <ul>
   <li><b>Right-click menu.</b> Run Game, Run Game (Extra), Custom Parameters, Custom Settings, Select a Random Game,
@@ -837,7 +844,8 @@ to a language with another DOS character set, Japanese for example, can still sh
   snapshot instead.</li>
   <li><b>Nothing found</b>: <span class="tag diff">Different</span> the panel shows the category's picture,
   faded, with "No Flyer" (in your language) and why: not in the Flyers folder or flyers.zip, no folder set for
-  that category, the folder gone, or the file damaged. When a folder needs setting, click the panel to open
+  that category, the folder gone, or the file damaged. A file over 512 MB isn't loaded (no picture is that big):
+  the panel says it's too large to show, with its size. When a folder needs setting, click the panel to open
   Settings &gt; Pictures. Your own "not available" picture for a category
   (<code>resources\images\img_missing\&lt;category&gt;.png</code>, as in the original) is shown instead when
   you have one. The original's flyer and marquee pictures, with their English text, are no longer included.</li>
@@ -858,7 +866,9 @@ so the next pictures from them show at once. Bigger blocks would make every pict
   it (same name): <b>Convert</b>, <b>Not Now</b> (asked again next time) or <b>Don't Ask Again</b> (kept per file in
   <code>[SevenZip]</code> of <code>EmuLoaderRL.ini</code>). Converting checks every file, writes the <code>.zip</code>
   under a temporary name and only gives it its name once it's complete; the <code>.7z</code> is kept unless you
-  tick the box to delete it (it then goes to the Recycle Bin). The free space is checked first.</li>
+  tick the box to delete it (it then goes to the Recycle Bin). The free space is checked first. A file of any size
+  is converted, even one that isn't a picture (a CHD put in by mistake, say): a large one is copied in pieces, by
+  way of a temporary file beside the new <code>.zip</code> that is removed afterwards.</li>
   <li><b>Menu Options &gt; Images &gt; Convert .7z Picture Archives to .zip...</b> converts any of them whenever you
   like, slow or not.</li>
 </ul>
@@ -995,7 +1005,8 @@ Images are stored as they are (they're compressed already), the progress shows "
 leaves the zip as it was, and the new zip takes the old one's place only once it has been checked. A zip with
 more than 65,535 images, or over 4 GB, is a ZIP64 one; MAME reads those too. <b>Unzip Images</b> unpacks the
 category's zip files into their folders, asking once whether to replace or skip images already there, and can
-move the zips to the Recycle Bin afterwards. There must be room on the drive for the new zip next to the old
+move the zips to the Recycle Bin afterwards. Zip Images and Unzip Images take files of any size, copying a large one
+in pieces rather than holding it in memory; a file stopped part way by Cancel isn't left half written. There must be room on the drive for the new zip next to the old
 one: the window checks before it starts.</p>
 <h4>Clones, and zip files</h4>
 <p>Clones use their parent's picture when they have none, so they aren't scanned unless <b>Search Clone
@@ -1206,7 +1217,8 @@ other tabs have sections of their own: <a href="#emusetup">Emulators</a>, <a hre
 <p>Colors for the tool bar, search panel, selection bar (with separate colors for missing sets and for
 when the list doesn't have the focus), status bar, list background (color or picture, tiled or not),
 splitters (17 styles), image border, image hint box and game documents. Changes show in the main window immediately.
-They're saved in <code>ini_files\lightmode.ini</code> when the window closes.</p>
+They're saved in <code>ini_files\lightmode.ini</code> when the window closes. The games list's own text colors aren't
+here: the Games List Text box at the top opens Customize Game Fonts, where each kind of set has its font and color.</p>
 <figure><a href="guide-images/settings-colors.png"><img src="guide-images/settings-colors.png" alt="Settings &gt; Colors." loading="lazy"></a><figcaption>Settings &gt; Colors.</figcaption></figure>
 
 <h2 id="find">Find a Setting</h2>
@@ -1508,12 +1520,22 @@ where the English does, or when it's wider than an English text that already doe
 <tr><td><code>lang\&lt;language code&gt;.ini</code></td><td><span class="tag new">New</span> Language files (<code>fr.ini</code>, <code>de.ini</code>, ...); the one in use is <code>[EmuLoaderRL] Language</code>.</td></tr>
 <tr><td><code>EmuLoaderRL.lock</code>, <code>EmuLoaderRL.activate</code></td><td><span class="tag new">New</span> Used by Allow Only One Instance. You can ignore or delete them while EmuLoader is closed.</td></tr>
 </table></div>
+<p><b>Characters in the files.</b> <span class="tag diff">Different</span> Folder names and other settings may
+have any character: a ROM folder named in Japanese, a Hungarian or Polish accent. The settings files and favorites
+are saved in the original's format (Windows' Western European one, which the original reads) while that can hold
+them; when it can't, the file is saved as UTF-8, with the mark that tells programs so, rather than with a
+<code>?</code> in place of each character it can't hold. The original EmuLoader reads those files too. MAME's own
+files (<code>mame.ini</code>, <code>ui.ini</code>, <code>plugin.ini</code> and a game's file in the
+<code>ini</code> folder) are saved as plain text when they're plain English letters and figures, and as UTF-8 with
+the mark otherwise, which is what MAME needs to read an accented or non-Western folder name correctly. A setting is
+one line: a line break pasted into one is saved as a space.</p>
 
 <h2 id="differences">Differences from the original</h2>
 <h3>Files, running games and game files</h3>
 <div class="tablewrap"><table>
 <tr><th>Feature</th><th>This version</th></tr>
 <tr><td>Files</td><td>This version keeps its own files in <code>EmuLoaderRL\</code> and doesn't write to the original's. The first start copies your data from the original and makes the games list again from MAME.</td></tr>
+<tr><td>Characters in the files</td><td>Settings, favorites and MAME's files keep every character, a folder named in Japanese included: a file the original's format can't hold is saved as UTF-8 (see <a href="#files">Files</a>). The original saves a <code>?</code> in place of such characters.</td></tr>
 <tr><td>Emulators</td><td>MAME and HBMAME only. Consoles and computers are off unless you turn them on in Settings.</td></tr>
 <tr><td>Emulators Setup</td><td>MAME is called UME only when the program's own name says so, for example <code>ume64.exe</code>. The original also called it UME when a folder name contained those letters, such as <code>Documents</code>.</td></tr>
 <tr><td>Other emulators for consoles and computers</td><td>Removed: consoles and computers run through MAME's software lists. The Console/Computer/Handheld menu (Emulators Setup, Games Folders Settings, Systems Editor, Games Editor, Create Games List), Run Game (Console/Computer Emulator), and the tool bar's Load Game Using Metadata File (.cue) and Select Default Emulators buttons are gone. Their settings are kept for the original.</td></tr>
@@ -1596,7 +1618,7 @@ you or your games is sent.</p>
 <p>When there's a newer version, the Update Available window shows what's new in it, and you choose how to get it:</p>
 <ul>
   <li><b>Install Update</b>: EmuLoader downloads the new version, checks that the download is complete and
-  undamaged (against the checksum GitHub gives for it), puts the new files in its folder and restarts on the new
+  undamaged (against the checksum GitHub gives for it; it only downloads from a secure, https, address), puts the new files in its folder and restarts on the new
   version. If GitHub gives no checksum, EmuLoader says it can't check the download and asks before going on:
   <b>OK</b> installs it anyway, and <b>Cancel</b> (the default) changes nothing. Your settings, games lists, favorites
   and the rest of your data stay as they are: only the program's files are replaced. The version it replaced is kept

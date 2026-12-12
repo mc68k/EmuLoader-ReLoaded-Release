@@ -253,7 +253,7 @@ private:
     void problemsIcon(bool flashGray = false);
     void hideGameNotice();
     int toolButtonHeight_ = 0;
-    void openFontSettings();
+    void openFontSettings(QWidget* over = nullptr); // Customize Game Fonts (over: the window it opens over)
     void openMachineFilter();
     void openMiscFilters();                       // Misc button (ButtonExtraFiltersClick)
     void openGamesFilters();                      // "All Games" button (ButtonArcadeGamesFiltersClick)

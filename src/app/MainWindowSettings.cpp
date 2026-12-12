@@ -28,6 +28,7 @@ void MainWindow::openSettings(const QString& tab, const QString& reveal) {
     auto* prefs = new PreferencesDialog(fe_, &s);
     prefs->hide();
     connect(prefs, &PreferencesDialog::lightModeChanged, this, [this](const LightMode& lm) { if (!night_) applyLightMode(lm); });
+    connect(prefs, &PreferencesDialog::gameFontsRequested, this, [this, &s] { openFontSettings(&s); });
     connect(prefs, &PreferencesDialog::iconsFolderChanged, this, [this] {
         if (!mamu_.options().enabled) return;
         mamu_.setFolders(fe_.iconFolders());

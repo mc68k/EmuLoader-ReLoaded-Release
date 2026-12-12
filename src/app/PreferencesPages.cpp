@@ -9,6 +9,7 @@
 #include <QCheckBox>
 #include <QGroupBox>
 #include <QLabel>
+#include <QPushButton>
 #include <QTreeView>
 
 namespace eld {
@@ -209,6 +210,19 @@ QList<QPair<QString, QWidget*>> PreferencesDialog::takePages() {
 
     // Colors
     {
+        // the games list's text isn't here: it's in Customize Game Fonts (a font and a color for each
+        // kind of set); a pointer to it, and a button that opens it
+        Group text(tr("Games List Text"), "GamesListTextColorsBox");
+        {
+            auto* note = new QLabel(tr("The font and color of the games list's text, for each kind of set (parent, clone, "
+                                       "preliminary, missing ROMs), are in Menu Options > Games List > Customize Game Fonts."));
+            note->setObjectName("GamesListTextColorsNote");
+            note->setWordWrap(true);
+            auto* open = new QPushButton(tr("Customize Game Fonts..."));
+            open->setObjectName("GamesListTextColorsButton");
+            connect(open, &QPushButton::clicked, this, &PreferencesDialog::gameFontsRequested);
+            text.text(note).line({open});
+        }
         Group sel(tr("Games List Selection Bar"), "GamesSelectionBarColorsBox");
         sel.line({ui_->GameSelectionGradientBar, ui_->GameSelectionAlphaBlend, ui_->GameSelectionRoundCorners},
                  ui_->GameSelectionButtonDefault)
@@ -277,7 +291,7 @@ QList<QPair<QString, QWidget*>> PreferencesDialog::takePages() {
             .line({ui_->GamesBackgroundImageEnable, ui_->GamesTileBackground})
             .row(nullptr, ui_->GamesBackgroundImage, {ui_->GamesBackgroundImageButtonSelect, ui_->GamesBackgroundImageButtonUpdate});
         Page p("PreferencesPage4", tr("The colors of the games list, the tool bar, the picture panels and the game documents."), 3);
-        p.add(0, sel).add(0, bar).add(1, tool).add(1, hintBox).add(1, splitters).add(2, search).add(2, imageSplitters)
+        p.add(0, text).add(0, sel).add(0, bar).add(1, tool).add(1, hintBox).add(1, splitters).add(2, search).add(2, imageSplitters)
             .add(2, border).add(2, docs).add(2, back).finish();
         add(tr("Colors"), p.widget());
     }

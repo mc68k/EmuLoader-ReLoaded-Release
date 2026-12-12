@@ -30,8 +30,8 @@
 
 namespace eld {
 
-void MainWindow::openFontSettings() {
-    GameFontsDialog dlg(model_->fonts(), this);
+void MainWindow::openFontSettings(QWidget* over) {
+    GameFontsDialog dlg(model_->fonts(), over ? over : this);
     if (dlg.exec() != QDialog::Accepted) return;
     model_->setFonts(dlg.fonts());
     list_->setFont(ScriptFonts::shown(dlg.fonts().allSystems));

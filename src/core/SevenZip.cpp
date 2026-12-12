@@ -18,9 +18,7 @@
 #include <atomic>
 #include <mutex>
 
-#ifdef Q_OS_WIN
 #include <cstdio>
-#endif
 
 namespace eld {
 
@@ -283,7 +281,11 @@ QByteArray SevenZip::read(int index, const std::function<bool()>& keepGoing) {
     if (entries_[index].dir) return {};
     const UInt32 folder = d.db.FileToFolder[index];
     if (folder == kNone) return QByteArray(""); // an empty file
-    if (d.blockSize(folder) > keptBlock()) return readHead(index, int(std::min<qint64>(entries_[index].size, INT_MAX)), keepGoing);
+    if (entries_[index].size > kMaxLoad) { // (copied out in pieces by forEachPiece instead)
+        error_ = entries_[index].name + ": too large to load";
+        return {};
+    }
+    if (d.blockSize(folder) > keptBlock()) return readHead(index, int(entries_[index].size), keepGoing);
     size_t offset = 0, processed = 0;
     const SRes r = SzArEx_Extract(&d.db, &d.look.vt, UInt32(index), &d.blockIndex, &d.outBuffer, &d.outBufferSize, &offset,
                                   &processed, &kAlloc, &kAllocTemp);
@@ -296,6 +298,24 @@ QByteArray SevenZip::read(int index, const std::function<bool()>& keepGoing) {
 }
 
 bool SevenZip::forEach(const std::function<bool(int, const QByteArray&)>& f) {
+    QByteArray cur;
+    bool tooLarge = false;
+    const bool ok = forEachPiece([&](int i, const char* p, qint64 n, bool last) {
+        if (entries_[i].size > kMaxLoad) {
+            tooLarge = true;
+            error_ = entries_[i].name + ": too large to load";
+            return false;
+        }
+        cur.append(p, qsizetype(n));
+        if (!last) return true;
+        const bool go = f(i, cur);
+        cur.clear();
+        return go;
+    });
+    return ok && !tooLarge;
+}
+
+bool SevenZip::forEachPiece(const std::function<bool(int, const char*, qint64, bool)>& f) {
     Impl& d = *d_;
     if (!d.open) return false;
     QSet<UInt32> streamed;
@@ -303,25 +323,25 @@ bool SevenZip::forEach(const std::function<bool(int, const QByteArray&)>& f) {
         if (entries_[i].dir) continue;
         const UInt32 folder = d.db.FileToFolder[i];
         if (folder == kNone) {
-            if (!f(i, QByteArray(""))) return false;
+            if (!f(i, "", 0, true)) return false;
             continue;
         }
         if (d.blockSize(folder) <= keptBlock()) {
             const QByteArray b = read(i);
             if (b.size() != entries_[i].size) return false;
-            if (!f(i, b)) return false;
+            if (!f(i, b.constData(), b.size(), true)) return false;
             continue;
         }
         if (streamed.contains(folder)) continue;
         streamed.insert(folder);
-        // a big block: decompressed once, each of its files handed on as it's complete
+        // a big block: decompressed once, each of its files handed on in pieces as they come
         const UInt32 first = d.db.FolderToFile[folder], last = d.db.FolderToFile[folder + 1];
         UInt32 file = first;
-        QByteArray cur;
+        qint64 got = 0; // of the file being handed on
         bool stopped = false;
         auto next = [&] { // the next file of the block with bytes in it
             while (file < last && (entries_[int(file)].dir || entries_[int(file)].size == 0)) {
-                if (!entries_[int(file)].dir && !f(int(file), QByteArray(""))) return false;
+                if (!entries_[int(file)].dir && !f(int(file), "", 0, true)) return false;
                 ++file;
             }
             return true;
@@ -329,17 +349,17 @@ bool SevenZip::forEach(const std::function<bool(int, const QByteArray&)>& f) {
         if (!next()) return false;
         const QString err = d.decode(folder, [&](const char* p, qint64 n) {
             while (n > 0 && file < last) {
-                const qint64 need = entries_[int(file)].size - cur.size();
-                const qint64 take = std::min(need, n);
-                cur.append(p, int(take));
+                const qint64 size = entries_[int(file)].size;
+                const qint64 take = std::min(size - got, n);
+                got += take;
+                if (!f(int(file), p, take, got == size)) {
+                    stopped = true;
+                    return false;
+                }
                 p += take;
                 n -= take;
-                if (cur.size() == entries_[int(file)].size) {
-                    if (!f(int(file), cur)) {
-                        stopped = true;
-                        return false;
-                    }
-                    cur.clear();
+                if (got == size) {
+                    got = 0;
                     ++file;
                     if (!next()) {
                         stopped = true;
@@ -368,6 +388,14 @@ FILE* openWrite(const QString& file) {
     return _wfopen(reinterpret_cast<const wchar_t*>(QDir::toNativeSeparators(file).utf16()), L"wb");
 #else
     return fopen(QFile::encodeName(file).constData(), "wb");
+#endif
+}
+
+FILE* openReadWrite(const QString& file) {
+#ifdef Q_OS_WIN
+    return _wfopen(reinterpret_cast<const wchar_t*>(QDir::toNativeSeparators(file).utf16()), L"w+b");
+#else
+    return fopen(QFile::encodeName(file).constData(), "w+b");
 #endif
 }
 
@@ -403,27 +431,60 @@ QString convertSevenZipToZip(const QString& sevenZip, const QString& zip, const 
     QString error;
     qint64 done = 0;
     bool stopped = false;
-    const bool ok = in.forEach([&](int i, const QByteArray& b) {
+    // A file up to kInMemory is gathered and added in one go; a bigger one (any size) goes
+    // through a temporary file beside the new zip, so it's never held in memory.
+    constexpr qint64 kInMemory = Q_INT64_C(64) << 20;
+    const QString big = zip + ".part";
+    QByteArray cur;
+    FILE* part = nullptr;
+    auto dropPart = [&] {
+        if (part) fclose(part);
+        part = nullptr;
+        QFile::remove(big);
+    };
+    const bool ok = in.forEachPiece([&](int i, const char* p, qint64 n, bool last) {
         const SevenZip::Entry& e = in.entries()[i];
-        if (b.size() != e.size) {
-            error = e.name + ": can't be read";
-            return false;
+        const bool viaFile = e.size > kInMemory;
+        if (viaFile) {
+            if (!part) {
+                QFile::remove(big);
+                part = openReadWrite(big);
+            }
+            if (!part || (n > 0 && fwrite(p, 1, size_t(n), part) != size_t(n))) {
+                error = QStringLiteral("can't write ") + big;
+                return false;
+            }
+        } else {
+            cur.append(p, qsizetype(n));
         }
-        const QByteArray name = e.name.toUtf8();
-        MZ_TIME_T t = e.modified.isValid() ? e.modified.toSecsSinceEpoch() : 0;
-        const mz_uint level = alreadyCompressed(e.name) ? MZ_NO_COMPRESSION : MZ_DEFAULT_LEVEL;
-        if (!mz_zip_writer_add_mem_ex_v2(&out, name.constData(), b.constData(), size_t(b.size()), nullptr, 0, level, 0, 0,
-                                         e.modified.isValid() ? &t : nullptr, nullptr, 0, nullptr, 0)) {
-            error = QStringLiteral("can't write ") + e.name;
-            return false;
-        }
-        done += b.size();
+        done += n;
         if (progress && !progress(done, total)) {
             stopped = true;
             return false;
         }
+        if (!last) return true;
+        const QByteArray name = e.name.toUtf8();
+        MZ_TIME_T t = e.modified.isValid() ? e.modified.toSecsSinceEpoch() : 0;
+        const mz_uint level = alreadyCompressed(e.name) ? MZ_NO_COMPRESSION : MZ_DEFAULT_LEVEL;
+        bool added;
+        if (viaFile) {
+            added = fflush(part) == 0 && fseek(part, 0, SEEK_SET) == 0 &&
+                    mz_zip_writer_add_cfile(&out, name.constData(), part, mz_uint64(e.size), e.modified.isValid() ? &t : nullptr,
+                                            nullptr, 0, level, nullptr, 0, nullptr, 0);
+            dropPart();
+        } else {
+            added = cur.size() == e.size &&
+                    mz_zip_writer_add_mem_ex_v2(&out, name.constData(), cur.constData(), size_t(cur.size()), nullptr, 0, level, 0, 0,
+                                                e.modified.isValid() ? &t : nullptr, nullptr, 0, nullptr, 0);
+            cur.clear();
+        }
+        if (!added) {
+            error = QStringLiteral("can't write ") + e.name;
+            return false;
+        }
         return true;
     });
+    dropPart();
     if (ok && !mz_zip_writer_finalize_archive(&out)) error = QStringLiteral("can't finish ") + tmp;
     mz_zip_writer_end(&out);
     fclose(fout);

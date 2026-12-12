@@ -35,6 +35,9 @@ const char16_t kCp437High[] =
     u"\u03B1\u00DF\u0393\u03C0\u03A3\u03C3\u00B5\u03C4\u03A6\u0398\u03A9\u03B4\u221E\u03C6\u03B5\u2229"
     u"\u2261\u00B1\u2265\u2264\u2320\u2321\u00F7\u2248\u00B0\u2219\u00B7\u221A\u207F\u00B2\u25A0\u00A0";
 
+// A file up to this size is read whole to be added to a zip; a bigger one goes in pieces
+constexpr qint64 kInMemory = Q_INT64_C(64) << 20;
+
 quint16 u16(const unsigned char* p) { return quint16(p[0] | p[1] << 8); }
 quint32 u32(const unsigned char* p) { return quint32(p[0]) | quint32(p[1]) << 8 | quint32(p[2]) << 16 | quint32(p[3]) << 24; }
 
@@ -151,14 +154,29 @@ QByteArray ZipArchive::read(const QString& name, const std::function<bool()>& ke
     if (keepGoing && !keepGoing()) return {}; // (not wanted any more, while waiting its turn)
     auto it = index_.find(name.toLower());
     if (!d_->open || it == index_.end()) return {};
-    if (d_->sz) return d_->sz->read(int(*it), keepGoing);
+    if (d_->sz) return d_->sz->read(int(*it), keepGoing); // (nothing over SevenZip::kMaxLoad either)
+    // nothing shown as a picture, an icon or a document is this big: not loaded (a file of any
+    // size is copied out by extractZip, in pieces)
+    mz_zip_archive_file_stat st;
+    if (!mz_zip_reader_file_stat(&d_->za, *it, &st) || st.m_uncomp_size > mz_uint64(SevenZip::kMaxLoad)) return {};
     size_t size = 0;
     void* p = mz_zip_reader_extract_to_heap(&d_->za, *it, &size, 0);
     if (!p) return {};
-    QByteArray out(static_cast<const char*>(p), int(size));
+    QByteArray out(static_cast<const char*>(p), qsizetype(size));
     mz_free(p);
     return out;
 }
+
+qint64 ZipArchive::size(const QString& name) const {
+    QMutexLocker lock(&mutex_);
+    auto it = index_.find(name.toLower());
+    if (!d_->open || it == index_.end()) return -1;
+    if (d_->sz) return d_->sz->entries()[int(*it)].size;
+    mz_zip_archive_file_stat st;
+    return mz_zip_reader_file_stat(&d_->za, *it, &st) ? qint64(st.m_uncomp_size) : -1;
+}
+
+bool ZipArchive::tooLarge(const QString& name) const { return size(name) > SevenZip::kMaxLoad; }
 
 QVector<ZipArchive::Entry> ZipArchive::entries() const {
     QMutexLocker lock(&mutex_);
@@ -317,13 +335,23 @@ QString addToZip(const QString& zip, const QVector<ZipAdd>& files, bool replace,
             const ZipAdd& a = files[i];
             const QString key = a.name.toLower();
             if (inZip.contains(key)) continue; // the zip's own stays (or added twice)
-            QFile f(a.file);
-            if (!f.open(QFile::ReadOnly)) { error = QStringLiteral("can't read ") + a.file; return false; }
-            const QByteArray data = f.readAll();
             MZ_TIME_T t = QFileInfo(a.file).lastModified().toSecsSinceEpoch();
             const QByteArray name = a.name.toUtf8();
-            if (!mz_zip_writer_add_mem_ex_v2(&out, name.constData(), data.constData(), size_t(data.size()), nullptr, 0, 0, 0, 0, &t,
-                                             nullptr, 0, nullptr, 0)) {
+            const qint64 size = QFileInfo(a.file).size();
+            bool ok;
+            if (size > kInMemory) { // a big file: read from the disk as it's written, never held whole
+                FILE* f = openFile(a.file, false);
+                if (!f) { error = QStringLiteral("can't read ") + a.file; return false; }
+                ok = mz_zip_writer_add_cfile(&out, name.constData(), f, mz_uint64(size), &t, nullptr, 0, 0, nullptr, 0, nullptr, 0);
+                fclose(f);
+            } else {
+                QFile f(a.file);
+                if (!f.open(QFile::ReadOnly)) { error = QStringLiteral("can't read ") + a.file; return false; }
+                const QByteArray data = f.readAll();
+                ok = mz_zip_writer_add_mem_ex_v2(&out, name.constData(), data.constData(), size_t(data.size()), nullptr, 0, 0, 0, 0, &t,
+                                                 nullptr, 0, nullptr, 0);
+            }
+            if (!ok) {
                 error = QStringLiteral("can't add ") + a.name;
                 return false;
             }
@@ -368,26 +396,50 @@ QString extractZip(const QString& zip, const QString& folder, bool replace, cons
         const int n = in.entries().size();
         QString error;
         int done = 0;
-        const bool ok = in.forEach([&](int i, const QByteArray& b) {
-            if (progress && done++ % 20 == 0 && !progress(done, n)) {
-                error = QStringLiteral("canceled");
-                return false;
-            }
+        QFile f;           // the file being written (a big one comes in pieces)
+        bool skip = false; // this one isn't written (it's there already, or outside the folder)
+        bool begun = false;
+        const bool ok = in.forEachPiece([&](int i, const char* p, qint64 count, bool last) {
             const SevenZip::Entry& e = in.entries()[i];
-            const QString to = QDir::cleanPath(root.filePath(e.name));
-            if (!to.startsWith(QDir::cleanPath(root.absolutePath()) + "/")) return true; // no "../" out of the folder
-            if (QFileInfo::exists(to) && !replace) return true;
-            QDir().mkpath(QFileInfo(to).absolutePath());
-            QFile f(to);
-            if (!f.open(QFile::WriteOnly) || f.write(b) != b.size()) {
-                error = QStringLiteral("can't write ") + to;
+            if (!begun) { // the file's first piece
+                begun = true;
+                if (progress && done++ % 20 == 0 && !progress(done, n)) {
+                    error = QStringLiteral("canceled");
+                    return false;
+                }
+                const QString to = QDir::cleanPath(root.filePath(e.name));
+                skip = !to.startsWith(QDir::cleanPath(root.absolutePath()) + "/") // no "../" out of the folder
+                       || (QFileInfo::exists(to) && !replace);
+                if (!skip) {
+                    QDir().mkpath(QFileInfo(to).absolutePath());
+                    f.setFileName(to);
+                    if (!f.open(QFile::WriteOnly)) {
+                        error = QStringLiteral("can't write ") + to;
+                        return false;
+                    }
+                }
+            }
+            if (!skip && count > 0 && f.write(p, count) != count) {
+                error = QStringLiteral("can't write ") + f.fileName();
+                f.close();
+                f.remove(); // (not left half written)
                 return false;
             }
+            if (!last) return true;
+            begun = false;
+            if (skip) return true;
             f.close();
-            if (e.modified.isValid()) f.setFileTime(e.modified, QFileDevice::FileModificationTime);
-            if (written) *written << to;
+            if (e.modified.isValid() && f.open(QFile::ReadWrite)) {
+                f.setFileTime(e.modified, QFileDevice::FileModificationTime);
+                f.close();
+            }
+            if (written) *written << f.fileName();
             return true;
         });
+        if (f.isOpen()) { // stopped or failed part way through a file: not left half written
+            f.close();
+            f.remove();
+        }
         if (!ok && error.isEmpty()) error = in.error().isEmpty() ? QStringLiteral("can't read ") + zip : in.error();
         return error;
     }
@@ -500,14 +552,32 @@ QString ZipEditor::apply(const QString& removedDir, QStringList* extracted, cons
             if (rn == renamed_.end()) {
                 if (!mz_zip_writer_add_from_zip_reader(&out, &in, i)) return fail(QStringLiteral("can't copy ") + name);
             } else {
-                size_t size = 0;
-                void* p = mz_zip_reader_extract_to_heap(&in, i, &size, 0);
-                if (!p) return fail(QStringLiteral("can't extract ") + name);
                 const QByteArray to = rn->second.toUtf8();
                 MZ_TIME_T t = st.m_time;
-                bool ok = mz_zip_writer_add_mem_ex_v2(&out, to.constData(), p, size, nullptr, 0,
-                                                      st.m_method == 0 ? 0 : MZ_DEFAULT_LEVEL, 0, 0, &t, nullptr, 0, nullptr, 0);
-                mz_free(p);
+                const mz_uint level = st.m_method == 0 ? 0 : MZ_DEFAULT_LEVEL;
+                bool ok;
+                if (st.m_uncomp_size > mz_uint64(kInMemory)) { // a big file: by way of a file beside the zip, never held whole
+                    const QString part = zip_ + ".part";
+                    QFile::remove(part);
+                    FILE* f = openFile(part, true);
+                    if (!f) return fail(QStringLiteral("can't write ") + part);
+                    ok = mz_zip_reader_extract_to_cfile(&in, i, f, 0);
+                    fclose(f);
+                    f = ok ? openFile(part, false) : nullptr;
+                    if (!f) {
+                        QFile::remove(part);
+                        return fail(QStringLiteral("can't extract ") + name);
+                    }
+                    ok = mz_zip_writer_add_cfile(&out, to.constData(), f, st.m_uncomp_size, &t, nullptr, 0, level, nullptr, 0, nullptr, 0);
+                    fclose(f);
+                    QFile::remove(part);
+                } else {
+                    size_t size = 0;
+                    void* p = mz_zip_reader_extract_to_heap(&in, i, &size, 0);
+                    if (!p) return fail(QStringLiteral("can't extract ") + name);
+                    ok = mz_zip_writer_add_mem_ex_v2(&out, to.constData(), p, size, nullptr, 0, level, 0, 0, &t, nullptr, 0, nullptr, 0);
+                    mz_free(p);
+                }
                 if (!ok) return fail(QStringLiteral("can't add ") + rn->second);
             }
             if (!st.m_is_directory) ++kept;

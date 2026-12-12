@@ -41,7 +41,7 @@ bool WinIni::save(const QString& path) const {
         out += l.isKey ? l.key + "=" + l.value : l.raw;
         out += "\r\n";
     }
-    return writeTextFile(path.isEmpty() ? path_ : path, out, utf8_);
+    return writeTextFile(path.isEmpty() ? path_ : path, out, utf8_, utf8_); // (UTF-8: with its mark, for the original EmuLoader)
 }
 
 int WinIni::find(const QString& section, const QString& key) const {
@@ -68,7 +68,10 @@ bool WinIni::readBool(const QString& section, const QString& key, bool def) cons
     return readInteger(section, key, def ? 1 : 0) != 0;
 }
 
-void WinIni::writeString(const QString& section, const QString& key, const QString& value) {
+void WinIni::writeString(const QString& section, const QString& key, const QString& text) {
+    // a value is one line: a line break in it would be read back as other lines (a key, a section)
+    QString value = text;
+    value.replace(QLatin1String("\r\n"), QLatin1String(" ")).replace('\r', ' ').replace('\n', ' ');
     int i = find(section, key);
     if (i >= 0) { lines_[i].value = value; return; }
     // Append at the end of the section (or create it).

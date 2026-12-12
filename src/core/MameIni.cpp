@@ -50,7 +50,7 @@ QString MameIniFile::toString() const {
     return out;
 }
 
-bool MameIniFile::save(const QString& path) const { return writeTextFile(path, toString(), true); }
+bool MameIniFile::save(const QString& path) const { return writeMameTextFile(path, toString()); }
 
 int MameIniFile::find(const QString& key) const {
     for (int i = 0; i < lines_.size(); ++i)

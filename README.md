@@ -84,6 +84,23 @@ window shows what's new and offers two ways to get it:
 
 The weekly check can be turned off in **Settings > General**.
 
+## What's new in 1.2.1
+
+- **Customize Game Fonts**: each kind of set (parent, clone, preliminary, missing ROMs) shows its color beside
+  its font, with a button to change it (or double-click it). **Settings > Preferences** has a Games List Text
+  group that opens it, and Find a Setting finds it by "color".
+- **Any character in a folder's name**: a ROM, picture or other folder named in Japanese, Hungarian or any
+  other language is saved as it is, in EmuLoader's settings and in MAME's (`mame.ini`, `ui.ini`, `plugin.ini`,
+  a game's own settings), and MAME reads it correctly. Settings that don't need it are saved as before.
+- **Favorites** from the original EmuLoader keep their accented profile titles.
+- **Large files in archives**: Convert 7z to Zip, Unzip Images, Zip Images and renaming in a zip handle a file
+  of any size (a CHD put in a 7z, say), without holding it in memory.
+- **A picture too large to show** (over 512 MB) says so, with its size, instead of slowing EmuLoader down; a
+  very large picture that can't be resampled is shown with plain scaling instead.
+- **Install Update** only follows secure (https) addresses from GitHub.
+- **Fixed**: a line break pasted into a setting could add lines to its settings file; the crash log could stop
+  short after a crash that damaged the program's stack.
+
 ## What's new in 1.2.0
 
 - **A setup program**, for those who'd rather not unzip: it finds MAME, suggests a folder beside it, sets

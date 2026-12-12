@@ -12,6 +12,9 @@
 #include "LayoutSettingsDialog.h"
 #include "ui_FormImageCategorySelector.h"
 #include "ImageFinder.h"
+#include "SevenZip.h"
+#include "SizeText.h"
+#include "ZipArchive.h"
 #include "ImageView.h"
 #include "ToolBarIcons.h"
 #include "SettingsDialog.h"
@@ -445,6 +448,13 @@ QString MainWindow::notFoundReason(int category, const ImageFinder::Found& f, bo
     const QString title = ImageFinder::title(category);
     if (f.ok) { // found, but it couldn't be read
         const QString name = f.zipped() ? QFileInfo(f.file).fileName() + QDir::separator() + f.entry : QDir::toNativeSeparators(f.file);
+        // (nothing that big is a picture: it isn't loaded)
+        qint64 size = -1;
+        if (!f.zipped()) size = QFileInfo(f.file).size();
+        else if (auto za = ZipArchive::shared(f.file)) size = za->size(f.entry);
+        if (size > SevenZip::kMaxLoad)
+            return tr("%1 is too large to show:").arg(name) + '\n' +
+                   tr("it's %1, and files up to %2 are shown.").arg(sizeText(size), sizeText(SevenZip::kMaxLoad));
         return tr("%1 couldn't be read:").arg(name) + '\n' + tr("the file may be damaged.");
     }
     const QStringList folders = imageFinder_.folders(category);

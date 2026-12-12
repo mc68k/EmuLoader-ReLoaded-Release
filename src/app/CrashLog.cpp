@@ -40,6 +40,16 @@ void frame(HANDLE h, int i, DWORD64 pc) {
     put(h, line);
 }
 
+// Whether 8 bytes at an address can be read (asked of Windows, not tried)
+bool readable(DWORD64 at) {
+    if (at == 0 || (at & 7)) return false;
+    MEMORY_BASIC_INFORMATION mi;
+    if (!VirtualQuery(reinterpret_cast<LPCVOID>(at), &mi, sizeof mi)) return false;
+    if (mi.State != MEM_COMMIT || (mi.Protect & (PAGE_NOACCESS | PAGE_GUARD)) || !mi.Protect) return false;
+    const DWORD64 end = reinterpret_cast<DWORD64>(mi.BaseAddress) + mi.RegionSize;
+    return at + sizeof(DWORD64) <= end;
+}
+
 // The stack, from a context (x64 unwinding: no debug files needed on the user's computer)
 void stack(HANDLE h, CONTEXT ctx) {
     put(h, "Stack:\r\n");
@@ -48,6 +58,10 @@ void stack(HANDLE h, CONTEXT ctx) {
         DWORD64 base = 0;
         PRUNTIME_FUNCTION fn = RtlLookupFunctionEntry(ctx.Rip, &base, nullptr);
         if (!fn) { // a leaf function: the return address is on top of the stack
+            if (!readable(ctx.Rsp)) { // (a damaged stack: the log ends here, whole)
+                put(h, "  (the stack can't be read from here)\r\n");
+                break;
+            }
             ctx.Rip = *reinterpret_cast<DWORD64*>(ctx.Rsp);
             ctx.Rsp += 8;
             continue;

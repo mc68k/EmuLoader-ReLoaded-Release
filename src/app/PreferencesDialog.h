@@ -40,6 +40,7 @@ public:
 signals:
     void iconsFolderChanged(); // MAMu_ icons: read the folder again
     void lightModeChanged(const eld::LightMode& lm); // live preview, as the original
+    void gameFontsRequested(); // Colors > Games List Text: Customize Game Fonts, over this window
 
 protected:
     void closeEvent(QCloseEvent* e) override;

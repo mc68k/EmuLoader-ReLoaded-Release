@@ -1,4 +1,4 @@
-# EmuLoader ReLoaded 1.2.0 — C++/Qt port (MAME family)
+# EmuLoader ReLoaded 1.2.1 — C++/Qt port (MAME family)
 
 *A community continuation of EmuLoader, originally created by Ciro Alfredo Consentino (1974–2021). Ported from his Emuloader v8.9.4.*
 
@@ -12,9 +12,9 @@ EmuLoader-ReLoaded.exe --data "C:\Games\EmuLoader"
 
 ## Windows quick start (prebuilt zip)
 
-Or start `EmuLoader-ReLoaded-1.2.0-setup.exe`, which installs it beside MAME's folder (see `release/README.md`).
+Or start `EmuLoader-ReLoaded-1.2.1-setup.exe`, which installs it beside MAME's folder (see `release/README.md`).
 
-1. Unzip `EmuLoader-ReLoaded-1.2.0-windows.zip` anywhere (not under Program Files).
+1. Unzip `EmuLoader-ReLoaded-1.2.1-windows.zip` anywhere (not under Program Files).
 2. To use your existing EmuLoader setup, either copy the *contents* of the
    `EmuLoader-ReLoaded` folder into your EmuLoader folder (it will not overwrite
    `EmuLoader.exe`; the new program is `EmuLoader-ReLoaded.exe`), or run it with
@@ -97,7 +97,7 @@ build/EmuLoader-ReLoaded  # the program (EmuLoader-ReLoaded.exe on Windows)
   needs, in `dist-msys2/EmuLoader-ReLoaded/` (`make run` starts it, `make zip` packs it). For
   the video previews, `make deps-video` (MSYS2's mpv) or `make dist MPV_DLL=/path/to/mpv-2.dll`.
 * **Cross-compiling from Linux:** `tools/package-windows.sh /path/to/qt6-for-mingw`
-  builds the Windows version and produces `dist/EmuLoader-ReLoaded-1.2.0-windows.zip`.
+  builds the Windows version and produces `dist/EmuLoader-ReLoaded-1.2.1-windows.zip`.
 * **Linux:** `apt install qt6-base-dev qt6-tools-dev cmake g++`.
 
 On first run, the program copies `data_template/` (EmuLoader's icons, images
@@ -117,6 +117,16 @@ in it, with the Delphi version's layout (`src/core/Frontend.h`):
 | `EmuLoaderRL\favorites\`, `ini_files\`, `el_extras.ini`, `arcade\played_games\`, `arcade\custom_params\` … | copied from the Delphi version the first time |
 | `resources\…`, `docs\…`, `arcade\filters\…` | icons and images, documents, catver.ini … (the data folder's, only read) |
 | `lang\<code>.ini` | language files (also next to the program) |
+
+Text files keep every character (`src/core/TextFile.h`): EmuLoader's own are Windows-1252, as the Delphi version
+writes them, unless the text has a character Windows-1252 can't hold, when they're UTF-8 with a BOM (the Delphi
+version reads those too). MAME's files (`mame.ini`, `ui.ini`, `plugin.ini`, `ini\<game>.ini`) are plain ASCII as
+they are and UTF-8 with a BOM otherwise: MAME reads a file without the BOM in Windows' own code page. Reading takes
+UTF-8 (with or without a BOM) and falls back to Windows-1252.
+
+Files in zip and 7z archives are copied in pieces (`SevenZip::forEachPiece`, miniz's `add_cfile`), so Convert to
+Zip, Unzip and Zip Images take a file of any size; nothing over `SevenZip::kMaxLoad` (512 MB) is loaded whole to be
+shown.
 
 ## Porting status
 
@@ -297,6 +307,6 @@ Open Font License), and, for the built-in video player, libmpv and FFmpeg (an LG
 | `tools/build-libmpv-lgpl.sh` | builds the LGPL `mpv-2.dll` the Windows version ships, from the sources listed in `third_party/mpv/README.md` |
 | `tools/crash-lookup.sh` | turns a `crash.log` into source file names and line numbers (`tools/crash-lookup.sh crash.log [program folder]`) |
 | `tools/build-rev.cmake` | runs at every build: writes the build identifier (the git commit, `-modified` with changes not committed, `dev` without git) to `generated/BuildRev.h` and the version resource, only when it changes; `-DEL_BUILD_ID=...` sets it instead |
-| `tools/package-windows.sh` | cross-builds the Windows version and makes `dist/EmuLoader-ReLoaded-1.2.0-windows.zip`, and, when NSIS's `makensis` is there, the setup program `dist/EmuLoader-ReLoaded-1.2.0-setup.exe` from `tools/installer.nsi` |
+| `tools/package-windows.sh` | cross-builds the Windows version and makes `dist/EmuLoader-ReLoaded-1.2.1-windows.zip`, and, when NSIS's `makensis` is there, the setup program `dist/EmuLoader-ReLoaded-1.2.1-setup.exe` from `tools/installer.nsi` |
 
 A community continuation of EmuLoader, originally created by Ciro Alfredo Consentino (1974–2021). Ported from his Emuloader v8.9.4.

@@ -560,7 +560,7 @@ bool MameSettingsDialog::savePluginIni(QString* error) const {
     for (int r = 0; r < pluginModel_->rowCount(); ++r)
         text += QString("%1 %2\r\n").arg(pluginModel_->item(r, 1)->text(), -25)
                     .arg(pluginModel_->item(r, 0)->checkState() == Qt::Checked ? 1 : 0);
-    if (writeTextFile(path, text, false)) return true;
+    if (writeMameTextFile(path, text)) return true;
     if (error) *error = FileProblem::cantSaveText(path);
     return false;
 }

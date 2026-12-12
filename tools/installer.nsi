@@ -1,7 +1,7 @@
 ; EmuLoader ReLoaded's setup program (NSIS 3), for those who'd rather not unzip: the same files as the
 ; zip, a folder beside MAME's, Start menu and desktop shortcuts, and an uninstaller listed in Apps.
 ; tools/package-windows.sh builds it next to the zip, from the package folder:
-;   makensis -DVERSION=1.2.0 -DVIVERSION=1.2.0.0 -DSRCDIR=<package folder> -DFILELIST=<uninstall list>
+;   makensis -DVERSION=1.2.1 -DVIVERSION=1.2.1.0 -DSRCDIR=<package folder> -DFILELIST=<uninstall list>
 ;            -DSIZEKB=<size> -DOUTFILE=<setup.exe> tools/installer.nsi
 ; FILELIST lists the package's own files (tools/package-windows.sh writes it). It's installed as
 ; FILELISTNAME, Install Update adds a new version's files to it, and the uninstaller deletes what

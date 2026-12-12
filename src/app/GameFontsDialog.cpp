@@ -1,5 +1,6 @@
 #include "Plurals.h"
 #include "GameFontsDialog.h"
+#include "FlowLayout.h"
 #include "VclRuntime.h"
 #include "ui_FormGamesListFontSettings.h"
 
@@ -10,6 +11,11 @@
 #include <QHeaderView>
 #include <QLayout>
 #include <QMenu>
+#include <QPainter>
+#include <QPushButton>
+#include <QVBoxLayout>
+
+#include <functional>
 #include <QStandardItemModel>
 
 namespace eld {
@@ -28,7 +34,11 @@ GameFontsDialog::GameFontsDialog(const GameFonts& fonts, QWidget* parent)
     refresh();
     ui_->GamesFont->setCurrentIndex(model_->index(0, 0));
 
-    connect(ui_->GamesFont, &QAbstractItemView::doubleClicked, this, [this](const QModelIndex& i) { changeFont(i.row()); });
+    // double-click: the font, or the color on the Color column
+    connect(ui_->GamesFont, &QAbstractItemView::doubleClicked, this, [this](const QModelIndex& i) {
+        if (i.column() == 3) changeColor(i.row());
+        else changeFont(i.row());
+    });
     connect(ui_->GamesFont, &QWidget::customContextMenuRequested, this, [this](const QPoint& p) {
         int row = ui_->GamesFont->indexAt(p).row();
         if (row < 0) row = ui_->GamesFont->currentIndex().row();
@@ -50,11 +60,39 @@ GameFontsDialog::GameFontsDialog(const GameFonts& fonts, QWidget* parent)
 
     // (the games list's background color and picture are in Settings > Colors)
     ui_->LabelHint->setWordWrap(true);
+    ui_->LabelHint->setText(tr("Select a set, then change its font or its color with the buttons under the list "
+                               "(or double-click its font or its color). The games list shows each kind of set this way."));
     vcl::layoutForm(this); // every text whole in any language and size
+    // under the list, buttons for the selected set: a row that wraps in a narrow window or a long language
+    {
+        auto* box = new QWidget(this);
+        auto* v = new QVBoxLayout(box);
+        v->setContentsMargins(0, 0, 0, 0);
+        if (QLayoutItem* was = layout()->replaceWidget(ui_->GamesFont, box)) delete was;
+        v->addWidget(ui_->GamesFont, 1);
+        auto* row = new QWidget(box);
+        row->setObjectName("GameFontsButtons");
+        auto* flow = new FlowLayout(row);
+        flow->setContentsMargins(6, 6, 6, 4);
+        auto add = [&](const char* name, const QString& text, std::function<void()> f) {
+            auto* b = new QPushButton(text, row);
+            b->setObjectName(name);
+            connect(b, &QPushButton::clicked, this, f);
+            flow->addWidget(b);
+        };
+        add("ButtonChangeFont", tr("Change Font..."), [this] { changeFont(selectedRow()); });
+        add("ButtonChangeColor", tr("Change Color..."), [this] { changeColor(selectedRow()); });
+        add("ButtonDefaultFont", tr("Set Selected to Default Font"), [this] {
+            if (selectedRow() < 0) return;
+            fonts_.setDefault(GameFonts::Kind(selectedRow()));
+            refresh();
+        });
+        v->addWidget(row);
+    }
     ui_->GamesFont->setMinimumSize(300, 130); // (the design's size was far more than five sets need)
     layout()->activate();
     setMinimumSize(layout()->minimumSize());
-    resize(QSize(760, 300).expandedTo(minimumSize())); // (room for the five sets; it can be made bigger)
+    resize(QSize(900, 340).expandedTo(minimumSize())); // (room for the five sets and their colors; it can be made bigger)
 }
 
 GameFontsDialog::~GameFontsDialog() = default;
@@ -62,21 +100,36 @@ GameFontsDialog::~GameFontsDialog() = default;
 void GameFontsDialog::refresh() {
     int cur = ui_->GamesFont->currentIndex().row();
     model_->clear();
-    model_->setHorizontalHeaderLabels({tr("Set"), tr("Font"), tr("Size")});
+    model_->setHorizontalHeaderLabels({tr("Set"), tr("Font"), tr("Size"), tr("Color")});
     for (int k = 0; k < GameFonts::Count; ++k) {
         const QFont& f = fonts_.font[k];
         // "size: 9 - height: 15 pixels", as the original shows it.
         const int h = QFontMetrics(f).height();
         QString size = tr("size: %1 - height: %2").arg(f.pointSize()).arg(trp("%1 pixels", "%1 pixel", h).arg(h));
+        // the color: a swatch and its value (#RRGGBB)
+        QPixmap swatch(14, 14);
+        swatch.fill(fonts_.color[k]);
+        {
+            QPainter p(&swatch);
+            p.setPen(palette().color(QPalette::Mid));
+            p.drawRect(swatch.rect().adjusted(0, 0, -1, -1));
+        }
+        auto* color = new QStandardItem(QIcon(swatch), fonts_.color[k].name().toUpper());
         QList<QStandardItem*> row{new QStandardItem(GameFonts::title(GameFonts::Kind(k))), new QStandardItem(f.family()),
-                                  new QStandardItem(size)};
+                                  new QStandardItem(size), color};
         row[0]->setFont(f);
         row[0]->setForeground(fonts_.color[k]);
         model_->appendRow(row);
     }
     ui_->GamesFont->header()->resizeSection(0, 320);
     ui_->GamesFont->header()->resizeSection(1, 220);
+    ui_->GamesFont->header()->resizeSection(2, 210);
     if (cur >= 0) ui_->GamesFont->setCurrentIndex(model_->index(cur, 0));
+}
+
+int GameFontsDialog::selectedRow() const {
+    const QModelIndex i = ui_->GamesFont->currentIndex();
+    return i.isValid() ? i.row() : -1;
 }
 
 void GameFontsDialog::changeFont(int row) {

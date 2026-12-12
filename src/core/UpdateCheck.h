@@ -16,13 +16,17 @@ QString defaultUrl();
 // The address asked: EMULOADER_UPDATE_URL when set (a file), else defaultUrl()
 QString url();
 
+// An address from GitHub's answer that may be opened or downloaded from: https:// only. (With
+// EMULOADER_UPDATE_URL set, an answer read from a file, any: its downloads are files too.)
+bool safeAddress(const QString& address);
+
 struct Release {
     QString tag;      // "v1.1.0"
     QString name;     // the release's title ("EmuLoader ReLoaded 1.1")
     QString page;     // the release's page (html_url)
     QString notes;    // what's new (the release's text, Markdown)
     bool prerelease = false;
-    // the Windows zip ("EmuLoader-ReLoaded-1.2.0-windows.zip"): empty url when there's none
+    // the Windows zip ("EmuLoader-ReLoaded-1.2.1-windows.zip"): empty url when there's none
     struct Zip {
         QString name;
         QString url;     // browser_download_url

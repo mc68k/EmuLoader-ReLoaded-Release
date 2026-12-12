@@ -1,4 +1,5 @@
 #include "ImageFinder.h"
+#include "SevenZip.h"
 #include "ZipArchive.h"
 
 #include <QCoreApplication>
@@ -317,7 +318,8 @@ QByteArray ImageFinder::read(const Found& f, const std::function<bool()>& keepGo
     ++g_readsStarted;
     if (!f.zipped()) {
         QFile file(f.file);
-        return file.open(QFile::ReadOnly) ? file.readAll() : QByteArray();
+        if (!file.open(QFile::ReadOnly) || file.size() > SevenZip::kMaxLoad) return {}; // (nothing that big is a picture)
+        return file.readAll();
     }
     auto za = ZipArchive::shared(f.file);
     return za ? za->read(f.entry, keepGoing) : QByteArray();

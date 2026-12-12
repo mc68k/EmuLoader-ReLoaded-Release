@@ -56,7 +56,17 @@ public:
 
     // Every file in the archive's order, each block decompressed once (for converting it):
     // f(index, bytes) returns false to stop. Returns false on an error (error() says it) or a stop.
+    // (A file over kMaxLoad stops it: forEachPiece is the one for copying files of any size.)
     bool forEach(const std::function<bool(int, const QByteArray&)>& f);
+    // The same, a file's bytes handed on in pieces as they're decompressed, so a file of any size
+    // (a CHD someone put in a .7z) is copied without being held in memory:
+    // f(index, bytes, count, last) once or more for each file, last true with its final piece
+    // (an empty file: one call, count 0).
+    bool forEachPiece(const std::function<bool(int, const char*, qint64, bool)>& f);
+
+    // The largest file read() and forEach() load into memory (512 MB): nothing shown as a picture,
+    // an icon or a document is near it. Larger ones are only copied, in pieces.
+    static constexpr qint64 kMaxLoad = Q_INT64_C(512) << 20;
 
 private:
     struct Impl;
