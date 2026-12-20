@@ -337,6 +337,7 @@ void MainWindow::applyLightMode(const LightMode& lm) {
     list_->viewport()->setAutoFillBackground(listBackground_.isNull());
     list_->viewport()->update();
     if (docsReady_) applyDocsLook();
+    styleImageToolBar(); // its boxes and arrows suit the tool bar's colors
 }
 
 

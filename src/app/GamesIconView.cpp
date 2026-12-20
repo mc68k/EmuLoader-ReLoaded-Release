@@ -6,6 +6,7 @@
 #include "WinIni.h"
 
 #include <QBuffer>
+#include <QResizeEvent>
 #include <QScrollBar>
 #include <QImageReader>
 #include <QPainter>
@@ -115,7 +116,7 @@ public:
         case GamesIconView::LargeIcons: {
             icon.paint(p, QRect(cell.left() + (cell.width() - 32) / 2, cell.top() + 4, 32, 32));
             const QRect t(cell.left() + 2, cell.top() + 40, cell.width() - 4, cell.height() - 42);
-            p->drawText(t, Qt::AlignHCenter | Qt::AlignTop | Qt::TextWordWrap, ownDirection(twoLines(caption, font, t.width())));
+            p->drawText(t, Qt::AlignHCenter | Qt::AlignTop, ownDirection(twoLines(caption, font, t.width())));
             break;
         }
         case GamesIconView::Tiles: {
@@ -240,7 +241,8 @@ private:
         }
         if (t.showTitle) {
             const QRect tr(cell.left() + 2, area.bottom() + 4, cell.width() - 4, cell.bottom() - area.bottom() - 4);
-            p->drawText(tr, Qt::AlignHCenter | Qt::AlignTop | Qt::TextWordWrap, ownDirection(twoLines(caption, font, tr.width())));
+            // (the two lines as twoLines broke them: wrapping again could make a third, cut in half)
+            p->drawText(tr, Qt::AlignHCenter | Qt::AlignTop, ownDirection(twoLines(caption, font, tr.width())));
         }
     }
 };
@@ -284,9 +286,39 @@ QRect GamesIconView::imageArea(const ThumbnailSettings& s, const QFont& f) {
 void GamesIconView::setMode(int mode) {
     mode_ = mode;
     setGridSize(cellSize());
+    spreadColumns();
     verticalScrollBar()->setSingleStep(std::max(20, cellSize().height() / 3));
     doItemsLayout();
     viewport()->update();
+}
+
+// The width left over after the last whole column is shared out between the columns, so the grid
+// fills the view from edge to edge rather than leaving a strip on one side. Each picture keeps its
+// size, in the middle of its wider cell.
+void GamesIconView::spreadColumns() {
+    if (spreading_) return;
+    spreading_ = true;
+    const QSize cell = cellSize();
+    // the width with the vertical scroll bar shown, whether it is now or not: the columns then
+    // fit either way, and showing it doesn't wrap the last column to the next row
+    int width = viewport()->width();
+    if (!verticalScrollBar()->isVisible())
+        width -= std::max(style()->pixelMetric(QStyle::PM_ScrollBarExtent, nullptr, this), verticalScrollBar()->sizeHint().width());
+    width -= 2; // (the list wraps a column that ends on the very edge)
+    const int columns = std::max(1, width / std::max(1, cell.width()));
+    const QSize grid(columns > 1 ? std::max(cell.width(), width / columns) : cell.width(), cell.height());
+    if (grid != gridSize()) setGridSize(grid);
+    spreading_ = false;
+}
+
+void GamesIconView::updateGeometries() {
+    QListView::updateGeometries();
+    spreadColumns(); // (the scroll bar may have come or gone)
+}
+
+void GamesIconView::resizeEvent(QResizeEvent* e) {
+    QListView::resizeEvent(e);
+    spreadColumns();
 }
 
 void GamesIconView::setTileSize(int tag) {

@@ -15,7 +15,12 @@
 #include <QTimer>
 #include <QVBoxLayout>
 #include <atomic>
+#include <exception>
 #include <thread>
+
+#ifdef Q_OS_WIN
+#include <windows.h>
+#endif
 
 namespace eld {
 
@@ -95,7 +100,15 @@ void status(const QString& title, const QString& message) {
 }
 
 void pump() {
-    if (gSplash) gSplash->view()->paintNow();
+    if (!gSplash) return;
+    gSplash->view()->paintNow();
+#ifdef Q_OS_WIN
+    // Windows takes a program that hasn't looked at its messages for 5 seconds as not responding,
+    // and shows a still copy of its window instead (the splash screen would stop moving): looked
+    // at, but left where they are (nothing else is done while the games list is read)
+    MSG msg;
+    PeekMessageW(&msg, nullptr, 0, 0, PM_NOREMOVE);
+#endif
 }
 
 void runWhileShowing(const std::function<void()>& work) {
@@ -103,9 +116,17 @@ void runWhileShowing(const std::function<void()>& work) {
         work();
         return;
     }
+    // Something thrown by the work (no memory left for a huge list) comes back to this thread
+    // and is thrown again here, for the caller to report; left in the thread it would end the
+    // program at once.
     std::atomic<bool> done{false};
+    std::exception_ptr failed;
     std::thread t([&] {
-        work();
+        try {
+            work();
+        } catch (...) {
+            failed = std::current_exception();
+        }
         done = true;
     });
     while (!done) {
@@ -113,6 +134,7 @@ void runWhileShowing(const std::function<void()>& work) {
         QThread::msleep(5);
     }
     t.join();
+    if (failed) std::rethrow_exception(failed);
 }
 
 void finish(const std::function<void()>& showMain) {

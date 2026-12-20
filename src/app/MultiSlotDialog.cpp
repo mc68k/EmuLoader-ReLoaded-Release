@@ -171,7 +171,7 @@ void MultiSlotDialog::updateSlots() {
         const bool out = r >= count;
         const bool missing = games_->item(r, 0)->data(StatusRole).toInt() == 1;
         for (int c = 0; c < games_->columnCount(); ++c)
-            games_->item(r, c)->setForeground(out ? QColor(0x80, 0x80, 0x80) : missing ? QColor(0xC0, 0, 0) : QColor(0x40, 0x40, 0x40));
+            games_->item(r, c)->setForeground(out ? QColor(109, 109, 109) : missing ? QColor(0xC0, 0, 0) : QColor(0x40, 0x40, 0x40));
         games_->item(r, 0)->setToolTip(out ? trp("This machine has %1 slots: this game stays out", "This machine has %1 slot: this game stays out", count).arg(count) : QString());
     }
     ui_->ButtonOk->setEnabled(games_->rowCount() > 0 && !boardsShown());

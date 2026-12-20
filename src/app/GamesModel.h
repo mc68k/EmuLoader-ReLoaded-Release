@@ -28,6 +28,7 @@ public:
     static const char* columnKey(int c);   // "Title", "RefreshRate", ... (ini key)
     static QString columnTitle(int c); // "Title", "Refresh Rate", ...
     static int defaultWidth(int c);
+    static int fileDefaultWidth(int c); // the width a columns_profile.ini without one means
 
     GamesModel(ElDatabase& db, const QString& iconFolder, QObject* parent = nullptr);
     void reload();                       // after the database changed
@@ -102,14 +103,16 @@ class GamesFilter : public QSortFilterProxyModel {
     Q_OBJECT
 public:
     // Same choices, in the same order, as the original toolbar menus.
-    enum HaveMiss { ListAll, Have, Miss, MissRoms, HaveAndMissRoms, MissAndMissRoms };
-    enum ParentClone { Both, ParentsOnly, ClonesOnly };
-    enum Driver { AllStatus, GoodImperfect, Good, Imperfect, Preliminary };
+    enum HaveMiss { ListAll, Have, Miss, MissRoms, HaveAndMissRoms, MissAndMissRoms, HaveMissCount };
+    enum ParentClone { Both, ParentsOnly, ClonesOnly, ParentCloneCount };
+    enum Driver { AllStatus, GoodImperfect, Good, Imperfect, Preliminary, DriverCount };
 
     explicit GamesFilter(GamesModel* m, QObject* parent = nullptr);
-    void setHaveMiss(int v) { haveMiss_ = v; EL_INVALIDATE_FILTER(); }
-    void setParentClone(int v) { parentClone_ = v; EL_INVALIDATE_FILTER(); }
-    void setDriver(int v) { driver_ = v; EL_INVALIDATE_FILTER(); }
+    // A value that isn't one of the filter's (a hand-edited or damaged ini) is taken as the first,
+    // which lists everything: the tool bar picks each filter's picture from a table by this value.
+    void setHaveMiss(int v) { haveMiss_ = v >= 0 && v < HaveMissCount ? v : ListAll; EL_INVALIDATE_FILTER(); }
+    void setParentClone(int v) { parentClone_ = v >= 0 && v < ParentCloneCount ? v : Both; EL_INVALIDATE_FILTER(); }
+    void setDriver(int v) { driver_ = v >= 0 && v < DriverCount ? v : AllStatus; EL_INVALIDATE_FILTER(); }
     // FormArcadeFiltersDriverStatus > Select a Category: which status the Driver Status filter
     // looks at ([ListFilter] DriverStatusCategory).
     enum DriverCategory { CategoryDriver, CategoryEmulation, CategoryColor, CategorySound, CategoryGraphic };

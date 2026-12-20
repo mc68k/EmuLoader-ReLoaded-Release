@@ -41,13 +41,13 @@
         <property name="vclFrames" stdset="0"><string notr="true"></string></property>
         <widget class="ElLabel" name="LabelSearchGamesBy_ToolBar">
           <property name="vclAutoSize" stdset="0"><bool>true</bool></property>
-          <property name="geometry"><rect><x>8</x><y>6</y><width>25</width><height>14</height></rect></property>
+          <property name="geometry"><rect><x>8</x><y>6</y><width>25</width><height>16</height></rect></property>
           <property name="text"><string>Title</string></property>
           <property name="vclClass" stdset="0"><string notr="true">TShadowLabel</string></property>
           <property name="vclTransparent" stdset="0"><bool>true</bool></property>
-          <property name="vclFontName" stdset="0"><string notr="true">Verdana</string></property>
-          <property name="vclFontPx" stdset="0"><number>11</number></property>
-          <property name="vclFontColor" stdset="0"><string notr="true">#800000</string></property>
+          <property name="vclFontName" stdset="0"><string notr="true">Segoe UI</string></property>
+          <property name="vclFontPx" stdset="0"><number>12</number></property>
+          <property name="vclFontColor" stdset="0"><string notr="true">#404040</string></property>
           <property name="vclColorFrame" stdset="0"><string notr="true">#000000</string></property>
           <property name="vclColorInnerFrame" stdset="0"><string notr="true">#000000</string></property>
           <property name="vclShadowColor" stdset="0"><string notr="true">#fffbf0</string></property>
@@ -368,7 +368,7 @@ Press "ENTER" hot-key or click "Apply" button</string></property>
           <property name="vclOnDblClick" stdset="0"><string notr="true">GamesListViewDblClick</string></property>
         </widget>
         <widget class="ElPanel" name="StatusBarPanel">
-          <property name="geometry"><rect><x>0</x><y>631</y><width>558</width><height>20</height></rect></property>
+          <property name="geometry"><rect><x>0</x><y>627</y><width>558</width><height>24</height></rect></property>
           <property name="vclAlign" stdset="0"><string notr="true">alBottom</string></property>
           <property name="vclTag" stdset="0"><number>1</number></property>
           <property name="vclClass" stdset="0"><string notr="true">TPanelEx</string></property>
@@ -382,7 +382,7 @@ Press "ENTER" hot-key or click "Apply" button</string></property>
           <property name="vclFrames" stdset="0"><string notr="true"></string></property>
           <widget class="ElLabel" name="StatusBar_GamesTotal">
             <property name="vclAutoSize" stdset="0"><bool>true</bool></property>
-            <property name="geometry"><rect><x>6</x><y>2</y><width>76</width><height>16</height></rect></property>
+            <property name="geometry"><rect><x>6</x><y>4</y><width>76</width><height>16</height></rect></property>
             <property name="text"><string>000000 Games</string></property>
             <property name="vclClass" stdset="0"><string notr="true">TShadowLabel</string></property>
             <property name="vclTransparent" stdset="0"><bool>true</bool></property>
@@ -398,7 +398,7 @@ Press "ENTER" hot-key or click "Apply" button</string></property>
           </widget>
           <widget class="ElLabel" name="StatusBar_GamesGameName">
             <property name="vclAutoSize" stdset="0"><bool>true</bool></property>
-            <property name="geometry"><rect><x>147</x><y>2</y><width>377</width><height>16</height></rect></property>
+            <property name="geometry"><rect><x>147</x><y>4</y><width>377</width><height>16</height></rect></property>
             <property name="text"><string>gamename [clonename] [biosname] [merged] [xml file: softwarename]</string></property>
             <property name="vclClass" stdset="0"><string notr="true">TShadowLabel</string></property>
             <property name="vclTransparent" stdset="0"><bool>true</bool></property>
@@ -572,7 +572,7 @@ Press "ENTER" hot-key or click "Apply" button</string></property>
         </widget>
       </widget>
       <widget class="ElPanel" name="PanelToolBarImages">
-        <property name="geometry"><rect><x>0</x><y>0</y><width>450</width><height>31</height></rect></property>
+        <property name="geometry"><rect><x>0</x><y>0</y><width>450</width><height>38</height></rect></property>
         <property name="vclAlign" stdset="0"><string notr="true">alTop</string></property>
         <property name="vclClass" stdset="0"><string notr="true">TPanelEx</string></property>
         <property name="vclColor1" stdset="0"><string notr="true">#f1f1f1</string></property>
@@ -584,7 +584,7 @@ Press "ENTER" hot-key or click "Apply" button</string></property>
         <property name="vclStyle" stdset="0"><string notr="true">vgSolid</string></property>
         <property name="vclFrames" stdset="0"><string notr="true"></string></property>
         <widget class="ElToolBar" name="ImagesToolBarButtons">
-          <property name="geometry"><rect><x>0</x><y>0</y><width>450</width><height>31</height></rect></property>
+          <property name="geometry"><rect><x>0</x><y>0</y><width>450</width><height>38</height></rect></property>
           <property name="vclAlign" stdset="0"><string notr="true">alClient</string></property>
           <property name="vclClass" stdset="0"><string notr="true">TToolBar</string></property>
           <property name="vclColor" stdset="0"><string notr="true">#f0f0f0</string></property>

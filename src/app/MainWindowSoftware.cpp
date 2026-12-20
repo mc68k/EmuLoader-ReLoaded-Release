@@ -182,7 +182,7 @@ QString MainWindow::selectMachine(const MameGame& g, bool showSingle) {
     SelectMachineDialog::Input in;
     in.game = g;
     in.gameIcon = model_->icon(g);
-    in.nameLine = ui_->StatusBar_GamesGameName->text();
+    in.nameLine = gameNameLine(&g);
     in.machines = machines;
     in.current = current;
     in.extrasIni = extrasIni();

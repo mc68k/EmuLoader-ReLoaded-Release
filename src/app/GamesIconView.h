@@ -75,9 +75,13 @@ public:
 
 protected:
     void scrollContentsBy(int dx, int dy) override;
+    void resizeEvent(QResizeEvent* e) override;
+    void updateGeometries() override;
 
 private:
     friend class GamesIconDelegate;
+    void spreadColumns(); // the grid's columns share the view's width, edge to edge
+    bool spreading_ = false;
     const QImage* thumbnail(int sourceRow);
     void thumbnailReady(const QString& name, const QImage& img);
 

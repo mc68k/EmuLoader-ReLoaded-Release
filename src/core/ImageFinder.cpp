@@ -1,4 +1,6 @@
 #include "ImageFinder.h"
+
+#include <iterator>
 #include "SevenZip.h"
 #include "ZipArchive.h"
 
@@ -43,6 +45,26 @@ static const ImageCategory kIcons = {"image_icons", "Icons", "", "icons", "icons
 const ImageCategory& ImageFinder::category(int i) { return i == Icons ? kIcons : kCategories[qBound(0, i, Count - 1)]; }
 
 QString ImageFinder::title(int i) { return QCoreApplication::translate("ImageCategory", category(i).title); }
+
+// The picture tool bar's category button shows these, so it stays narrow; its tooltip and the
+// list of categories show the full titles.
+static const char* const kShortTitles[ImageFinder::Count] = {
+    QT_TRANSLATE_NOOP("ImageCategory", "Title"), QT_TRANSLATE_NOOP("ImageCategory", "Snapshot"),
+    QT_TRANSLATE_NOOP("ImageCategory", "Marquee"), QT_TRANSLATE_NOOP("ImageCategory", "Flyer"),
+    QT_TRANSLATE_NOOP("ImageCategory", "Cabinet"), QT_TRANSLATE_NOOP("ImageCategory", "Controls"),
+    QT_TRANSLATE_NOOP("ImageCategory", "Cover"), QT_TRANSLATE_NOOP("ImageCategory", "PCB"),
+    QT_TRANSLATE_NOOP("ImageCategory", "Artwork"), QT_TRANSLATE_NOOP("ImageCategory", "End"),
+    QT_TRANSLATE_NOOP("ImageCategory", "Boss"), QT_TRANSLATE_NOOP("ImageCategory", "Logo"),
+    QT_TRANSLATE_NOOP("ImageCategory", "Score"), QT_TRANSLATE_NOOP("ImageCategory", "Versus"),
+    QT_TRANSLATE_NOOP("ImageCategory", "Game Over"), QT_TRANSLATE_NOOP("ImageCategory", "How to Play"),
+    QT_TRANSLATE_NOOP("ImageCategory", "Select")};
+
+static_assert(std::size(kShortTitles) == ImageFinder::Count, "a short title for each picture category");
+
+QString ImageFinder::shortTitle(int i) {
+    if (i < 0 || i >= Count) return title(i);
+    return QCoreApplication::translate("ImageCategory", kShortTitles[i]);
+}
 
 QStringList ImageFinder::readSettings(const QString& dataDir, const QString& userDir, const QString& mameFolder, const QString& mameIni,
                                       const QString& section) {

@@ -20,7 +20,18 @@ QSize pictureSize(QSize iconSize);
 
 // The picture of an icon file (without its caption strip when cropCaption), with the overlay file
 // (or none) drawn on top, for every display scaling in use.
-QIcon make(const QString& file, const QString& overlayFile, QSize pictureSize, bool cropCaption);
+// frame: draw it in the shared frame when framed() is on (not the orb).
+QIcon make(const QString& file, const QString& overlayFile, QSize pictureSize, bool cropCaption, bool frame = true);
+
+// The framed pictures ([ToolBar] FramedIcons): each original picture in one shared rounded frame,
+// with a soft backdrop, one edge and a light shine, centered with the same margin, so the pictures
+// read as one set. The pictures themselves are not changed. Off shows them as the original does.
+void setFramed(bool on);
+bool framed();
+
+// A plain chevron arrow (pointing right when right, else left) in color, for the picture tool
+// bar's previous / next buttons: one arrow style for images, categories and layouts.
+QIcon makeChevron(bool right, const QColor& color, QSize size);
 
 // The caption for an icon file name ("favorites.ico" -> "Favorites"), translated; an empty
 // string for icons that have none (the orb).

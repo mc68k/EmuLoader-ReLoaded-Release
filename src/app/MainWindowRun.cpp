@@ -280,7 +280,7 @@ void MainWindow::runGameExtra() {
     in.game = *g;
     in.gameIcon = model_->icon(*g);
     in.emuIcon = fe_.mainIcon(sys_ == SystemId::HBMAME ? "emu_hbmame.ico" : "emu_mame.ico");
-    in.nameLine = ui_->StatusBar_GamesGameName->text();
+    in.nameLine = gameNameLine(current());
     RunGameExtraDialog dlg(fe_, sys_, in, this);
     if (dlg.exec() != QDialog::Accepted) return;
     runGame(dlg.arguments());

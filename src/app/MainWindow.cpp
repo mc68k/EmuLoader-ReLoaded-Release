@@ -1,5 +1,10 @@
 #include "BuildRev.h"
 #include "MainWindow.h"
+
+#include <exception>
+#include <new>
+
+#include <QLocale>
 #include "SplashScreen.h"
 #include "Bidi.h"
 #include "Plurals.h"
@@ -123,6 +128,19 @@ MainWindow::MainWindow(Frontend& fe, QWidget* parent) : QWidget(parent), ui_(new
     applyPreferences();
     if (night_) applyNight(true, false); // [Preferences] NightModeEnabled
     loadGamesList();
+    if (docsAtStartup_) { // (no games list to read them with)
+        const QStringList folders = GameDocs::datFolders(fe_.dataDir(), fe_.mameFolder(sys_));
+        GameDocs fresh;
+        try {
+            StartupSplash::runWhileShowing([&] { fresh.load(folders); });
+        } catch (const std::exception& e) { // (no memory left, most likely): no documents, and say so
+            fresh = GameDocs();
+            reportLoadFailure(tr("The game documents couldn't be read."), e);
+        }
+        docs_ = std::move(fresh);
+        docsAtStartup_ = false;
+        updateDocs();
+    }
     // MAME in full screen can change the screen's resolution; when it's put back, draw afresh.
     for (QScreen* sc : QGuiApplication::screens())
         connect(sc, &QScreen::geometryChanged, this, [this] { QTimer::singleShot(200, this, [this] { fullRepaint(); }); });
@@ -355,12 +373,13 @@ void MainWindow::setupIconView() {
         in.file = f.file;
         in.game = *g;
         in.gameIcon = model_->icon(*g);
-        in.nameLine = ui_->StatusBar_GamesGameName->text();
+        in.nameLine = gameNameLine(current());
         in.system = sys_ == SystemId::HBMAME ? QStringLiteral("HBMAME") : QStringLiteral("MAME");
         in.categoryIcon = toolIcon(QString(ImageFinder::category(1).icon) + ".ico", false);
         in.rename = false;
         if (ImageDeleteRenameDialog::run(in, this)) {
             iconView_->reloadThumbnails(true);
+            forgetImageCount();
             updateImage();
         }
     });
@@ -459,6 +478,7 @@ static bool leftButtonDown() {
 }
 
 bool MainWindow::eventFilter(QObject* o, QEvent* e) {
+    if (o == ui_->ImagesToolBarButtons && e->type() == QEvent::Resize) layoutImageToolBar(); // (what fits)
     const bool gamesViewport = (list_ && o == list_->viewport()) || (iconView_ && o == iconView_->viewport());
     if (gamesViewport && e->type() == QEvent::MouseButtonRelease && runAfterRelease_) {
         runAfterRelease_ = false;
@@ -501,6 +521,9 @@ bool MainWindow::eventFilter(QObject* o, QEvent* e) {
         // GamesListView.BackGround: the image tiled, or once at the top left, over the color.
         QPainter p(list_->viewport());
         p.fillRect(list_->viewport()->rect(), LightMode::qc(lightMode_.listBack));
+        // In night mode the picture is drawn faint: the tiled logo at full strength made the
+        // games' titles harder to pick out.
+        if (night_) p.setOpacity(0.45);
         if (lightMode_.listTile) p.drawTiledPixmap(list_->viewport()->rect(), listBackground_);
         else p.drawPixmap(0, 0, listBackground_);
         return false; // the list draws its rows on top
@@ -611,17 +634,31 @@ void MainWindow::loadGamesList() {
         StartupSplash::status(tr("Load Games List"), tr("Loading games list."));
         // read on another thread while the splash screen's effect plays (at startup)
         ElDatabase fresh;
-        StartupSplash::runWhileShowing([&] {
-            fresh.load(fe_.databaseFile(sys_), fe_.statusFile(sys_), &err);
-            fresh.loadCatver(QDir(fe_.dataDir()).filePath("arcade/filters/catver.ini")); // Category / Version Added
-            fresh.loadSoftwareLists(fe_.softwareListsFile(sys_));                      // machines with software lists
-            fresh.loadMessIni(QDir(fe_.dataDir()).filePath("arcade/filters/mess.ini"));  // other non-arcade machines
-            fresh.loadNPlayers(QDir(fe_.dataDir()).filePath("arcade/filters/nplayers.ini")); // Number of Players
-            fresh.loadLanguages(QDir(fe_.dataDir()).filePath("arcade/filters/languages.ini")); // Language
-            // the software list games (arcade\mame_softwarelist_games), after the machines
-            fresh.setSoftware(SoftwareLists::loadAll(softwareFolder(), SoftwareLists::excluded(softwareExcludeFile())));
-        });
+        const bool withDocs = docsAtStartup_; // (the game documents too, at startup)
+        const QStringList docsFolders = withDocs ? GameDocs::datFolders(fe_.dataDir(), fe_.mameFolder(sys_)) : QStringList();
+        GameDocs freshDocs;
+        try {
+            StartupSplash::runWhileShowing([&] {
+                if (withDocs) freshDocs.load(docsFolders);
+                fresh.load(fe_.databaseFile(sys_), fe_.statusFile(sys_), &err);
+                fresh.loadCatver(QDir(fe_.dataDir()).filePath("arcade/filters/catver.ini")); // Category / Version Added
+                fresh.loadSoftwareLists(fe_.softwareListsFile(sys_));                      // machines with software lists
+                fresh.loadMessIni(QDir(fe_.dataDir()).filePath("arcade/filters/mess.ini"));  // other non-arcade machines
+                fresh.loadNPlayers(QDir(fe_.dataDir()).filePath("arcade/filters/nplayers.ini")); // Number of Players
+                fresh.loadLanguages(QDir(fe_.dataDir()).filePath("arcade/filters/languages.ini")); // Language
+                // the software list games (arcade\mame_softwarelist_games), after the machines
+                fresh.setSoftware(SoftwareLists::loadAll(softwareFolder(), SoftwareLists::excluded(softwareExcludeFile())));
+            });
+        } catch (const std::exception& e) { // (no memory left, most likely): an empty list, and say so
+            fresh = ElDatabase();
+            freshDocs = GameDocs();
+            reportLoadFailure(tr("The games list couldn't be read."), e);
+        }
         db_ = std::move(fresh);
+        if (withDocs) {
+            docs_ = std::move(freshDocs);
+            docsAtStartup_ = false;
+        }
         loadPlayStats();
         model_->reload();
         applyColumns(); // a model reset clears the header layout
@@ -656,17 +693,26 @@ void MainWindow::loadGamesList() {
                                       .arg(filter_->rowCount()).arg(QDir::toNativeSeparators(fe_.databaseFile(sys_))));
 }
 
+// Something thrown while the games list or the documents were read: told once the window is up
+// (the splash screen is in front until then), and the program carries on without them.
+void MainWindow::reportLoadFailure(const QString& what, const std::exception& e) {
+    const bool memory = dynamic_cast<const std::bad_alloc*>(&e) != nullptr;
+    const QString why = memory ? tr("There wasn't enough memory.") : QString::fromLocal8Bit(e.what());
+    QTimer::singleShot(0, this, [this, what, why] { QMessageBox::warning(this, QCoreApplication::applicationName(), what + '\n' + why); });
+}
+
 void MainWindow::updateStatus() {
-    // StatusBar_GamesTotal: "000000 Games"
-    // "11606 Games" - the label sizes itself and the game name follows it.
-    ui_->StatusBar_GamesTotal->setText(trp("%1 Games", "%1 Game", filter_->rowCount()).arg(filter_->rowCount()));
+    // StatusBar_GamesTotal: "14,838 Games", the number in the user's own digit grouping; the game
+    // follows it after a wider gap, by its title then its MAME name: "Ms. Pac-Man  ·  mspacman [puckman]".
+    const int rows = filter_->rowCount();
+    ui_->StatusBar_GamesTotal->setText(trp("%1 Games", "%1 Game", rows).arg(QLocale().toString(rows)));
     updateEmptyListMessage(); // (why there are none, when there are none)
     const QPoint at = vcl::logical(ui_->StatusBar_GamesTotal).topLeft(); // (as designed: adjustSize keeps the left edge)
     ui_->StatusBar_GamesTotal->adjustSize();
     QRect t(at, ui_->StatusBar_GamesTotal->size());
     vcl::place(ui_->StatusBar_GamesTotal, QRect(t.x(), t.y(), t.width(), t.height()));
     QRect n = ui_->StatusBar_GamesGameName->geometry();
-    vcl::place(ui_->StatusBar_GamesGameName, QRect(t.right() + 12, n.y(), std::max(100, ui_->StatusBarPanel->width() - t.right() - 16), n.height()));
+    vcl::place(ui_->StatusBar_GamesGameName, QRect(t.right() + 24, n.y(), std::max(100, ui_->StatusBarPanel->width() - t.right() - 28), n.height()));
     const MameGame* g = current();
     if (!g) {
         ui_->StatusBar_GamesGameName->setText(db_.games().isEmpty()
@@ -674,12 +720,19 @@ void MainWindow::updateStatus() {
                                                   : QString());
         return;
     }
+    const QString title = model_->title(*g);
+    const QString name = gameNameLine(g);
+    ui_->StatusBar_GamesGameName->setText(ownDirection(title.isEmpty() ? name : title + (QStringLiteral("  ") + QChar(0x00B7) + QStringLiteral("  ")) + name));
+}
+
+QString MainWindow::gameNameLine(const MameGame* g) const {
+    if (!g) return {};
     QString s = g->name;
     if (!g->cloneOf.isEmpty()) s += " [" + g->cloneOf + "]";
     if (!g->bios.isEmpty()) s += " [" + g->bios + "]";
     if (g->merged) s += " [merged]";
     if (g->isSoftware()) s += " [software " + g->softwareList + "]";
-    ui_->StatusBar_GamesGameName->setText(ownDirection(s));
+    return s;
 }
 
 // ------------------------------------------------------------ persistence
@@ -780,7 +833,7 @@ void MainWindow::applyColumns() {
     WinIni ini;
     bool have = ini.load(columnsFile());
     for (int c = 0; c < GamesModel::ColumnCount; ++c) {
-        h->resizeSection(c, have ? ini.readInteger("Width", GamesModel::columnKey(c), GamesModel::defaultWidth(c))
+        h->resizeSection(c, have ? ini.readInteger("Width", GamesModel::columnKey(c), GamesModel::fileDefaultWidth(c))
                                   : GamesModel::defaultWidth(c));
         if (c > 0) h->setSectionHidden(c, have ? !ini.readBool("Visible", GamesModel::columnKey(c), true) : false);
     }
@@ -809,13 +862,15 @@ void MainWindow::saveColumns() {
     // A hidden column reports width 0 and can't be resized, so its width stays as it was.
     int widths[GamesModel::ColumnCount];
     for (int c = 0; c < GamesModel::ColumnCount; ++c)
-        widths[c] = h->isSectionHidden(c) ? ini.readInteger("Width", GamesModel::columnKey(c), GamesModel::defaultWidth(c))
+        widths[c] = h->isSectionHidden(c) ? ini.readInteger("Width", GamesModel::columnKey(c), GamesModel::fileDefaultWidth(c))
                                           : h->sectionSize(c);
     for (const char* s : {"Position", "Width", "Visible", "Sort"}) ini.eraseSection(s);
     for (int c = 0; c < GamesModel::ColumnCount; ++c) {
         const char* key = GamesModel::columnKey(c);
         if (c > 0 && h->visualIndex(c) != c) ini.writeInteger("Position", key, h->visualIndex(c));
-        if (widths[c] != GamesModel::defaultWidth(c)) ini.writeInteger("Width", key, widths[c]);
+        // (a column whose default changed is always written, so a file read later means it)
+        if (widths[c] != GamesModel::fileDefaultWidth(c) || GamesModel::defaultWidth(c) != GamesModel::fileDefaultWidth(c))
+            ini.writeInteger("Width", key, widths[c]);
         if (h->isSectionHidden(c)) ini.writeInteger("Visible", key, 0);
     }
     int sc = h->sortIndicatorSection();
@@ -843,6 +898,9 @@ void MainWindow::changeEvent(QEvent* e) {
     QWidget::changeEvent(e);
     // The selection bar has active / inactive colors: redraw it when the window is (de)activated.
     if (e->type() == QEvent::ActivationChange && list_) list_->viewport()->update();
+    // Back from another program (MAME may have taken snapshots, files may have been moved in
+    // Explorer): the picture count is counted again.
+    if (e->type() == QEvent::ActivationChange && isActiveWindow()) forgetImageCount();
     // Restored or maximized: the whole window afresh, once the new size has been applied.
     if (e->type() == QEvent::WindowStateChange && list_ && !(windowState() & Qt::WindowMinimized))
         QTimer::singleShot(0, this, [this] { fullRepaint(); });

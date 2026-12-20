@@ -84,6 +84,25 @@ window shows what's new and offers two ways to get it:
 
 The weekly check can be turned off in **Settings > General**.
 
+## What's new in 1.3.0
+
+- **A fresh look for the tool bar**: each picture sits in the same rounded frame, the buttons are closer
+  together and two-line captions have room. **Menu Options > Framed Tool Bar Icons** turns it off, to see the
+  pictures as the original shows them. The search bar's buttons are framed to match and line up with the box.
+- **The picture tool bar**: three groups, each with its arrows around what it steps through: the picture
+  (Image 1 / 3, counting the game's pictures in the category), the category and the layout, with short names
+  and lists that open from them. When the panel is narrow, groups move into a >> menu.
+- **Easier to read**: the status bar shows the number of games, then the selected game's title and MAME
+  name; the search label is no longer small and red; preliminary games are a darker gray; in night mode the
+  selected game stands out and the background logo is fainter.
+- **The games list menu** is shorter and grouped, with the deleting choices last.
+- **Icon views** fill the window's width, and a title never wraps to a cut-off third line. Manufacturer starts
+  wider on a new install.
+- **The splash screen** keeps its effect moving while the game documents load, and Windows no longer marks
+  EmuLoader as not responding during a slow start.
+- **Fixed**: a hand-edited filter value out of range could crash EmuLoader at every start; a problem while
+  loading the games list in the background ended the program instead of being reported.
+
 ## What's new in 1.2.1
 
 - **Customize Game Fonts**: each kind of set (parent, clone, preliminary, missing ROMs) shows its color beside

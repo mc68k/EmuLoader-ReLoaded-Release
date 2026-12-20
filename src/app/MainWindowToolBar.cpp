@@ -4,6 +4,9 @@
 // GamesFilters_Buttons (the original's: a 0/1 per button in its own order, then the search box)
 // is kept in step, so the original still finds the buttons it knows shown or hidden.
 #include "MainWindow.h"
+
+#include <QPainter>
+#include <iterator>
 #include "ui_FormMain.h"
 
 #include "DiagnosticLog.h"
@@ -394,8 +397,29 @@ QIcon MainWindow::toolbarIcon(const QString& file, bool filters, int overlay) co
     // The games filters' pictures have no caption either, but "List All" (allgames.ico).
     bool strip = file != "EmuLoader_Orb.ico" && file != "information.ico" && file != "msgbox_icons/error.ico" &&
                  (!file.startsWith("arcade_filters/") || file == "arcade_filters/allgames.ico");
-    QSize pic = strip ? ToolBarIcons::pictureSize(toolIconSize_) : toolBarPictureSquare();
-    return ToolBarIcons::make(path, ov, pic, strip);
+    // In the shared frame ([ToolBar] FramedIcons) every picture but the orb gets the same tile.
+    const bool frame = file != "EmuLoader_Orb.ico";
+    QSize pic = strip || (frame && ToolBarIcons::framed()) ? ToolBarIcons::pictureSize(toolIconSize_) : toolBarPictureSquare();
+    QIcon icon = ToolBarIcons::make(path, ov, pic, strip, frame);
+    if (file != "EmuLoader_Orb.ico") return icon;
+    // The orb fills its square to the edge, so its caption looked stuck to it: drawn a tenth
+    // smaller in the same square, it gets the gap under it that the framed pictures have.
+    QIcon inset;
+    for (const QSize& sz : icon.availableSizes()) {
+        const QPixmap px = icon.pixmap(sz);
+        QPixmap out(px.size());
+        out.setDevicePixelRatio(px.devicePixelRatio());
+        out.fill(Qt::transparent);
+        QPainter p(&out);
+        p.setRenderHint(QPainter::SmoothPixmapTransform);
+        const QSizeF logical = QSizeF(px.size()) / px.devicePixelRatio();
+        const QRectF target(logical.width() * 0.05, 0, logical.width() * 0.9, logical.height() * 0.9);
+        p.drawPixmap(target, px, QRectF(px.rect()));
+        p.end();
+        inset.addPixmap(out, QIcon::Normal);
+        inset.addPixmap(out, QIcon::Disabled);
+    }
+    return inset;
 }
 
 // A square as tall as the tool bar pictures.
@@ -446,7 +470,8 @@ void MainWindow::layoutToolBar() {
         btn->setProperty("elCaptionLines", n);
         btn->setIconSize(cap.isEmpty() ? toolBarPictureSquare() : pic);
         lines = std::max(lines, n);
-        widths.append({btn, w + 12});
+        // 4 px each side; a two-line caption 8 px, so neighboring two-line captions don't run together
+        widths.append({btn, w + (n >= 2 ? 16 : 8)});
     }
     toolButtonHeight_ = 3 + pic.height() + 2 + fm.height() * lines + 5;
     for (auto [btn, w] : widths) btn->resize(w, toolButtonHeight_);
@@ -567,8 +592,29 @@ void MainWindow::setToolBarIconSize(int idx) {
             setToolBarIcon(b, b->property("elIconFile").toString(), b->property("elIconFilters").toBool(),
                            b->property("elIconOverlay").toInt());
     problemsIcon(); // (gray once seen)
+    setSearchBarIcons();
     layoutToolBar();
     layoutSearchPanel();
+}
+
+// The search bar's buttons (search, controls, reset, settings): framed like the tool bar's pictures
+// ([ToolBar] FramedIcons), a size up so they sit level with the text box, or the original's icons.
+void MainWindow::setSearchBarIcons() {
+    const bool small = fe_.ini().readBool("ListFilter", "SearchBarUseSmallIcons", false);
+    for (auto [b, file] : {std::pair{ui_->ButtonFilterTitleApply_ToolBar, "search.ico"},
+                           std::pair{ui_->ButtonFilterControls_ToolBar, "interface_classic.ico"},
+                           std::pair{ui_->ButtonFilterTitleReset_ToolBar, "refresh.ico"},
+                           std::pair{ui_->ButtonFilterTitleSettings_ToolBar, "settings.ico"}}) {
+        QIcon ic = ToolBarIcons::framed() ? ToolBarIcons::make(fe_.mainIcon(file), {}, searchIconSize(small), false, true)
+                                          : toolIcon(file, false);
+        for (const QSize& sz : ic.availableSizes()) ic.addPixmap(ic.pixmap(sz), QIcon::Disabled);
+        b->setIcon(ic);
+    }
+}
+
+QSize MainWindow::searchIconSize(bool small) const {
+    if (ToolBarIcons::framed()) return small ? QSize(16, 16) : QSize(30, 30);
+    return small ? QSize(16, 16) : QSize(24, 24);
 }
 
 // FilterSearchBarAdjustPanelControls: the search panel for the tool bar's icon size. With the
@@ -585,15 +631,19 @@ void MainWindow::layoutSearchPanel() {
     vcl::place(label, QRect(8, labelTop, label->sizeHint().width(), label->height()));
     int edLeft = 8;
     if (sizeIdx == 2 && labels) edLeft = vcl::logical(label).right() + 4;
-    vcl::place(ed, QRect(edLeft, sizeIdx == 2 ? 3 : labelTop + 16, 189, 24));
-    // the buttons after the text box (MoveButton)
-    const int w = smallIcons ? 22 : 26, top = ed->y() + (smallIcons ? 1 : -1);
+    // Framed, the buttons are a size up and the text box is as tall as they are, level with them.
+    const bool framed = ToolBarIcons::framed();
+    const int w = framed ? (smallIcons ? 22 : 34) : (smallIcons ? 22 : 26);
+    const int edH = framed ? std::min(w, 30) : 24, edTop = sizeIdx == 2 ? 3 : labelTop + 16;
+    vcl::place(ed, QRect(edLeft, edTop, 189, edH));
+    // the buttons after the text box (MoveButton), centered on it
+    const int top = framed ? edTop - (w - edH) / 2 : edTop + (smallIcons ? 1 : -1);
     int x = vcl::logical(ed).right() + 4;
     for (QPushButton* b : {(QPushButton*)ui_->ButtonFilterTitleApply_ToolBar, (QPushButton*)ui_->ButtonFilterControls_ToolBar,
                            (QPushButton*)ui_->ButtonFilterTitleReset_ToolBar, (QPushButton*)ui_->ButtonFilterTitleSettings_ToolBar}) {
-        b->setIconSize(smallIcons ? QSize(16, 16) : QSize(24, 24));
-        vcl::place(b, QRect(x, top, w, w + 1));
-        x += w + 1;
+        b->setIconSize(searchIconSize(smallIcons));
+        vcl::place(b, QRect(x, top, w, framed ? w : w + 1));
+        x += w + (framed ? 2 : 1);
     }
     QWidget* panel = ui_->PanelSearchGames_ToolBar;
     vcl::place(panel, QRect(vcl::logical(panel).x(), panel->y(), x + 7, panel->height()));
@@ -613,6 +663,8 @@ void MainWindow::setupToolBar() {
         {"mamu_.ico", false, 1}, {"filter_extra.ico", true, 1}, {"cdimage_cue_enabled.ico", true, 1},
         {"emu_useparameter.ico", true, 1}, {"games_mru.ico", true, 1}, {"emulators.ico", true, 1},
         {"filter_search_text.ico", true, 1}};
+    // [ToolBar] FramedIcons: the pictures in the shared frame (1, the default) or as the original (0)
+    ToolBarIcons::setFramed(fe_.ini().readBool("ToolBar", "FramedIcons", true));
     // [ToolBar] GamesFilters_IconSize: 0 -> 68x68, 1 -> 48x48 (default, as in the original), 2 -> 30x24
     int sizeIdx = fe_.ini().readInteger("ToolBar", "GamesFilters_IconSize", 1);
     toolIconSize_ = sizeIdx == 0 ? QSize(68, 68) : sizeIdx == 2 ? QSize(30, 24) : QSize(48, 48);
@@ -667,6 +719,10 @@ void MainWindow::setupToolBar() {
             continue;
         }
         if (b == ui_->ButtonMAMu_Icons) {
+            // MAMu_ is the name of the icon set, which reads like a typo to anyone who doesn't know
+            // it: the tooltip says what it is.
+            b->setToolTip(tr("MAMu_ Icons: the game icons of the MAMu_ icon set, in the games list.\n"
+                             "Click to turn them on or off; right-click for more options."));
             // left click turns MAMu_ icons on or off, right click opens their menu (PopupMAMu_Icons)
             connect(b, &QPushButton::clicked, this, [this] {
                 if (QAction* a = menus_.action("PopupEnableMAMu_Icons")) a->trigger();
@@ -756,17 +812,12 @@ void MainWindow::setupToolBar() {
         if (QMenu* m = menus_.menu("PopupFilterGameTitle"))
             m->exec(ui_->ButtonFilterTitleSettings_ToolBar->mapToGlobal(QPoint(0, ui_->ButtonFilterTitleSettings_ToolBar->height())));
     });
-    for (auto [b, file] : {std::pair{ui_->ButtonFilterTitleApply_ToolBar, "search.ico"},
-                           std::pair{ui_->ButtonFilterControls_ToolBar, "interface_classic.ico"},
-                           std::pair{ui_->ButtonFilterTitleReset_ToolBar, "refresh.ico"},
-                           std::pair{ui_->ButtonFilterTitleSettings_ToolBar, "settings.ico"}}) {
-        QIcon ic = toolIcon(file, false);
-        for (const QSize& sz : ic.availableSizes()) ic.addPixmap(ic.pixmap(sz), QIcon::Disabled);
-        b->setIcon(ic);
-        b->setIconSize(QSize(24, 24));
+    for (QPushButton* b : {(QPushButton*)ui_->ButtonFilterTitleApply_ToolBar, (QPushButton*)ui_->ButtonFilterControls_ToolBar,
+                           (QPushButton*)ui_->ButtonFilterTitleReset_ToolBar, (QPushButton*)ui_->ButtonFilterTitleSettings_ToolBar}) {
         b->setFlat(true);
         b->setText({});
     }
+    setSearchBarIcons();
     ui_->ButtonFilterTitleReset_ToolBar->setToolTip(tr("Click here to clear the search and show the tool bar filters again"));
     // Use Small Icons, Show Filter Labels in Small Tool Bar ([ListFilter]), Help
     for (auto [item, key, def] : {std::tuple{"FilterSearchBarUseSmallIcons", "SearchBarUseSmallIcons", false},
@@ -778,6 +829,7 @@ void MainWindow::setupToolBar() {
         menus_.on(item, [this, item = QString(item), key = QString(key)] {
             QAction* a = menus_.action(item);
             fe_.ini().writeInteger("ListFilter", key, a && a->isChecked() ? 1 : 0);
+            setSearchBarIcons(); // (the framed pictures are drawn for their size)
             layoutSearchPanel();
         });
     }
@@ -820,7 +872,8 @@ void MainWindow::setupToolBar() {
         b->setStyleSheet("QPushButton { border: none; background: transparent; }"
                          "QPushButton:checked { background: rgba(0, 120, 215, 60); border-radius: 2px; }");
     }
-    // Images tool bar buttons side by side, vertically centered in the 31 px bar.
+    // Images tool bar: its groups, laid out again when its width changes.
+    ui_->ImagesToolBarButtons->installEventFilter(this);
     layoutImageToolBar();
     // Tool bar buttons never take the focus (TToolButton / TSpeedButton), so the games list
     // keeps it and its selection bar keeps its active colors.
@@ -835,6 +888,10 @@ void MainWindow::updateFilterIcons() {
     static const char* pc[] = {"filter2_01_both.ico", "filter2_02_parent.ico", "filter2_03_clone.ico"};
     static const char* dr[] = {"filter4_01_all.ico", "filter4_02_good-imperfect.ico", "filter4_03_good.ico",
                                "filter4_04_imperfect.ico", "filter4_05_preliminary.ico"};
+    // (one picture per value: the filter keeps its values inside these)
+    static_assert(std::size(hm) == GamesFilter::HaveMissCount && std::size(pc) == GamesFilter::ParentCloneCount &&
+                      std::size(dr) == GamesFilter::DriverCount,
+                  "a picture for each filter value");
     setToolBarIcon(ui_->ButtonGameFilterHaveMiss, hm[filter_->haveMiss()], true, 0);
     setToolBarIcon(ui_->ButtonGameFilterParentClone, pc[filter_->parentClone()], true, 0);
     setToolBarIcon(ui_->ButtonGameFilterDriverStatus, dr[filter_->driver()], true, 0);

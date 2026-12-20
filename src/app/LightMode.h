@@ -16,7 +16,7 @@ struct LightMode {
     bool toolBarWindowsTheme = true, toolBarGradient = true;
     int toolBarTop = 0xC0C0C0, toolBarBottom = 0xFFFFFF;
     // [SearchGamesPanel]
-    int searchFilterFont = 0x000000, searchFieldFont = 0x000080, searchTextFont = 0x000000, searchTextBack = 0xFFFFFF;
+    int searchFilterFont = 0x000000, searchFieldFont = 0x404040, searchTextFont = 0x000000, searchTextBack = 0xFFFFFF;
     // [GamesListBackground]
     int listBack = 0xFFFFFF;
     bool listTile = true, listImageEnabled = false;

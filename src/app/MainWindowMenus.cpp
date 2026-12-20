@@ -1,5 +1,6 @@
 // The main window's menus (TFormMain's), and Find a Setting.
 #include "MainWindow.h"
+#include "ToolBarIcons.h"
 #include "GamesListDelegate.h"
 #include "GamesIconView.h"
 
@@ -26,6 +27,7 @@
 #include "NightModeDialog.h"
 #include "SplashScreen.h"
 
+#include <QMenu>
 #include <QCryptographicHash>
 #include <QElapsedTimer>
 #include <QApplication>
@@ -105,7 +107,7 @@ void MainWindow::setupMenus() {
         if (!g) return;
         GameDetailsDialog::Input in;
         in.game = *g;
-        in.nameLine = ui_->StatusBar_GamesGameName->text();
+        in.nameLine = gameNameLine(current());
         in.gameIcon = model_->icon(*g);
         in.players = model_->playersText(*g);
         in.emuIcon = fe_.mainIcon(sys_ == SystemId::HBMAME ? "emu_hbmame.ico" : "emu_mame.ico");
@@ -420,6 +422,26 @@ void MainWindow::setupMenus() {
         iconView_->setFavoriteIcon(QIcon(fe_.mainIcon("favorite_game.ico")));
         iconView_->setSpecialIcon(QIcon(fe_.mainIcon("special.ico")));
     });
+    // Framed Tool Bar Icons ([ToolBar] FramedIcons): the pictures in the shared frame or as the
+    // original shows them, beside Use Alternate Frontend Icons in its menu
+    if (QAction* alt = menus_.action("MenuUseAlternateFrontendIcons")) {
+        auto* framedAct = new QAction(tr("Framed Tool Bar Icons"), this);
+        framedAct->setObjectName("MenuFramedToolBarIcons");
+        framedAct->setCheckable(true);
+        framedAct->setChecked(fe_.ini().readBool("ToolBar", "FramedIcons", true));
+        for (QObject* o : alt->associatedObjects())
+            if (auto* menu = qobject_cast<QMenu*>(o)) {
+                const QList<QAction*> all = menu->actions();
+                const int at = all.indexOf(alt);
+                menu->insertAction(at + 1 < all.size() ? all[at + 1] : nullptr, framedAct);
+                break;
+            }
+        connect(framedAct, &QAction::toggled, this, [this](bool on) {
+            fe_.ini().writeInteger("ToolBar", "FramedIcons", on ? 1 : 0);
+            ToolBarIcons::setFramed(on);
+            setToolBarIconSize(fe_.ini().readInteger("ToolBar", "GamesFilters_IconSize", 1)); // the pictures again
+        });
+    }
     // MAMu_ icons (PopupEnableMAMu_IconsClick and the options under it), EmuLoaderRL.ini [MAMu_]
     {
         MamuIcons::Options o;

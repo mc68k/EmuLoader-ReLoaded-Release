@@ -333,6 +333,9 @@ double splashEffectDuration(const QString& key) {
 }
 
 void paintSplashEffect(QPainter& p, const QString& key, double t, const QImage& base, SplashEffectCache& c) {
+    // The effects pick their steps from tables by the time: a time before the start (or not a
+    // number) is the start, so it can't pick from before a table.
+    if (!(t >= 0)) t = 0;
     p.save();
     if (key == "grid") grid(p, t, base);
     else if (key == "marquee") marquee(p, t, base, c);

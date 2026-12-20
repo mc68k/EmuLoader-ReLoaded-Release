@@ -85,7 +85,7 @@ SelectMachineDialog::SelectMachineDialog(const Input& in, QWidget* parent)
         row[0]->setData(int(m.driverStatus), DriverRole);
         for (QStandardItem* it : row) {
             if (m.name == in_.current) it->setFont(bold); // the machine in use
-            if (m.setStatus == 2) it->setForeground(QColor(0x80, 0x80, 0x80));
+            if (m.setStatus == 2) it->setForeground(QColor(109, 109, 109));
         }
         model_->appendRow(row);
     }

@@ -162,12 +162,19 @@ static const char* kColumns[GamesModel::ColumnCount][2] = {
     {"ColorStatus", QT_TRANSLATE_NOOP("eld::GamesModel", "Color Status")}, {"SoundStatus", QT_TRANSLATE_NOOP("eld::GamesModel", "Sound Status")}, {"GraphicStatus", QT_TRANSLATE_NOOP("eld::GamesModel", "Graphic Status")},
     {"Played", QT_TRANSLATE_NOOP("eld::GamesModel", "Played")}, {"Language", QT_TRANSLATE_NOOP("eld::GamesModel", "Language")}, {"GameSize", QT_TRANSLATE_NOOP("eld::GamesModel", "Game Size")}, {"LastPlayed", QT_TRANSLATE_NOOP("eld::GamesModel", "Last Played")},
     {"Playtime", QT_TRANSLATE_NOOP("eld::GamesModel", "Playtime")}, {"SoftwareName", QT_TRANSLATE_NOOP("eld::GamesModel", "Software Name")}, {"Special", QT_TRANSLATE_NOOP("eld::GamesModel", "Special")}};
-static const int kWidths[GamesModel::ColumnCount] = {400, 65, 180, 100, 90, 100, 180, 100, 100, 100, 105, 80,
+// Manufacturer starts at 230 on a new install (was 180), so most names fit whole.
+static const int kWidths[GamesModel::ColumnCount] = {400, 65, 230, 100, 90, 100, 180, 100, 100, 100, 105, 80,
                                                       90, 90, 90, 90, 90, 60, 100, 115, 130, 110, 130, 65};
+// What a columns_profile.ini without a width means: the default when it was saved. A file only
+// holds the widths that differ from the default, so a file from before Manufacturer's new default
+// means 180 where it has none, and keeps it.
+static const int kFileWidths[GamesModel::ColumnCount] = {400, 65, 180, 100, 90, 100, 180, 100, 100, 100, 105, 80,
+                                                          90, 90, 90, 90, 90, 60, 100, 115, 130, 110, 130, 65};
 
 const char* GamesModel::columnKey(int c) { return kColumns[c][0]; }
 QString GamesModel::columnTitle(int c) { return tr(kColumns[c][1]); }
 int GamesModel::defaultWidth(int c) { return kWidths[c]; }
+int GamesModel::fileDefaultWidth(int c) { return kFileWidths[c]; }
 
 QVariant GamesModel::headerData(int section, Qt::Orientation o, int role) const {
     if (o != Qt::Horizontal || role != Qt::DisplayRole) return {};

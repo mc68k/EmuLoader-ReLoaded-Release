@@ -21,6 +21,7 @@
 #include <QAbstractItemView>
 #include <QElapsedTimer>
 #include <array>
+#include <exception>
 #include <functional>
 #include <memory>
 
@@ -41,6 +42,8 @@ namespace Ui { class FormMain; }
 class QProcess;
 class QTimer;
 class QTreeView;
+class QLabel;
+class QFrame;
 
 namespace eld {
 class SettingsDialog;
@@ -134,7 +137,9 @@ private:
     void searchHelp();
     void applyHeaderFont();
     void customizeHeaderFont(bool toDefault);
-    void layoutSearchPanel();                     // FilterSearchBarAdjustPanelControls
+    void layoutSearchPanel();
+    void setSearchBarIcons();
+    QSize searchIconSize(bool small) const;                     // FilterSearchBarAdjustPanelControls
     void findManual();                            // the selected game's PDF manual: the button enabled
     void openManual();
     void openInternetGameInfo();
@@ -171,6 +176,9 @@ private:
     void customParametersButton(); // the tool bar's Parameters button
     void prepareCustomParamsMenu(const MameGame& g);
     void updateStatus();
+    void reportLoadFailure(const QString& what, const std::exception& e);
+    // The game's MAME name and what it belongs to ("mspacman [puckman]"), as the dialogs show it.
+    QString gameNameLine(const MameGame* g) const;
     void updateImage();
     void updateFilterIcons();
     void saveState();
@@ -345,6 +353,22 @@ private:
     std::shared_ptr<KeptSettings> keptSettings_;
     void styleSplitters();
     void layoutImageToolBar();
+    void styleImageToolBar();     // the picture tool bar's colors and arrows, for the light or night colors
+    void updateImageCounter();    // "Image 1 / 3": the single layout's picture, of the ones found
+    void countImages();           // looks the pictures up, once the selection has settled
+    Q_INVOKABLE void forgetImageCount(); // pictures may have changed: count again
+    QTimer* imageCountTimer_ = nullptr;
+    QString imageCountKey_;       // what imageCount_ was counted for (category, game, parent)
+    int imageCount_ = -1;         // -1: not counted yet
+    bool imageCountStale_ = false; // shown as it is until counted again (no flicker)
+    int imageCountLookups_ = 0;   // how many times the pictures were counted (the counter's elCounted)
+    void showImageToolBarOverflow();
+    QLabel* imageCounter_ = nullptr;
+    std::array<QFrame*, 3> imgGroups_{};   // image, category, layout: the boxes behind each pair
+    std::array<QFrame*, 2> imgDividers_{}; // before the tools on the right, before the panel toggles
+    ElButton* imgOverflow_ = nullptr;      // » : the buttons that don't fit
+    int imgCategoryW_ = 0, imgLayoutW_ = 0, imgCounterW_ = 0; // widest name / count: the boxes keep their size
+    QList<ElButton*> imgOverflowed_;       // in the » menu; nullptr: a separator between groups
     // game documents (MainWindowDocs.cpp)
     void setupGameDocs();
     void readDocsSettings();
@@ -357,6 +381,7 @@ private:
     QString extrasIni() const;
     GameDocs docs_;
     bool docsReady_ = false, docsOn_ = false, docsTabs_ = false;
+    bool docsAtStartup_ = false; // the documents still to read, at startup (read with the games list, on another thread)
     int docsTab_ = 0, docsLayout_ = 0;
     std::array<int, 4> docsSize_{151, 151, 151, 151};
     QList<QPair<int, bool>> docsOrder_;
@@ -368,6 +393,10 @@ private:
     bool useConsComp_ = false;
     std::array<int, 4> slotIndex_{1, 1, 1, 1};
     QPointer<ImageView> popupView_;               // the picture the image menu is for
+    // What shows each panel's picture once it's read: kept here, on the main thread, with the
+    // read's number. The background read carries only plain data (file, number), never the
+    // icon or the panel, so nothing of the window is copied or freed on another thread.
+    QHash<const ImageView*, std::pair<int, std::function<void(const QImage&)>>> imageShow_;
     QHash<const ImageView*, std::shared_ptr<std::atomic<int>>> imageWanted_; // each panel's picture wanted now (its reads, in the background)
     QWidget* dimensions_ = nullptr;               // Show Layout Dimensions (FormImageLayoutDimensions)
     ImageView::Hint imageHint_;
@@ -379,8 +408,9 @@ private:
     QString imageGame_;
     bool displayParent_ = true, snapWhenNoArtwork_ = false, showImages_ = true, singleBack_ = false;
     int singleBackColor_ = 0;
-    int categoryBack_[17] = {};
-    bool categoryEnabled_[17] = {};
+    // (one per picture category: sized by the count, so a new category can't overrun them)
+    std::array<int, ImageFinder::Count> categoryBack_{};
+    std::array<bool, ImageFinder::Count> categoryEnabled_{};
     LightMode lightMode_;
     class GamesListDelegate* listDelegate_ = nullptr;
     class MultilineDelegate* machinesDelegate_ = nullptr; // the Machines List panel's captions

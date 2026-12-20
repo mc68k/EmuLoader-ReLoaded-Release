@@ -28,14 +28,16 @@ QString GameFonts::title(Kind k) {
 
 void GameFonts::setDefault(Kind k) {
     // Defaults from ReadCustomGameFontFile (light mode): Segoe UI 9, preliminary sets gray and
-    // struck out (style 8), sets with missing ROMs red.
+    // struck out (style 8), sets with missing ROMs red. The gray is Windows' gray text (109, about
+    // 5.2:1 on white) rather than the original's 128 (about 4:1), as the strike-out makes it harder
+    // to read; settings saved in Customize Game Fonts are kept as they are.
     int style = (k == Preliminary || k == MissingRomsPreliminary) ? 8 : 0;
     font[k] = fromDelphi("Segoe UI", 9, style);
     if (night)
         color[k] = k == Preliminary ? QColor(0xc0, 0xc0, 0xc0)
                  : (k == MissingRoms || k == MissingRomsPreliminary) ? QColor(250, 80, 80) : QColor(Qt::white);
     else
-        color[k] = k == Preliminary ? QColor(0x80, 0x80, 0x80)
+        color[k] = k == Preliminary ? QColor(109, 109, 109)
                  : (k == MissingRoms || k == MissingRomsPreliminary) ? QColor(Qt::red) : QColor(Qt::black);
 }
 

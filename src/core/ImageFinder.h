@@ -44,6 +44,7 @@ public:
     static constexpr int MaxImages = 99; // MaxImagePerCategory
     static const ImageCategory& category(int i);
     static QString title(int i); // the category's title in the user's language
+    static QString shortTitle(int i); // a short one, for the picture tool bar's button: "Snapshot"
     static bool pngOnly(int category) { return category <= 1 || (category >= 8 && category < Count); } // ImagesPNGOnly
 
     // dataDir: EmuLoader's data folder (its ui.ini); userDir: this version's files

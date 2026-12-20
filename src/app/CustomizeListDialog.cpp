@@ -111,7 +111,7 @@ CustomizeListDialog::CustomizeListDialog(const Input& in, QWidget* parent)
         items[0]->setData(r.name, NameRole);
         items[0]->setData(r.parent, ParentRole);
         if (r.gray)
-            for (QStandardItem* it : items) it->setForeground(QColor(0x80, 0x80, 0x80));
+            for (QStandardItem* it : items) it->setForeground(QColor(109, 109, 109));
         model_->appendRow(items);
     }
     filter_ = new CustomizeFilter(this);

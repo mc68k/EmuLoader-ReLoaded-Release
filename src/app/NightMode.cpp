@@ -34,7 +34,7 @@ NightMode::NightMode() {
     l.selInactiveTop = 9141097;
     l.selInactiveBottom = 4734774;
     l.selInactiveFrame = 1513239;
-    l.selInactiveFont = 0xC0C0C0; // clSilver
+    l.selInactiveFont = 0xE8E8E8; // near white: silver on the slate bar was dimmer than the other rows
     l.statusGradient = true;
     l.statusTop = 1513239;
     l.statusBottom = 1052429;

@@ -6,6 +6,8 @@
 #include <QHash>
 #include <QImageReader>
 #include <QPainter>
+#include <QPainterPath>
+#include <QLinearGradient>
 #include <QPixmap>
 #include <QScreen>
 #include <algorithm>
@@ -23,6 +25,103 @@ QSize framePicture(QSize frame, bool cropCaption) {
     if (frame.width() >= 68) return {frame.width(), 58};
     if (frame.width() >= 48) return {frame.width(), 40};
     return frame;
+}
+
+bool gFramed = true;
+
+// The shared frame, drawn as wide as the picture's frame and in the shape of the tool bar picture
+// (128x107 from a 128 pixel frame for 48x40):
+// a rounded tile with a light backdrop, the picture centered in it with the same margin (a whole
+// picture gets softly rounded corners, a shape on white or clear is placed as it is), a light shine
+// over the top and one thin edge. All measures are fractions of the 128 pixel frame.
+QImage framedPicture(const QImage& pic, QSize shape) {
+    // The tile has the tool bar picture's shape (48x40), as wide as the source frame.
+    const QSize sz(pic.width(), qRound(pic.width() * qreal(shape.height()) / shape.width()));
+    const qreal u = sz.width() / 128.0;
+    QImage out(sz, QImage::Format_ARGB32_Premultiplied);
+    out.fill(Qt::transparent);
+    QPainter p(&out);
+    p.setRenderHint(QPainter::Antialiasing);
+    p.setRenderHint(QPainter::SmoothPixmapTransform);
+    const QRectF tile = QRectF(out.rect()).adjusted(0.5 * u, 0.5 * u, -0.5 * u, -0.5 * u);
+    const qreal radius = 16 * u;
+    QPainterPath tilePath;
+    tilePath.addRoundedRect(tile, radius, radius);
+    p.setClipPath(tilePath);
+    QLinearGradient back(0, 0, 0, sz.height());
+    back.setColorAt(0, QColor(246, 248, 251));
+    back.setColorAt(1, QColor(214, 220, 229));
+    p.fillPath(tilePath, back);
+
+    // The picture's own extent (what isn't clear), and whether it is a whole picture.
+    QRect box;
+    qint64 solid = 0;
+    for (int y = 0; y < pic.height(); ++y) {
+        const QRgb* line = reinterpret_cast<const QRgb*>(pic.constScanLine(y));
+        for (int x = 0; x < pic.width(); ++x) {
+            const int a = qAlpha(line[x]);
+            if (a > 8) box |= QRect(x, y, 1, 1);
+        }
+    }
+    if (box.isEmpty()) box = pic.rect();
+    for (int y = box.top(); y <= box.bottom(); ++y) {
+        const QRgb* line = reinterpret_cast<const QRgb*>(pic.constScanLine(y));
+        for (int x = box.left(); x <= box.right(); ++x)
+            if (qAlpha(line[x]) > 250) ++solid;
+    }
+    const bool whole = solid > 0.9 * box.width() * box.height();
+    const qreal pad = 7 * u;
+    const qreal scale = std::min((sz.width() - 2 * pad) / box.width(), (sz.height() - 2 * pad) / box.height());
+    const QSizeF fit(box.width() * scale, box.height() * scale);
+    const QRectF target(QPointF((sz.width() - fit.width()) / 2, (sz.height() - fit.height()) / 2), fit);
+    p.save();
+    if (whole) {
+        QPainterPath round;
+        round.addRoundedRect(target, 7 * u, 7 * u);
+        p.setClipPath(round, Qt::IntersectClip);
+    }
+    p.drawImage(target, pic, box);
+    p.restore();
+
+    QLinearGradient shine(0, 0, 0, sz.height() * 0.45);
+    shine.setColorAt(0, QColor(255, 255, 255, 60));
+    shine.setColorAt(1, QColor(255, 255, 255, 0));
+    p.fillRect(QRectF(0, 0, sz.width(), sz.height() * 0.45), shine);
+    p.setClipping(false);
+    QPen edge(QColor(0, 0, 0, 120), 1.25 * u);
+    p.setPen(edge);
+    p.setBrush(Qt::NoBrush);
+    p.drawRoundedRect(tile.adjusted(0.6 * u, 0.6 * u, -0.6 * u, -0.6 * u), radius - 0.6 * u, radius - 0.6 * u);
+    return out;
+}
+
+// A light sharpening after the scale down, so the framed pictures stay crisp at tool bar size
+// (an unsharp mask: the picture plus 0.55 of its difference from a 3x3 blur, on the colors only).
+QImage sharpened(const QImage& in) {
+    if (in.width() < 3 || in.height() < 3) return in;
+    QImage src = in.convertToFormat(QImage::Format_ARGB32_Premultiplied);
+    QImage out = src.copy();
+    const int w = src.width(), h = src.height();
+    for (int y = 1; y < h - 1; ++y) {
+        QRgb* o = reinterpret_cast<QRgb*>(out.scanLine(y));
+        for (int x = 1; x < w - 1; ++x) {
+            const QRgb c = reinterpret_cast<const QRgb*>(src.constScanLine(y))[x];
+            const int a = qAlpha(c);
+            if (a < 255) continue; // the rounded edge is left as drawn
+            int sum[3] = {0, 0, 0};
+            for (int dy = -1; dy <= 1; ++dy) {
+                const QRgb* l = reinterpret_cast<const QRgb*>(src.constScanLine(y + dy));
+                for (int dx = -1; dx <= 1; ++dx) {
+                    sum[0] += qRed(l[x + dx]);
+                    sum[1] += qGreen(l[x + dx]);
+                    sum[2] += qBlue(l[x + dx]);
+                }
+            }
+            auto sharp = [](int v, int blur) { return std::clamp(v + (v - blur) * 55 / 100, 0, 255); };
+            o[x] = qRgba(sharp(qRed(c), sum[0] / 9), sharp(qGreen(c), sum[1] / 9), sharp(qBlue(c), sum[2] / 9), a);
+        }
+    }
+    return out;
 }
 
 QList<QImage> frames(const QString& file) {
@@ -47,22 +146,63 @@ QList<qreal> scalings() {
 
 } // namespace
 
+void setFramed(bool on) { gFramed = on; }
+
+QIcon makeChevron(bool right, const QColor& color, QSize size) {
+    QIcon icon;
+    for (qreal dpr : scalings()) {
+        QImage out(qRound(size.width() * dpr), qRound(size.height() * dpr), QImage::Format_ARGB32_Premultiplied);
+        out.fill(Qt::transparent);
+        QPainter p(&out);
+        p.setRenderHint(QPainter::Antialiasing);
+        p.scale(dpr * size.width() / 16.0, dpr * size.height() / 16.0);
+        QPen pen(color, 2.0, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin);
+        p.setPen(pen);
+        QPainterPath path;
+        if (right) { path.moveTo(6, 3); path.lineTo(11, 8); path.lineTo(6, 13); }
+        else { path.moveTo(10, 3); path.lineTo(5, 8); path.lineTo(10, 13); }
+        p.drawPath(path);
+        p.end();
+        QPixmap px = QPixmap::fromImage(out);
+        px.setDevicePixelRatio(dpr);
+        icon.addPixmap(px, QIcon::Normal);
+        QImage dim = out;
+        QPainter d(&dim);
+        d.setCompositionMode(QPainter::CompositionMode_DestinationIn);
+        d.fillRect(dim.rect(), QColor(0, 0, 0, 90));
+        d.end();
+        QPixmap dp = QPixmap::fromImage(dim);
+        dp.setDevicePixelRatio(dpr);
+        icon.addPixmap(dp, QIcon::Disabled);
+    }
+    return icon;
+}
+bool framed() { return gFramed; }
+
 QSize pictureSize(QSize iconSize) {
     return framePicture(iconSize, true);
 }
 
-QIcon make(const QString& file, const QString& overlayFile, QSize picture, bool cropCaption) {
+QIcon make(const QString& file, const QString& overlayFile, QSize picture, bool cropCaption, bool frame) {
+    frame = frame && gFramed;
     const QList<QImage> pics = frames(file);
     if (pics.isEmpty()) return {};
-    const QList<QImage> overlays = overlayFile.isEmpty() ? QList<QImage>() : frames(overlayFile);
+    // The overlay is the original's dark outline around the picture (two boxes for the two-picture
+    // filters), drawn where the picture sits in the icon file; the shared frame takes its place.
+    const QList<QImage> overlays = overlayFile.isEmpty() || frame ? QList<QImage>() : frames(overlayFile);
     QIcon icon;
     for (qreal dpr : scalings()) {
         QSize phys(qRound(picture.width() * dpr), qRound(picture.height() * dpr));
         // The smallest frame whose picture is at least as big; else the biggest.
         QImage src = pics.last();
-        for (const QImage& f : pics)
-            if (framePicture(f.size(), cropCaption).width() >= phys.width()) { src = f; break; }
+        // Framed, always the biggest: the small frames are drawn with their own dark border
+        // and a tighter fit, which the shared frame would show doubled.
+        if (!frame)
+            for (const QImage& f : pics)
+                if (framePicture(f.size(), cropCaption).width() >= phys.width()) { src = f; break; }
         QImage img = src.copy(QRect(QPoint(0, 0), framePicture(src.size(), cropCaption)));
+        if (frame) // the shared frame is drawn at the frame's size; the overlay goes on top of it
+            img = framedPicture(img, picture);
         for (const QImage& o : overlays) // the drop-down frame, from the same frame size
             if (o.size() == src.size()) {
                 QPainter(&img).drawImage(0, 0, o.copy(img.rect()));
@@ -71,6 +211,7 @@ QIcon make(const QString& file, const QString& overlayFile, QSize picture, bool 
         QImage out(phys, QImage::Format_ARGB32_Premultiplied);
         out.fill(Qt::transparent);
         QImage s = img.size() == phys ? img : img.scaled(phys, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+        if (frame && s.size() != img.size()) s = sharpened(s);
         QPainter(&out).drawImage((phys.width() - s.width()) / 2, (phys.height() - s.height()) / 2, s);
         QPixmap px = QPixmap::fromImage(out);
         px.setDevicePixelRatio(dpr);

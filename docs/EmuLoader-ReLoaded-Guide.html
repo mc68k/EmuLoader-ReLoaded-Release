@@ -113,7 +113,7 @@ figcaption { color: var(--muted); font-size: 14px; margin-top: 4px; }
 </nav>
 <main>
 
-<h1>EmuLoader ReLoaded 1.2.1</h1>
+<h1>EmuLoader ReLoaded 1.3.0</h1>
 <p class="build">Build: dev</p>
 <p>User guide for EmuLoader ReLoaded, the C++/Qt continuation of EmuLoader, for MAME and HBMAME.</p>
 
@@ -144,8 +144,8 @@ listed in <a href="#differences">Differences from the original</a>.</p>
 <a href="#notyet">Left out on purpose</a>.</div>
 
 <h2 id="start">Getting started</h2>
-<p>EmuLoader comes as a zip file (<code>EmuLoader-ReLoaded-1.2.1-windows.zip</code>) and, for those who'd rather
-not unzip, as a setup program (<code>EmuLoader-ReLoaded-1.2.1-setup.exe</code>). Both hold the same program.</p>
+<p>EmuLoader comes as a zip file (<code>EmuLoader-ReLoaded-1.3.0-windows.zip</code>) and, for those who'd rather
+not unzip, as a setup program (<code>EmuLoader-ReLoaded-1.3.0-setup.exe</code>). Both hold the same program.</p>
 <h3><span class="tag new">New</span> With the setup program</h3>
 <ol>
   <li>Start the setup program. It looks for MAME on your drives and shows the MAME program it found; click
@@ -171,7 +171,7 @@ EmuLoader's files are never deleted.</p>
 <h3>Using your existing EmuLoader folder</h3>
 <ol>
   <li>Make a backup copy of your EmuLoader folder.</li>
-  <li>Unzip <code>EmuLoader-ReLoaded-1.2.1-windows.zip</code>. Then either:
+  <li>Unzip <code>EmuLoader-ReLoaded-1.3.0-windows.zip</code>. Then either:
     <ul>
       <li>copy the <em>contents</em> of its <code>EmuLoader-ReLoaded</code> folder into your EmuLoader folder
       (nothing of the original is overwritten; the program is <code>EmuLoader-ReLoaded.exe</code>), or</li>
@@ -212,10 +212,13 @@ games list made by this version (a list made before doesn't know which clones th
 <tr><td><span class="num">5</span></td><td>Image panel (right)</td><td>Snapshots, titles, flyers, marquees and more for the selected game.
   See <a href="#images">Image panel</a>.</td></tr>
 <tr><td><span class="num">6</span></td><td>Splitter</td><td>Drag the bar between the list and the images to resize them.</td></tr>
-<tr><td><span class="num">7</span></td><td>Status bar</td><td>Number of games listed and the selected game's short name.</td></tr>
+<tr><td><span class="num">7</span></td><td>Status bar</td><td>The number of games listed, then the selected game's title and its MAME name.</td></tr>
 </table></div>
 <p>The window's size and position, the splitter, the column layout, the filters and the last selected game
 are restored the next time you start EmuLoader.</p>
+<p><span class="tag new">New</span> Menu Options &gt; <b>Framed Tool Bar Icons</b> (on by default) shows each tool bar
+picture in the same rounded frame, and the search bar's buttons framed to match. Turn it off to see the pictures
+as the original shows them.</p>
 <p>Menu Options &gt; <b>Use Alternate Frontend Icons</b> switches to the original's other set of icons where it has
 one (<code>resources\main_icons\alternate</code>): the MAME and HBMAME icons, the favorite star and a few more.</p>
 
@@ -786,22 +789,26 @@ again.</p>
 
 <h2 id="images">Image panel</h2>
 <p>The panel shows one picture for the selected game, or up to four at once in a
-<a href="#layouts">multi-image layout</a>. The buttons above it:</p>
+<a href="#layouts">multi-image layout</a>. <span class="tag diff">Different</span> The buttons above it come in three
+groups, each with a pair of arrows around what it steps through:</p>
 <div class="tablewrap"><table>
 <tr><th>Button</th><th>Action</th></tr>
-<tr><td>Blue &lt; &gt;</td><td>Previous / next picture in this category, when the game has more than one
-  (for example, several snapshots). In a multi-image layout, every image that has another picture moves on.</td></tr>
-<tr><td>Green &lt; [icon] &gt;</td><td>Previous / next category. Click the icon in between to choose a category from a list.
+<tr><td>&lt; Image 1 / 3 &gt;</td><td>Previous / next picture in this category, when the game has more than one
+  (for example, several snapshots); the counter shows which one, of how many were found. In a multi-image layout,
+  every image that has another picture moves on, and the counter just says Image.</td></tr>
+<tr><td>&lt; [icon] Snapshot &gt;</td><td>Previous / next category. Click the category's name to choose one from a list.
   Shown in the single image layout only, as in the original.</td></tr>
-<tr><td>Orange &lt; [icon] &gt;</td><td>Previous / next layout. Click the icon in between to choose a layout from a list.</td></tr>
-<tr><td>Play, Internet</td><td>Play the game's video (<a href="#video">Video previews</a>); open the game's page in
-  your browser (<a href="#gameinfo">Internet Game Info</a>).</td></tr>
+<tr><td>&lt; [icon] Single &gt;</td><td>Previous / next layout. Click the layout's name to choose one from a list.</td></tr>
+<tr><td>Play, Internet, book</td><td>Play the game's video (<a href="#video">Video previews</a>); open the game's page in
+  your browser (<a href="#gameinfo">Internet Game Info</a>); open its manual (<a href="#manuals">Game manuals</a>).</td></tr>
 <tr><td>Images, Docs</td><td>Shown when the game documents use separate panels: switch between the pictures and
   the documents. See <a href="#docs">Game documents</a>.</td></tr>
 </table></div>
-<p><span class="tag new">New</span> Over a picture, the mouse wheel changes the category (like the green arrows),
-in every layout: when several pictures are shown, only the one under the mouse changes, and that panel of the layout keeps it (as set in Settings &gt; Layouts). The orange arrows change the layout. <kbd>Ctrl</kbd> + mouse wheel steps
-through that picture's other pictures of the game (like the blue arrows).</p>
+<p>When the panel is too narrow for all of them, the groups that don't fit move into a <b>&raquo;</b> menu at the
+end, and come back as the panel widens. The original's colored arrows (blue, green, orange) are one style here.</p>
+<p><span class="tag new">New</span> Over a picture, the mouse wheel changes the category (like the category's arrows),
+in every layout: when several pictures are shown, only the one under the mouse changes, and that panel of the layout keeps it (as set in Settings &gt; Layouts). The layout's arrows change the layout. <kbd>Ctrl</kbd> + mouse wheel steps
+through that picture's other pictures of the game (like the Image arrows).</p>
 <p>The original's keys work too: <kbd>F6</kbd> shows or hides the images, <kbd>F9</kbd> / <kbd>Ctrl</kbd>+<kbd>F9</kbd>
 change the category (the layout in a multi-image layout), <kbd>F11</kbd> / <kbd>F12</kbd> show the previous / next picture.</p>
 <h3>Categories</h3>

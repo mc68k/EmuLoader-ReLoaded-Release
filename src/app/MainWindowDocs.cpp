@@ -5,6 +5,7 @@
 // ini_files\lightmode.ini [GameDocuments] (colors, font, status bar).
 #include "BuildRev.h"
 #include "MainWindow.h"
+#include "SplashScreen.h"
 #include "ScriptFonts.h"
 #include "DiagnosticLog.h"
 #include "ElWidgets.h"
@@ -144,7 +145,12 @@ void MainWindow::setupGameDocs() {
         docsSize_[docsLayout_] = docsLayout_ < 2 ? p->height() : p->width();
     });
     applyDocsLook();
-    if (docsOn_) reloadDocs();
+    // At startup they're read with the games list, on another thread, so the splash screen's effect
+    // plays meanwhile (history.xml and mameinfo.dat can take seconds to read from a slow drive).
+    if (docsOn_) {
+        if (StartupSplash::active()) docsAtStartup_ = true;
+        else reloadDocs();
+    }
     applyDocsLayout();
 }
 
