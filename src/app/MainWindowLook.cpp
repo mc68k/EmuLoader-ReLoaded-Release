@@ -46,7 +46,7 @@ void MainWindow::setGameIconSize(int idx, bool save) {
     static const int icon[5] = {68, 48, 32, 24, 16}, row[5] = {72, 52, 36, 28, 22};
     if (idx < 0 || idx > 4) idx = 3;
     gameIconSize_ = idx;
-    QString name = current() ? current()->key() : QString();
+    QString name = currentGame() ? currentGame()->key() : QString();
     QByteArray layout = list_->header()->saveState();
     list_->setIconSize(QSize(icon[idx], icon[idx]));
     // (a larger font - a language's FontSize= - gets the room it needs)
@@ -79,41 +79,41 @@ QString MainWindow::nightFile() const {
 }
 
 QString MainWindow::gameFontsFile() const {
-    return night_ ? NightMode::fontsFile(fe_.iniFilesFolder()) : fe_.iniFilesFolder() + "sysgamecustomfont.ini";
+    return nightOn_ ? NightMode::fontsFile(fe_.iniFilesFolder()) : fe_.iniFilesFolder() + "sysgamecustomfont.ini";
 }
 
 // The colors in use: the night profile's (nightmode\<profile>.ini), or lightmode.ini's
 LightMode MainWindow::loadLook() {
-    if (night_) {
-        nightMode_ = NightMode();
-        nightMode_.load(nightFile());
-        return nightMode_.look;
+    if (nightOn_) {
+        nightSettings_ = NightMode();
+        nightSettings_.load(nightFile());
+        return nightSettings_.look;
     }
-    LightMode lm;
-    lm.load(fe_.iniFilesFolder() + "lightmode.ini");
-    return lm;
+    LightMode light;
+    light.load(fe_.iniFilesFolder() + "lightmode.ini");
+    return light;
 }
 
 void MainWindow::saveLook(const std::function<void(LightMode&)>& change) {
-    if (night_) {
+    if (nightOn_) {
         NightMode nm;
         nm.load(nightFile());
         change(nm.look);
         nm.save(nightFile());
-        nightMode_ = nm;
+        nightSettings_ = nm;
         return;
     }
-    LightMode lm;
-    lm.load(fe_.iniFilesFolder() + "lightmode.ini");
-    change(lm);
-    lm.save(fe_.iniFilesFolder() + "lightmode.ini");
+    LightMode light;
+    light.load(fe_.iniFilesFolder() + "lightmode.ini");
+    change(light);
+    light.save(fe_.iniFilesFolder() + "lightmode.ini");
 }
 
 // The whole program dark, or light again (ToggleNightMode): the controls' palette (Fusion's, so the
 // colors show on Windows too), the forms' own colors, the night profile's colors for the games
 // list, tool bar, status bar, splitters, header and menus, and the night game fonts.
 void MainWindow::applyNight(bool on, bool save) {
-    night_ = on;
+    nightOn_ = on;
     if (save) fe_.ini().writeInteger("Preferences", "NightModeEnabled", on ? 1 : 0);
     if (QAction* a = menus_.action("MenuEnableNightMode")) {
         const QSignalBlocker b(a);
@@ -128,18 +128,18 @@ void MainWindow::showNight(bool on, const LightMode& look) {
     vcl::NightLook n;
     n.on = on;
     if (on) {
-        n.panelTop = LightMode::qc(nightMode_.panelsGradient ? nightMode_.panelsTop : nightMode_.panelsBottom);
-        n.panelBottom = LightMode::qc(nightMode_.panelsBottom);
-        n.panelFrame = LightMode::qc(nightMode_.panelsOuterFrame);
+        n.panelTop = LightMode::qc(nightSettings_.panelsGradient ? nightSettings_.panelsTop : nightSettings_.panelsBottom);
+        n.panelBottom = LightMode::qc(nightSettings_.panelsBottom);
+        n.panelFrame = LightMode::qc(nightSettings_.panelsOuterFrame);
     }
     vcl::setNight(n);
     QApplication::setPalette(nightPalette(on));
     if (on) {
         QApplication::setStyle("Fusion");
-        const QColor frame = LightMode::qc(nightMode_.menuFrame);
+        const QColor frame = LightMode::qc(nightSettings_.menuFrame);
         qApp->setStyleSheet(QString("QMenu { border: 1px solid %1; }"
                                     "QToolTip { color: %2; background-color: %3; border: 1px solid %4; }")
-                                .arg(frame.lighter(250).name(), LightMode::qc(nightMode_.buttonFont).name(),
+                                .arg(frame.lighter(250).name(), LightMode::qc(nightSettings_.buttonFont).name(),
                                      QColor(32, 32, 32).name(), frame.lighter(250).name()));
     } else {
 #ifdef Q_OS_WIN
@@ -172,11 +172,11 @@ void MainWindow::addNightModePage(SettingsDialog& s, QVector<std::function<void(
     in.profile = QFileInfo(nightFile()).completeBaseName();
     in.apply = [this](const QString& profile) {
         fe_.ini().writeString("Preferences", "NightModeProfile", profile);
-        if (night_) applyNight(true, false);
+        if (nightOn_) applyNight(true, false);
     };
     in.preview = [this](const NightMode& nm) {
-        if (!night_) return;
-        nightMode_ = nm;
+        if (!nightOn_) return;
+        nightSettings_ = nm;
         showNight(true, nm.look);
     };
     in.colorMenu = menus_.menu("PopupNightModeCopyPasteColor");
@@ -192,7 +192,7 @@ void MainWindow::refreshIcons() {
 
 QPalette MainWindow::nightPalette(bool on) const {
     if (!on) return QApplication::style()->standardPalette();
-    const NightMode& nm = nightMode_;
+    const NightMode& nm = nightSettings_;
     const QColor text = LightMode::qc(nm.buttonFont);            // clCream
     const QColor window(30, 30, 30), base(LightMode::qc(nm.look.listBack).lighter(130));
     QPalette p;
@@ -227,19 +227,19 @@ QPalette MainWindow::nightPalette(bool on) const {
 // at least the original's 23 pixels high.
 void MainWindow::applyHeaderFont() {
     QHeaderView* h = list_->header();
-    const QFont f = ScriptFonts::shown(lightMode_.headerFont()); // (+ the language's FontSize=)
+    const QFont f = ScriptFonts::shown(lightSettings_.headerFont()); // (+ the language's FontSize=)
     h->setFont(f);
     QPalette p = h->palette();
-    p.setColor(QPalette::ButtonText, LightMode::qc(lightMode_.headerFontColor));
+    p.setColor(QPalette::ButtonText, LightMode::qc(lightSettings_.headerFontColor));
     h->setPalette(p);
     h->setFixedHeight(std::max(23, QFontMetrics(f).height() + 8));
-    if (night_) { // the night header's background colors
+    if (nightOn_) { // the night header's background colors
         h->setStyleSheet(QString("QHeaderView::section { background-color: %1; color: %2; border: none;"
                                  " border-right: 1px solid %4; border-bottom: 1px solid %4; padding-left: 4px; }"
                                  "QHeaderView::section:hover { background-color: %3; }"
                                  "QHeaderView::section:pressed { background-color: %4; }")
-                             .arg(LightMode::qc(nightMode_.headerBack).name(), LightMode::qc(lightMode_.headerFontColor).name(),
-                                  LightMode::qc(nightMode_.headerHover).name(), LightMode::qc(nightMode_.headerDown).name()));
+                             .arg(LightMode::qc(nightSettings_.headerBack).name(), LightMode::qc(lightSettings_.headerFontColor).name(),
+                                  LightMode::qc(nightSettings_.headerHover).name(), LightMode::qc(nightSettings_.headerDown).name()));
     } else {
         h->setStyleSheet(QString());
     }
@@ -247,45 +247,45 @@ void MainWindow::applyHeaderFont() {
 
 // Customize Columns Header Font / Default Header Font (ELV_SetCustomHeaderFont)
 void MainWindow::customizeHeaderFont(bool toDefault) {
-    LightMode lm = loadLook();
+    LightMode light = loadLook();
     if (toDefault) {
-        lm.defaultHeaderFont();
-        if (night_) lm.headerFontColor = NightMode().look.headerFontColor; // clCream
+        light.defaultHeaderFont();
+        if (nightOn_) light.headerFontColor = NightMode().look.headerFontColor; // clCream
     } else {
         bool ok = false;
-        const QFont f = QFontDialog::getFont(&ok, lm.headerFont(), QApplication::activeWindow(), tr("Columns Header Font"));
+        const QFont f = QFontDialog::getFont(&ok, light.headerFont(), QApplication::activeWindow(), tr("Columns Header Font"));
         if (!ok) return;
-        lm.setHeaderFont(f);
+        light.setHeaderFont(f);
     }
-    saveLook([&](LightMode& l) {
-        l.headerFontName = lm.headerFontName;
-        l.headerFontSize = lm.headerFontSize;
-        l.headerFontStyle = lm.headerFontStyle;
-        l.headerFontColor = lm.headerFontColor;
+    saveLook([&](LightMode& look) {
+        look.headerFontName = light.headerFontName;
+        look.headerFontSize = light.headerFontSize;
+        look.headerFontStyle = light.headerFontStyle;
+        look.headerFontColor = light.headerFontColor;
     });
-    lightMode_.headerFontName = lm.headerFontName;
-    lightMode_.headerFontSize = lm.headerFontSize;
-    lightMode_.headerFontStyle = lm.headerFontStyle;
-    lightMode_.headerFontColor = lm.headerFontColor;
+    lightSettings_.headerFontName = light.headerFontName;
+    lightSettings_.headerFontSize = light.headerFontSize;
+    lightSettings_.headerFontStyle = light.headerFontStyle;
+    lightSettings_.headerFontColor = light.headerFontColor;
     applyHeaderFont();
 }
 
 // Preferences page 2 (ini_files\lightmode.ini): PaintToolBarBk, SetColorsSearchPanel,
 // SetColorsGamesListStatusBar, UpdateGamesListSplitterStyle, the selection bar and background.
-void MainWindow::applyLightMode(const LightMode& lm) {
-    lightMode_ = lm;
+void MainWindow::applyLightMode(const LightMode& light) {
+    lightSettings_ = light;
     applyHeaderFont();
     if (imageView_) { // image hint box
         ImageView::Hint h;
-        h.color = LightMode::qc(lm.hintColor);
-        h.frameColor = LightMode::qc(lm.hintFrameColor);
-        h.text = LightMode::qc(lm.hintText);
-        h.shadow = LightMode::qc(lm.hintShadow);
-        h.frame = lm.hintFrame;
-        h.textShadow = lm.hintShadowOn;
-        h.italic = lm.hintItalic;
-        h.opacity = lm.hintOpacity;
-        h.position = lm.hintPosition;
+        h.color = LightMode::qc(light.hintColor);
+        h.frameColor = LightMode::qc(light.hintFrameColor);
+        h.text = LightMode::qc(light.hintText);
+        h.shadow = LightMode::qc(light.hintShadow);
+        h.frame = light.hintFrame;
+        h.textShadow = light.hintShadowOn;
+        h.italic = light.hintItalic;
+        h.opacity = light.hintOpacity;
+        h.position = light.hintPosition;
         imageHint_ = h;
         forEachView([&h](ImageView* v) { v->setHint(h); });
     }
@@ -297,42 +297,42 @@ void MainWindow::applyLightMode(const LightMode& lm) {
         w->update();
     };
     // Tool bars: the Windows theme (white rebar), or the gradient / solid colors.
-    QColor top = LightMode::qc(lm.toolBarTop), bottom = LightMode::qc(lm.toolBarBottom);
-    QString style = lm.toolBarWindowsTheme ? "vgSolid" : (lm.toolBarGradient ? "vgSimple" : "vgSolid");
-    QColor c1 = lm.toolBarWindowsTheme ? QColor(Qt::white) : top, c2 = lm.toolBarWindowsTheme ? QColor(Qt::white) : bottom;
+    QColor top = LightMode::qc(light.toolBarTop), bottom = LightMode::qc(light.toolBarBottom);
+    QString style = light.toolBarWindowsTheme ? "vgSolid" : (light.toolBarGradient ? "vgSimple" : "vgSolid");
+    QColor c1 = light.toolBarWindowsTheme ? QColor(Qt::white) : top, c2 = light.toolBarWindowsTheme ? QColor(Qt::white) : bottom;
     for (QWidget* w : {static_cast<QWidget*>(ui_->PanelToolBar), static_cast<QWidget*>(ui_->PanelSearchGames_ToolBar),
                        static_cast<QWidget*>(ui_->PanelToolBarImages)})
         panel(w, style, c1, c2);
     // Search panel
     QPalette ep = ui_->FilterGameTitle_ToolBar->palette();
-    ep.setColor(QPalette::Text, LightMode::qc(lm.searchTextFont));
-    ep.setColor(QPalette::Base, LightMode::qc(lm.searchTextBack));
+    ep.setColor(QPalette::Text, LightMode::qc(light.searchTextFont));
+    ep.setColor(QPalette::Base, LightMode::qc(light.searchTextBack));
     ui_->FilterGameTitle_ToolBar->setPalette(ep);
     QPalette lp = ui_->LabelSearchGamesBy_ToolBar->palette();
-    lp.setColor(QPalette::WindowText, LightMode::qc(lm.searchFieldFont));
+    lp.setColor(QPalette::WindowText, LightMode::qc(light.searchFieldFont));
     ui_->LabelSearchGamesBy_ToolBar->setPalette(lp);
     // Status bar
-    panel(ui_->StatusBarPanel, lm.statusGradient ? "vgSimple" : "vgSolid", LightMode::qc(lm.statusTop), LightMode::qc(lm.statusBottom));
+    panel(ui_->StatusBarPanel, light.statusGradient ? "vgSimple" : "vgSolid", LightMode::qc(light.statusTop), LightMode::qc(light.statusBottom));
     for (QWidget* w : {static_cast<QWidget*>(ui_->StatusBar_GamesTotal), static_cast<QWidget*>(ui_->StatusBar_GamesGameName)}) {
         QPalette sp = w->palette();
-        sp.setColor(QPalette::WindowText, LightMode::qc(lm.statusFont));
+        sp.setColor(QPalette::WindowText, LightMode::qc(light.statusFont));
         w->setPalette(sp);
     }
     // Splitter between the games list and the images
-    ui_->Splitter->setTmsStyle(lm.splitterStyle, LightMode::qc(lm.splitterSingle), LightMode::qc(lm.splitterSingleHot));
-    ui_->Splitter->setGrip(lm.splitterGrip);
+    ui_->Splitter->setTmsStyle(light.splitterStyle, LightMode::qc(light.splitterSingle), LightMode::qc(light.splitterSingleHot));
+    ui_->Splitter->setGrip(light.splitterGrip);
     // Image panel border ("Image 7 Pixels Border Color")
-    ui_->PanelImage->setProperty("vclColor", LightMode::qc(lm.imageBorder).name());
+    ui_->PanelImage->setProperty("vclColor", LightMode::qc(light.imageBorder).name());
     ui_->PanelImage->update();
     // Games list: selection bar, background color / image
-    if (listDelegate_) listDelegate_->setLook(lm);
-    if (iconView_) iconView_->setLook(lm);
+    if (listDelegate_) listDelegate_->setLook(light);
+    if (iconView_) iconView_->setLook(light);
     listBackground_ = QPixmap();
-    if (lm.listImageEnabled) listBackground_.load(resolvePath(fe_.dataDir(), lm.listImage));
+    if (light.listImageEnabled) listBackground_.load(resolvePath(fe_.dataDir(), light.listImage));
     QPalette pal = list_->palette();
-    pal.setColor(QPalette::Base, LightMode::qc(lm.listBack));
+    pal.setColor(QPalette::Base, LightMode::qc(light.listBack));
     pal.setColor(QPalette::Highlight, Qt::transparent);  // the delegate draws the selection
-    pal.setColor(QPalette::HighlightedText, LightMode::qc(lm.selFont));
+    pal.setColor(QPalette::HighlightedText, LightMode::qc(light.selFont));
     list_->setPalette(pal);
     list_->viewport()->setAutoFillBackground(listBackground_.isNull());
     list_->viewport()->update();
@@ -368,7 +368,7 @@ void MainWindow::applyPreferences() {
     o.playersIniOnly = ini.readBool("Preferences", "PlayersInfoFromIniOnly", false);
     o.titleExtra = std::clamp(ini.readInteger("Preferences", "TitleRemoveExtraText", 0), 0, 3);
     QByteArray header = list_->header()->saveState();
-    QString keep = current() ? current()->key() : QString();
+    QString keep = currentGame() ? currentGame()->key() : QString();
     model_->setStatusIconFolder(fe_.resourcesFolder() + "main_icons");
     model_->setOptions(o); // resets the model
     list_->header()->restoreState(header);
@@ -380,7 +380,7 @@ void MainWindow::applyPreferences() {
         WinIni ex;
         ex.load(extrasIni());
         docsOrder_ = GameDocs::readOrder(ex);
-        docsTabs_ = ex.readInteger("GameDocuments", "DisplayMode", 0) == 1;
+        docsUseTabs_ = ex.readInteger("GameDocuments", "DisplayMode", 0) == 1;
         applyDocsLayout();
         updateDocs();
     }

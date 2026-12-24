@@ -33,7 +33,7 @@ const Link kLinks[] = {
 };
 } // namespace
 
-EmulatorsSetupDialog::EmulatorsSetupDialog(Frontend& fe, SystemId current, Hooks hooks, QWidget* parent)
+EmulatorsSetupDialog::EmulatorsSetupDialog(Frontend& fe, SystemId selected, Hooks hooks, QWidget* parent)
     : QDialog(parent), ui_(new Ui::FormArcadeEmulatorsSetup), fe_(fe), hooks_(std::move(hooks)) {
     ui_->setupUi(this);
     vcl::apply(this);
@@ -56,17 +56,17 @@ EmulatorsSetupDialog::EmulatorsSetupDialog(Frontend& fe, SystemId current, Hooks
         auto* it = new QListWidgetItem(QIcon(fe_.mainIcon(id == SystemId::MAME ? "emu_mame.ico" : "emu_hbmame.ico")),
                                        Frontend::section(id), systems_);
         it->setTextAlignment(Qt::AlignHCenter | Qt::AlignTop);
-        if (id == current) start = ids_.size();
+        if (id == selected) start = ids_.size();
         ids_ << id;
         pending_[int(id)] = saved_[int(id)] = fe_.emulator(id);
     }
 
     // The emulator: typing a path counts too (Arcade_execChange); the version is recomputed on Ok.
     connect(ui_->Arcade_exec, &QLineEdit::textEdited, this, [this](const QString& t) {
-        pending_[int(this->current())].file = t.trimmed();
+        pending_[int(current())].file = t.trimmed();
     });
     connect(ui_->Arcade_versioninfo, &QLineEdit::textEdited, this, [this](const QString& t) {
-        pending_[int(this->current())].version = t;
+        pending_[int(current())].version = t;
     });
     ui_->ButtonBrowseArcade_exec->setText(tr("Select"));
     ui_->ButtonBrowseArcade_exec->setToolTip(tr("Click here to select a file"));

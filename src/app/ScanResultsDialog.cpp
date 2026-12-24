@@ -228,13 +228,13 @@ void ScanResultsDialog::fill() {
         // CHD folder for a game with one)
         if (s.roms == RomAudit::SetNotFound) {
             const QString base = s.key.contains(':') ? QString(s.key).replace(':', '\\') : s.key;
-            QStringList what{tr("%1.zip (or .7z)").arg(base)};
-            if (g && g->mediaType == 1) what << tr("%1\\ (the CHD folder)").arg(base);
-            for (const QString& w : what) {
+            QStringList lookedFor{tr("%1.zip (or .7z)").arg(base)};
+            if (g && g->mediaType == 1) lookedFor << tr("%1\\ (the CHD folder)").arg(base);
+            for (const QString& w : lookedFor) {
                 auto* c = new QTreeWidgetItem(top);
                 c->setText(CName, w);
                 c->setFont(CName, mono);
-                c->setIcon(CName, w == what.value(1) ? chdIcon : notFoundIcon);
+                c->setIcon(CName, w == lookedFor.value(1) ? chdIcon : notFoundIcon);
                 c->setText(CStatus, tr("Not found"));
                 c->setForeground(CStatus, red);
             }

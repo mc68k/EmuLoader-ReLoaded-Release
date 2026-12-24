@@ -24,10 +24,10 @@ void MainWindow::openSettings(const QString& tab, const QString& reveal) {
     auto mark = [&](const QString& english) { index.insert(english, s.tabs()->count()); };
 
     // Preferences: General, Games List, Game Info and Documents, Colors (its controls)
-    const LightMode lightBefore = lightMode_;
+    const LightMode lightBefore = lightSettings_;
     auto* prefs = new PreferencesDialog(fe_, &s);
     prefs->hide();
-    connect(prefs, &PreferencesDialog::lightModeChanged, this, [this](const LightMode& lm) { if (!night_) applyLightMode(lm); });
+    connect(prefs, &PreferencesDialog::lightModeChanged, this, [this](const LightMode& light) { if (!nightOn_) applyLightMode(light); });
     connect(prefs, &PreferencesDialog::gameFontsRequested, this, [this, &s] { openFontSettings(&s); });
     connect(prefs, &PreferencesDialog::iconsFolderChanged, this, [this] {
         if (!mamu_.options().enabled) return;
@@ -42,7 +42,7 @@ void MainWindow::openSettings(const QString& tab, const QString& reveal) {
             s.addPage(prefPages[i].first, prefPages[i].second, [prefs] { static_cast<QDialog*>(prefs)->accept(); return true; },
                       [this, prefs, lightBefore] {
                           prefs->done(QDialog::Rejected); // (its reject() saves: Cancel doesn't)
-                          if (!night_) applyLightMode(lightBefore);
+                          if (!nightOn_) applyLightMode(lightBefore);
                       });
         else
             s.addPage(prefPages[i].first, prefPages[i].second);

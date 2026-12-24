@@ -21,7 +21,7 @@ struct MiscFilters {
     int deviceRoms = 0;      // DevicesNoDevices: 1 games with device ROMs, 2 without
     int gameRoms = 0;        // GamesROMs: 1 with ROMs (any), 2 with no ROMs/CHDs, 3 with no main set
     int audio = 0;           // AudioType: 1 standard, 2 discrete, 3 samples
-    int interface = 0;       // InterfaceType: 1 classic (stick/buttons), 2 mechanical
+    int interfaceType = 0;       // InterfaceType: 1 classic (stick/buttons), 2 mechanical
     int orientation = 0;     // ScreenOrientation: 1 horizontal, 2 vertical, 3 unknown
     int saveState = 0;       // SaveState: 1 supported, 2 unsupported, 3 unknown
     int specialList = 0;     // SpecialList: 1 Special List games only, 2 hide them (GamesModel checks it)

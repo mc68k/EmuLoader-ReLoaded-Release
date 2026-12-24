@@ -1,95 +1,126 @@
-Frequently Asked Questions (FAQ) / Troubleshooting Guide
---------------------------------------------------------
+EmuLoader ReLoaded - Frequently Asked Questions
+-----------------------------------------------
 
-   --> Important notes to myself <--
-
-01. When using EasyListView on tabs (TPageControl or TNotebook), the item captions are not accessible
-    unless the list gets visible on screen at least once (after every change to it!!!)
-    ... maybe because ELV is using another aproach: "TEasyItemStored"
-
-02. Splash screen's clock is stopped every time the splash screen is closed (FormStatus.Close)
-
-03. Cannot create a function inside a main function or you get memory leaks... Delphi 7 doesn't
-    work well this way, dunno why
+The user guide explains everything in more detail: press F1 in EmuLoader.
 
 
-   --> To Users <--
+GETTING STARTED
+---------------
 
-01. Can I use long filenames / folder names with Emu Loader ?
-    Yes, you can. The front-end is compatible with long names, but the emulator you are
-    using might not be.
+01. Do I need the original EmuLoader?
+    No. EmuLoader ReLoaded works by itself. If you have the original, it can use its games
+    list, favorites and settings, and it leaves the original's own files as they are.
 
-02. A MAME game is set as missing. I have the parent zip or bios zip or CHD file but do not have the game zip.
-    What is wrong ?
-    This is NOT a bug. If the gamename.zip is not found EL does not mark the game as "missing ROMs/CHD"!!!
-    This is to prevent listing games marked as "missing ROMs".
+02. Which emulators does it work with?
+    MAME and HBMAME. The other emulators the original could run (Supermodel, ZiNc, Daphne,
+    DICE and so on) aren't supported.
 
-03. I am a Delphi programmer. Can I help with the development of Emu Loader ?
-    Yes you can. Any help is more than welcome.
+03. Where should I put it?
+    In any folder you can write to, such as D:\EmuLoader-ReLoaded. Don't use "Program Files",
+    and don't put it inside MAME's own folder.
 
-04. Will you port Emu Loader to other operational systems like Linux or Macintosh ?
-    No.
+04. Windows says it protected my PC. What do I do?
+    The program isn't signed, so Windows SmartScreen may warn about it. Click "More info",
+    then "Run anyway".
 
-05. When I get a new MAME version and try to change the default options, some of them are
-    not saved on "mame.ini" file. What is going on ?
-    By default, Emu Loader never add new entries to the MAME configurations files
-    ("mame.ini"). This is to maintain some form of compatibility with older MAME versions.
-    You must delete "mame.ini" and re-create it manually (or let Emu Loader do it on a restart).
+05. Does it run on Linux or macOS?
+    It can be compiled there from the source code. The ready-made download is for Windows.
 
-06. I already have a MAME games list. Now I got a new MAME version, but the new games are not showing
-    in the list... Why ?
-    Emu Loader only detects new arcade binaries on startup and update their version info.
-    You must create the games list manually (main menu "File", "MAME/Arcade", "Create ArcadeGames List").
-    This is also valid for ther other arcade systems, not just MAME.
 
-07. I already have a list of games created for a console/computer/handheld  system. How can I add new games
-    to the list without deleting the existing ones ?
-    Just unckeck "Create a New List" checkbox on the select console/computer/handheld system dialog before creating the games list.
-    Arcade systems do not have this option!
+GAMES LIST
+----------
 
-08. Can I use relative paths for games files in console/computer/handheld systems ?
-    No, you cannot. This is due to the fact the frontend support multiple games folders and
-    four emulators per system.
-    Arcade systems can have relative paths.
+06. I updated MAME, but the new games don't show. Why?
+    The games list has to be made again after a MAME update: Menu Options (the round button at
+    the top left) > MAME/Arcade > Create Arcade Games List.
 
-09. When I create custom options for a MAME game, the options I set are not being saved when
-    I open the custom options screen again. What is going on ?
-    The "INI Path" folder is not valid (folder doesn't exist), or the ini folder is locked by Windows,
-    or there is already a game ini file there but is set as read-only.
+07. I added ROMs, but the games are still gray. Why?
+    Use Menu Options > MAME/Arcade > Reload Arcade ROMs Folders. Gray means the game's files
+    weren't found in MAME's ROM folders.
 
-11. I have games filenames in Unicode format. Can I use them with the frontend ?
-    Yes you can. But remember that folder names and emulator filenames must still be in ANSI format. Zipped images filenames cannot be Unicode either.
-    This is for console/computer/handheld systems. Arcade systems do not support Unicode filenames.
+08. A game is shown as available, but MAME says files are missing. Why?
+    The games list only looks for each game's file. To check what's inside the files, use
+    Scan Games (Audit ROMs) in Menu Options > MAME/Arcade: it asks MAME to check them.
 
-10. All my MAME games have a line thru them, not just games with preliminary drivers. What now ?
-    Try recreating the games list.
-    Another fix is to delete all configuration files (frontend only), or even make a clean
-    install. I still don't know why this happens for some users...
+09. Why do some games have a line through their title?
+    MAME marks them as preliminary: they don't work properly yet. You can hide them with the
+    Driver Status filter on the tool bar, or change how they look in Customize Game Fonts
+    (right-click the games list).
 
-11. Can I control Emu Loader with my gamepad ?
-    No you can't. USB devices are not supported and I don't know how to implement that... sorry.
-    As suggested by an user you can use a small utility called "Joy2Key".
+10. Why don't the columns sort in the Grouped view?
+    That view keeps each game together with its clones, in title order. Use the Details view
+    to sort by another column.
 
-12. Columns do not get sorted when I click in header, while in grouped view mode.
-    Yes, the whole purpose of the grouped view mode is to group parent + clones together and the list
-    is sorted only by game title. There is no point in sorting the games list by other columns
+11. Where are the consoles and computers?
+    They're hidden at first. Turn on Settings > General > Enable Console and Computer Support.
 
-13. Frontend icons look ugly.
-    Emu Loader is built to run on Windows with themes enabled (WinXP) and on Windows 7 with the Aero
-    interface, so 32-bits icons can be properly loaded. This frontend doesn't have true color (24-bits)
-    icons, or 256 colors icons (8-bits), except for MAMu_ icons
 
-14. Frontend doesn't fit my screen.
-    Emu Loader requires a minimum resolution of 1280x720 (16:9) or 1024x768 (4:3). However, some screens
-    can fit 640x480 resolution.
+MAME SETTINGS
+-------------
 
-15. Arcade game docs feature cannot be enabled or it's not showing anything.
-    This is a MAME only feature. You must place the following files into MAME "\dats\" sub-folder or in root folder:
-    "mameinfo.dat" / "messinfo.dat" / "history.dat" / "story.dat / marp.dat"
+12. A new MAME option is missing or grayed out in the settings. Why?
+    EmuLoader never adds options to your mame.ini, because an older MAME would refuse to start
+    with them. To get the new ones, close EmuLoader, rename mame.ini, and start EmuLoader
+    again: MAME writes a new one. Then set your folders again (they're in the file you renamed).
 
-16. ZiNc is not working! It gives "Error code 1: Invalid function" message.
-    Make sure you install the plugin file "d3d-ogl12.zip". A few users reported ZiNc started working after
-    installing this plugin.
+13. The settings I made for one game aren't kept. Why?
+    They're saved in the game's own .ini file, in MAME's ini folder. Check that the folder in
+    MAME's "inipath" setting exists, and that neither it nor the file is read-only.
 
+
+PICTURES AND EXTRA FILES
+------------------------
+
+14. No pictures show. What's wrong?
+    EmuLoader looks for pictures where MAME's ui.ini says they are (mame.ini, for snapshots).
+    A relative folder there is relative to MAME's folder, not to EmuLoader's.
+
+15. Where do I get pictures, samples and the other files?
+    From AntoPISA's progetto-SNAPS:
+      Artwork                       https://www.progettosnaps.net/artworks/
+      Audio samples                 https://www.progettosnaps.net/samples/
+      Catver.ini and genre.ini      https://www.progettosnaps.net/catver/
+      Snapshots, titles and more    https://www.progettosnaps.net/index.php
+    The same links are in Menu Options > Help > Visit Homepage > progetto-SNAPS.
+
+16. Where does catver.ini go?
+    In the arcade\filters folder of your EmuLoader folder. Restart EmuLoader to load it.
+
+17. The game documents are empty. Why?
+    They come from files such as history.xml and mameinfo.dat, in the folder that "historypath"
+    in MAME's ui.ini names (usually "dats").
+
+
+USING EMULOADER
+---------------
+
+18. Can I use a gamepad or an arcade controller to browse the games?
+    Not directly. A program that turns its buttons into key presses, such as JoyToKey, works.
+    Your controller works in the games themselves as usual: that's up to MAME.
+
+19. How do I change the language?
+    Settings > General > Language; it's used from the next start. The guide follows it, and you
+    can choose another language for the guide: right-click the Guide button > Guide Language.
+
+20. A translation has a mistake. Can I correct it?
+    Yes, please! The program's texts are in the lang folder (de.ini for German, for example),
+    and the guide's are in lang\guide (de.txt). Both open in Notepad, and each file explains
+    how at the top. Attach the corrected file to an issue on the GitHub page (question 23).
+
+21. How do I update?
+    Menu Options > Help > Check for Updates. Your settings, games lists and favorites stay as
+    they are.
+
+22. Can I go back to the version I had before an update?
+    Yes. Close EmuLoader, then copy the files in the previous-version folder over the ones in
+    the program folder.
+
+23. EmuLoader closed by itself, or something doesn't work. Where do I report it?
+    On the Issues page: https://github.com/mc68k/EmuLoader-ReLoaded-Release/issues
+    Say what you were doing, and add the version (Help > About > Copy Version Info) and, if
+    EmuLoader closed, the file EmuLoaderRL\crash.log.
+
+
+EmuLoader was created by Ciro Alfredo Consentino (1974-2021).
 
 -- Master Control: "End of line." (quote from "TRON") --

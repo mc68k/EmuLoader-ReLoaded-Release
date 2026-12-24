@@ -39,6 +39,7 @@ private:
     struct Line { QString raw, key, value; bool dirty = false; };
     int find(const QString& key) const;
     QVector<Line> lines_;
+    QString unread_;    // the file that was there but couldn't be read: not saved over
     bool crlf_ = false; // written back with the line endings it was read with
 };
 

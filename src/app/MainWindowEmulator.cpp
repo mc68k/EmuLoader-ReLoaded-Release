@@ -52,18 +52,18 @@ void commandPromptBox(QProcess* p, bool hide, bool readOutput) {
 // ---------------------------------------------------------- games list I/O
 
 void MainWindow::createGamesList() {
-    QString exe = fe_.emulatorFile(sys_);
+    QString exe = fe_.emulatorFile(emulator_);
     if (exe.isEmpty() || !QFileInfo::exists(exe)) {
-        QMessageBox::warning(this, tr("Create Arcade Games List"), tr("Set up %1 first (Menu Options > MAME/Arcade > Emulators Setup).").arg(Frontend::section(sys_)));
+        QMessageBox::warning(this, tr("Create Arcade Games List"), tr("Set up %1 first (Menu Options > MAME/Arcade > Emulators Setup).").arg(Frontend::section(emulator_)));
         return;
     }
     // Progress (the original's status screen): MAME's list, the ROM folders, saving. MAME doesn't
     // say how many machines it will send, so the first step counts them as they come.
     ProgressWindow win(tr("Create Arcade Games List"), this);
     const QLocale loc;
-    win.step(tr("Asking %1 for its machine list (-listxml)...").arg(Frontend::section(sys_)));
+    win.step(tr("Asking %1 for its machine list (-listxml)...").arg(Frontend::section(emulator_)));
     QProcess p;
-    p.setWorkingDirectory(fe_.mameFolder(sys_));
+    p.setWorkingDirectory(fe_.mameFolder(emulator_));
     commandPromptBox(&p, fe_.ini().readBool("Configuration", "HideDOSBoxEmuVersionCreateGames", true), true);
     p.start(exe, {"-listxml"});
     DiagnosticLog::write("process", "Launching: " + QDir::toNativeSeparators(exe) + " -listxml (Create Arcade Games List)");
@@ -116,23 +116,23 @@ void MainWindow::createGamesList() {
     }
     win.setCancelable(false); // from here on, the new list is being put in place
     win.step(tr("Checking the ROM folders..."));
-    fresh.quickScan(fe_.romFolders(sys_));
+    fresh.quickScan(fe_.romFolders(emulator_));
     win.step(trp("Saving the games list (%1 machines)...", "Saving the games list (%1 machine)...", fresh.games().size())
                  .arg(loc.toString(int(fresh.games().size()))));
-    fresh.description = (sys_ == SystemId::MAME ? "MAME" : "HBMAME") + QString(" Games List");
-    fresh.version = fe_.emulatorVersion(sys_);
-    if (!fresh.save(fe_.databaseFile(sys_), fe_.statusFile(sys_)))
-        FileProblem::cantSave(this, tr("Create Arcade Games List"), fe_.databaseFile(sys_));
-    fresh.saveBiosSets(fe_.biosSetsFile(sys_)); // BIOS choices in the game settings window
-    fresh.saveSoftwareLists(fe_.softwareListsFile(sys_));
-    fresh.saveSamples(fe_.samplesFile(sys_)); // Scan Missing Audio Samples
-    fresh.saveRamSizes(fe_.gamesFolder() + Frontend::fileBase(sys_) + "_ramsize.ini"); // MAME Settings > RAM Size
-    MemoryCards::write(MemoryCards::supportFile(fe_.gamesFolder(), Frontend::fileBase(sys_)), fresh.memoryCards);
-    const QString hash = SoftwareLists::hashFolder(fe_.mameIniPath(sys_), fe_.mameFolder(sys_));
+    fresh.description = (emulator_ == SystemId::MAME ? "MAME" : "HBMAME") + QString(" Games List");
+    fresh.version = fe_.emulatorVersion(emulator_);
+    if (!fresh.save(fe_.databaseFile(emulator_), fe_.statusFile(emulator_)))
+        FileProblem::cantSave(this, tr("Create Arcade Games List"), fe_.databaseFile(emulator_));
+    fresh.saveBiosSets(fe_.biosSetsFile(emulator_)); // BIOS choices in the game settings window
+    fresh.saveSoftwareLists(fe_.softwareListsFile(emulator_));
+    fresh.saveSamples(fe_.samplesFile(emulator_)); // Scan Missing Audio Samples
+    fresh.saveRamSizes(fe_.gamesFolder() + Frontend::fileBase(emulator_) + "_ramsize.ini"); // MAME Settings > RAM Size
+    MemoryCards::write(MemoryCards::supportFile(fe_.gamesFolder(), Frontend::fileBase(emulator_)), fresh.memoryCards);
+    const QString hash = SoftwareLists::hashFolder(fe_.mameIniPath(emulator_), fe_.mameFolder(emulator_));
     // The games a multi-slot Neo-Geo MVS and ST-V take, from MAME's lists of their cartridges
     // (CreateSoftwareListXML(..., IsMultiSlot)): hash\neogeo.xml, hash\stv.xml
     for (const QString& m : {QStringLiteral("neogeo"), QStringLiteral("stv")}) {
-        const QString file = MultiSlot::cartFile(fe_.gamesFolder(), Frontend::fileBase(sys_), m);
+        const QString file = MultiSlot::cartFile(fe_.gamesFolder(), Frontend::fileBase(emulator_), m);
         QFile::remove(file);
         if (const QString xml = QDir(hash).filePath(m + ".xml"); QFileInfo::exists(xml)) MultiSlot::createCartList(xml, file);
     }
@@ -155,9 +155,9 @@ void MainWindow::createGamesList() {
 void MainWindow::rescanRoms() {
     if (db_.games().isEmpty()) return;
     QApplication::setOverrideCursor(Qt::WaitCursor);
-    db_.quickScan(fe_.romFolders(sys_));
-    DiagnosticLog::write("games", "ROM folders scanned again: " + QDir::toNativeSeparators(fe_.romFolders(sys_).join(';')));
-    db_.saveStatus(fe_.statusFile(sys_)); // the list itself (mame.el) doesn't change
+    db_.quickScan(fe_.romFolders(emulator_));
+    DiagnosticLog::write("games", "ROM folders scanned again: " + QDir::toNativeSeparators(fe_.romFolders(emulator_).join(';')));
+    db_.saveStatus(fe_.statusFile(emulator_)); // the list itself (mame.el) doesn't change
     if (db_.softwareCount()) scanSoftware(db_.games());
     QByteArray layout = list_->header()->saveState();
     model_->reload();
@@ -170,31 +170,31 @@ void MainWindow::rescanRoms() {
 
 // Menu Options > MAME/Arcade > Emulators Setup (MenuArcadeEmulatorSetupClick)
 void MainWindow::addEmulatorsPage(SettingsDialog& s, QVector<std::function<void()>>& after) {
-    const EmulatorInfo before = fe_.emulator(sys_);
+    const EmulatorInfo before = fe_.emulator(emulator_);
     EmulatorsSetupDialog::Hooks hooks;
     hooks.prepare = [this](QProcess* p) {
         commandPromptBox(p, fe_.ini().readBool("Configuration", "HideDOSBoxEmuVersionCreateGames", true), true);
     };
-    hooks.openSettings = [this](SystemId s) {
-        if (!QFileInfo::exists(fe_.mameIniPath(s))) {
+    hooks.openSettings = [this](SystemId id) {
+        if (!QFileInfo::exists(fe_.mameIniPath(id))) {
             QMessageBox::warning(this, tr("Emulators Default Settings"),
                                  tr("There's no mame.ini, and MAME didn't make one when asked (mame -createconfig). Check that MAME "
                                     "is set up, and that its folder isn't read-only."));
             return;
         }
-        MameSettingsDialog dlg(fe_, s, this);
+        MameSettingsDialog dlg(fe_, id, this);
         dlg.exec();
     };
-    auto* dlg = new EmulatorsSetupDialog(fe_, sys_, hooks, &s);
+    auto* dlg = new EmulatorsSetupDialog(fe_, emulator_, hooks, &s);
     dlg->settingsLayout();
     s.addDialog(tr("Emulators"), dlg, QString(), QString());
     after << [this, dlg, before] {
     if (dlg->result() != QDialog::Accepted) return;
     // The list shows the system with an emulator (MAME first, as at start-up).
-    if (!fe_.emulator(sys_).isSet()) {
-        SystemId other = sys_ == SystemId::MAME ? SystemId::HBMAME : SystemId::MAME;
+    if (!fe_.emulator(emulator_).isSet()) {
+        SystemId other = emulator_ == SystemId::MAME ? SystemId::HBMAME : SystemId::MAME;
         if (fe_.emulator(other).isSet()) {
-            sys_ = other;
+            emulator_ = other;
             db_ = ElDatabase{};
             model_->reload();
             loadFavorites();
@@ -202,7 +202,7 @@ void MainWindow::addEmulatorsPage(SettingsDialog& s, QVector<std::function<void(
             loadGamesList();
         }
     }
-    const EmulatorInfo now = fe_.emulator(sys_);
+    const EmulatorInfo now = fe_.emulator(emulator_);
     if (!now.isSet()) return;
     if (db_.games().isEmpty())
         askCreateGamesList(true);
@@ -215,22 +215,22 @@ void MainWindow::addEmulatorsPage(SettingsDialog& s, QVector<std::function<void(
 }
 
 void MainWindow::openEmulatorSettings(const QString& reveal) {
-    if (!QFileInfo::exists(fe_.mameIniPath(sys_))) {
+    if (!QFileInfo::exists(fe_.mameIniPath(emulator_))) {
         QMessageBox::warning(this, tr("Emulators Default Settings"),
-                             tr("There's no mame.ini yet. Set up %1 first (Menu Options > MAME/Arcade > Emulators Setup).").arg(Frontend::section(sys_)));
+                             tr("There's no mame.ini yet. Set up %1 first (Menu Options > MAME/Arcade > Emulators Setup).").arg(Frontend::section(emulator_)));
         return;
     }
-    MameSettingsDialog dlg(fe_, sys_, this);
+    MameSettingsDialog dlg(fe_, emulator_, this);
     if (!reveal.isEmpty()) dlg.reveal(reveal);
     dlg.exec();
 }
 
 void MainWindow::openCustomSettings(int level, bool remove, const std::function<void(MameGame&)>& adjust) {
-    const MameGame* cur = current();
-    if (!cur || !QFileInfo::exists(fe_.mameIniPath(sys_))) return;
+    const MameGame* cur = currentGame();
+    if (!cur || !QFileInfo::exists(fe_.mameIniPath(emulator_))) return;
     MameGame g = *cur;
     if (adjust) adjust(g);
-    QString path = MameIniChain::path(level, fe_.chainMachine(g), fe_.mameIniPath(sys_), fe_.iniDir(sys_), fe_.mameBuild(sys_));
+    QString path = MameIniChain::path(level, fe_.chainMachine(g), fe_.mameIniPath(emulator_), fe_.iniDir(emulator_), fe_.mameBuild(emulator_));
     if (path.isEmpty()) {
         QMessageBox::information(this, tr("Custom Settings"), tr("This setting level doesn't apply to %1.").arg(g.name));
         return;
@@ -244,7 +244,7 @@ void MainWindow::openCustomSettings(int level, bool remove, const std::function<
             QFile::remove(path);
         return;
     }
-    MameSettingsDialog dlg(fe_, sys_, this);
+    MameSettingsDialog dlg(fe_, emulator_, this);
     dlg.setCustom(g, level);
     dlg.exec();
 }

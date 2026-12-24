@@ -9,6 +9,7 @@
 #include "GameFonts.h"
 #include "Favorites.h"
 #include "PlayedGames.h"
+#include "ScanGamesDialog.h"
 #include "GameFiles.h"
 #include "GameDocs.h"
 #include "ImageFinder.h"
@@ -158,8 +159,8 @@ private:
     void openVideoElsewhere();                    // the media player of Advanced, else the system's player
     // The Video category: a picture panel that plays the game's video over its snapshot
     bool videoInPanels() const;                   // video previews on, with EmuLoader's own player
-    bool slotVideo(int slot) const;               // that panel shows Video
-    ImageView* videoSlotView() const;             // the first panel shown that shows Video, or none
+    bool panelShowsVideo(int panel) const;               // that panel shows Video
+    ImageView* videoPanelView() const;             // the first panel shown that shows Video, or none
     void videoPanelsChanged();                    // a category or layout change: play, or stop
     void showNoVideo(ImageView* v);               // a Video panel, for a game without a video
     void showVideoWaiting(ImageView* v);          // a Video panel, for a game with one: blank, not the snapshot
@@ -183,9 +184,9 @@ private:
     void updateFilterIcons();
     void saveState();
     void restoreState();
-    const MameGame* current() const;
-    QIcon toolIcon(const QString& file, bool filters = true) const;
-    QIcon toolbarIcon(const QString& file, bool filters, int overlay) const;
+    const MameGame* currentGame() const;
+    QIcon resourceIcon(const QString& file, bool filters = true) const;
+    QIcon toolBarIcon(const QString& file, bool filters, int overlay) const;
     QSize toolBarPictureSquare() const;
     void setToolBarIcon(ElButton* b, const QString& file, bool filters, int overlay);
     void layoutToolBar();
@@ -216,15 +217,15 @@ private:
     void updateEmptyListMessage();
     QStringList filtersInUse() const;
     void clearAllFilters();
-    QWidget* emptyList_ = nullptr;
+    QWidget* emptyListMessage_ = nullptr;
     // A start-up question still to come or showing (first start, no emulator, no games list):
     // the empty list's message waits for its answer (it would say the same thing behind it)
     bool setupPending_ = true;
-    int setupAsking_ = 0;
+    int setupQuestionsOpen_ = 0;
     struct SetupAsking {
         MainWindow* w;
-        explicit SetupAsking(MainWindow* m) : w(m) { ++w->setupAsking_; w->updateEmptyListMessage(); }
-        ~SetupAsking() { --w->setupAsking_; w->updateEmptyListMessage(); }
+        explicit SetupAsking(MainWindow* m) : w(m) { ++w->setupQuestionsOpen_; w->updateEmptyListMessage(); }
+        ~SetupAsking() { --w->setupQuestionsOpen_; w->updateEmptyListMessage(); }
     };
     void showGameNotStarted(const QString& emulator, const QString& exe, const QString& reason);
     void showPlayNotSaved(const QString& title, qint64 elapsedMs, const QString& file, const QString& reason);
@@ -239,8 +240,8 @@ private:
     void installUpdate(const UpdateCheck::Release& release);
     void restartAfterUpdate(const QString& version, const QString& programDir);
     // a double-click runs the game once its button is up (MainWindow.cpp)
-    void runGameAfterRelease();
-    bool runAfterRelease_ = false;
+    void runGameOnMouseRelease();
+    bool runOnMouseRelease_ = false;
     // fn run once nothing else is shown (the splash screen, another window's question)
     void whenNothingShown(std::function<void()> fn);
     // The main CPU filter's row under the tool bar (MainWindowToolBar.cpp)
@@ -252,13 +253,15 @@ private:
 public:
     static QString guideAnchor(QWidget* window); // F1: the guide's section for a window
 private:
-    void setToolBarIconSize(int idx);
-    ElButton* overflow_ = nullptr;
+    // [ToolBar] GamesFilters_IconSize, and the Icon Size menu's order
+    enum ToolBarIconSize { LargeToolBarIcons = 0, MediumToolBarIcons = 1, SmallToolBarIcons = 2 };
+    void setToolBarIconSize(int size);
+    ElButton* toolBarOverflowButton_ = nullptr;
     // The MAME Problems tool bar button (MainWindowGameFailed.cpp): what MAME reported about the
     // game just played
     std::function<void()> problemsShow_;
     void setupProblemsButton();
-    void problemsIcon(bool flashGray = false);
+    void updateProblemsIcon(bool flashGray = false);
     void hideGameNotice();
     int toolButtonHeight_ = 0;
     void openFontSettings(QWidget* over = nullptr); // Customize Game Fonts (over: the window it opens over)
@@ -269,14 +272,14 @@ private:
     QString arcadeFilterTitle(const QString& name) const; // "Capcom -> Capcom System 1 (CPS-1)"
     void applyConsoleComputer();
     void applyPreferences();
-    void applyLightMode(const LightMode& lm);
+    void applyLightMode(const LightMode& light);
     // image panel
     void setupImagePanel();
     void updateCategoryButton();
     void refreshImageFolders();
     void loadFavorites();
     void openFavoritesManager();
-    void gameFiles(FileAction action);
+    void openGameFiles(FileAction action);
     void changeFavorite(bool add);
     void loadSpecial();
     void changeSpecial(bool add);
@@ -284,46 +287,50 @@ private:
     bool changeList(Favorites& list, bool add, const QString& caption, const QString& notRemoved);
     QList<const MameGame*> selectedGames() const;
     Favorites favorites_;
-    Favorites special_;
+    Favorites special_; // the Special List: ini_files\special.txt, the same format as favorites
     void incrementalSearch(const QString& typed);
     QPointer<QWidget> splitterForMenu_; // the splitter whose menu is open
     bool confirmRun(const MameGame& g, const QString& exe, const QStringList& args);
     void applyToolBarPlacement();
     void setScreenshotsWidth(int w);
-    QString incBuffer_;
-    QElapsedTimer incTimer_;
+    QString typedSearchText_;
+    QElapsedTimer typedSearchTimer_;
     bool startedUp_ = false; // the games list was shown once (Select Game at Startup)
-    static constexpr const char* kStartupSection = "SelectGameStartup"; // the Special List: ini_files\special.txt, the same format as favorites
+    static constexpr const char* kStartupSection = "SelectGameStartup"; // EmuLoaderRL.ini's section for Select Game at Startup
     // Play statistics (arcade\played_games\mame.txt, shared with Delphi EmuLoader)
-    PlayedGames played_;
+    PlayedGames playStats_;
     QString playedFile(SystemId s) const;
     void loadPlayStats();
-    void resetPlayInfo(int what);
+    void resetPlayInfo(PlayReset what);
     void showLastPlayed();
     bool selectGameByName(const QString& key);     // a machine's name, or "<list>\\<name>"
     // Scan Games (Audit ROMs)..., View Missing ROMs/CHDs (MainWindowAudit.cpp)
     void openScanGames();
-    void scanGames(int which);                    // 0 all, 1 available, 2 missing, 3 missing ROMs/CHDs, 4 selected
+    void scanGames(ScanGamesDialog::Which which); // all, available, missing, incomplete (missing ROMs/CHDs) or selected
     void viewScanResults(bool selectedOnly, const RomAudit::Results* scan = nullptr);
-    QVector<int> scanRows(int which);
+    QVector<int> scanRows(ScanGamesDialog::Which which);
     int scanSetsMode();
     void scanDone();
     bool runVerify(const QStringList& args, QString& output, ProgressWindow& win, int done, const QString& count);
     bool runAudit(const QVector<int>& rows, bool samples, RomAudit::Results& out, ProgressWindow& win, bool& canceled);
     QString auditFile() const;
     void checkChds(RomAudit::Results& results);
-    void openGuide(const QString& anchor = {});
+    void openGuide(const QString& anchor = {});   // in the guide's language, at a section
+    void showGuidePage(const QString& page, const QString& anchor);
+    QStringList langFolders() const;              // the program's and the data folder's lang folders
+    void chooseGuideLanguage();
+    bool guidePictures_ = false;                  // a guide's pictures are being unpacked
     QString startupGame() const;                  // Select Game at Startup's game (its key)
     void setImageCategory(int c);
     void cycleCategory(bool forward);
-    void cycleSlotCategory(int slot, bool forward); // the mouse wheel over a picture
+    void cyclePanelCategory(int panel, bool forward); // the mouse wheel over a picture
     int nextCategory(int now, bool video, bool forward) const;
     void selectImageCategory();
     int pickCategory(int current, QWidget* under);
-    void stepImage(int step, int onlySlot = 0);
+    void stepImage(int step, int onlyPanel = 0);
     ImageView* newImageView(QWidget* parent);
-    int slotOf(const ImageView* v) const;
-    int slotCategory(int slot) const;
+    int panelOf(const ImageView* v) const;
+    int panelCategory(int panel) const;
     void forEachView(const std::function<void(ImageView*)>& f);
     QString notFoundReason(int category, const ImageFinder::Found& f, bool* fix) const;
     void loadImage(ImageView* v, int category, int& index, const MameGame* g);
@@ -363,12 +370,12 @@ private:
     bool imageCountStale_ = false; // shown as it is until counted again (no flicker)
     int imageCountLookups_ = 0;   // how many times the pictures were counted (the counter's elCounted)
     void showImageToolBarOverflow();
-    QLabel* imageCounter_ = nullptr;
-    std::array<QFrame*, 3> imgGroups_{};   // image, category, layout: the boxes behind each pair
-    std::array<QFrame*, 2> imgDividers_{}; // before the tools on the right, before the panel toggles
-    ElButton* imgOverflow_ = nullptr;      // » : the buttons that don't fit
-    int imgCategoryW_ = 0, imgLayoutW_ = 0, imgCounterW_ = 0; // widest name / count: the boxes keep their size
-    QList<ElButton*> imgOverflowed_;       // in the » menu; nullptr: a separator between groups
+    QLabel* pictureBarCounter_ = nullptr;
+    std::array<QFrame*, 3> pictureBarGroups_{};   // image, category, layout: the boxes behind each pair
+    std::array<QFrame*, 2> pictureBarDividers_{}; // before the tools on the right, before the panel toggles
+    ElButton* pictureBarOverflowButton_ = nullptr;      // » : the buttons that don't fit
+    int pictureBarCategoryWidth_ = 0, pictureBarLayoutWidth_ = 0, pictureBarCounterWidth_ = 0; // widest name / count: the boxes keep their size
+    QList<ElButton*> pictureBarHiddenButtons_;       // in the » menu; nullptr: a separator between groups
     // game documents (MainWindowDocs.cpp)
     void setupGameDocs();
     void readDocsSettings();
@@ -380,25 +387,25 @@ private:
     void updateDocs();
     QString extrasIni() const;
     GameDocs docs_;
-    bool docsReady_ = false, docsOn_ = false, docsTabs_ = false;
+    bool docsReady_ = false, docsOn_ = false, docsUseTabs_ = false;
     bool docsAtStartup_ = false; // the documents still to read, at startup (read with the games list, on another thread)
-    int docsTab_ = 0, docsLayout_ = 0;
+    int docsCurrentTab_ = 0, docsLayout_ = 0;
     std::array<int, 4> docsSize_{151, 151, 151, 151};
     QList<QPair<int, bool>> docsOrder_;
     ImageView* imageView_ = nullptr;
     std::unique_ptr<ImageLayouts> layouts_;
     ImageLayouts::Settings layoutSettings_;
-    bool layoutVisible_[ImageLayouts::Count] = {};
-    bool layoutShown_ = false;
-    bool useConsComp_ = false;
-    std::array<int, 4> slotIndex_{1, 1, 1, 1};
+    bool layoutEnabled_[ImageLayouts::Count] = {};
+    bool layoutSetAfterShow_ = false;
+    bool useConsoleComputer_ = false;
+    std::array<int, 4> panelPictureNumber_{1, 1, 1, 1};
     QPointer<ImageView> popupView_;               // the picture the image menu is for
     // What shows each panel's picture once it's read: kept here, on the main thread, with the
     // read's number. The background read carries only plain data (file, number), never the
     // icon or the panel, so nothing of the window is copied or freed on another thread.
-    QHash<const ImageView*, std::pair<int, std::function<void(const QImage&)>>> imageShow_;
-    QHash<const ImageView*, std::shared_ptr<std::atomic<int>>> imageWanted_; // each panel's picture wanted now (its reads, in the background)
-    QWidget* dimensions_ = nullptr;               // Show Layout Dimensions (FormImageLayoutDimensions)
+    QHash<const ImageView*, std::pair<int, std::function<void(const QImage&)>>> pendingPictureShows_;
+    QHash<const ImageView*, std::shared_ptr<std::atomic<int>>> wantedPictureGeneration_; // each panel's picture wanted now (its reads, in the background)
+    QWidget* dimensionsPanel_ = nullptr;               // Show Layout Dimensions (FormImageLayoutDimensions)
     ImageView::Hint imageHint_;
     ImageFinder imageFinder_;
     ImageView::Scale imageScale_;
@@ -406,24 +413,23 @@ private:
     bool imageVideo_ = false;                    // the single layout shows Video (imageCategory_ is the snapshot)
     bool videoCategoryOn_ = true;                // the Video category is ticked in Settings > Pictures
     QString imageGame_;
-    bool displayParent_ = true, snapWhenNoArtwork_ = false, showImages_ = true, singleBack_ = false;
-    int singleBackColor_ = 0;
+    bool showParentPicture_ = true, snapWhenNoArtwork_ = false, showImages_ = true, oneBackground_ = false;
+    int oneBackgroundColor_ = 0;
     // (one per picture category: sized by the count, so a new category can't overrun them)
-    std::array<int, ImageFinder::Count> categoryBack_{};
+    std::array<int, ImageFinder::Count> categoryBackground_{};
     std::array<bool, ImageFinder::Count> categoryEnabled_{};
-    LightMode lightMode_;
+    LightMode lightSettings_;
     class GamesListDelegate* listDelegate_ = nullptr;
     class MultilineDelegate* machinesDelegate_ = nullptr; // the Machines List panel's captions
     class GamesIconView* iconView_ = nullptr;     // Small/Large Icons, Tiles, Thumbnails
-    int viewMode_ = 0;                            // ButtonViewMode.Tag: 0 Details ... 5 Thumbnails
     QPair<int, Qt::SortOrder> sortBeforeGroups_{0, Qt::AscendingOrder};
     void setupIconView();
     void setViewMode(int mode, bool save = true);
     QAbstractItemView* gamesView() const;         // the view that shows the games now
     void showGamesMenu(const QPoint& global);
     // Night Mode
-    bool night_ = false;
-    NightMode nightMode_;
+    bool nightOn_ = false;
+    NightMode nightSettings_;
     QString nightFile() const;
     QString gameFontsFile() const;
     LightMode loadLook();
@@ -439,7 +445,7 @@ private:
     void setSearchField(int field);
     int searchField_ = 0;
     QString selectedBeforeFilter_;
-    void rememberSelection() { selectedBeforeFilter_ = current() ? current()->key() : QString(); }
+    void rememberSelection() { selectedBeforeFilter_ = currentGame() ? currentGame()->key() : QString(); }
     void setGameIconSize(int idx, bool save);
     int gameIconSize_ = 3;
     QString columnsFile() const;
@@ -450,17 +456,17 @@ private:
 
     std::unique_ptr<Ui::FormMain> ui_;
     Frontend& fe_;
-    SystemId sys_ = SystemId::MAME;
+    SystemId emulator_ = SystemId::MAME;
     ElDatabase db_;
     GamesModel* model_ = nullptr;
     GamesFilter* filter_ = nullptr;
     QTreeView* list_ = nullptr;
     Menus menus_;
-    QPointer<QProcess> running_;
+    QPointer<QProcess> runningGame_;
     bool closeAfterGame_ = false; // closed while a game runs: closes when it ends (unless shown again)
     MiscFilters::MultiSlot multiSlot_;           // arcade\games\mame_multicart_neogeo.ini, _stv.ini
     QList<GamesFiltersDialog::Filter> arcadeFilters_; // arcade\filters\mame_filters.ini
-    VideoPreviewSettings video_;
+    VideoPreviewSettings videoSettings_;
     QString videoFile_;                          // the selected game's video ("" = none)
     QString videoGame_;                          // the game videoFile_ is for (AutoPlay once per game)
     bool videoPlaying_ = false;                  // PlayDummyVideoPreview: a video was started

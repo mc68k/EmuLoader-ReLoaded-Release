@@ -9,9 +9,11 @@
 // EmuLoaderRL.ini [EmuLoaderRL]: CheckForUpdates, LastUpdateCheck (when it last had an answer,
 // UTC) and SkipUpdateVersion (the version the user said to skip).
 #include "BuildRev.h"
+#include "Language.h"
 #include "MainWindow.h"
 
 #include "DiagnosticLog.h"
+#include "ElWidgets.h"
 #include "SplashScreen.h"
 #include "UpdateCheck.h"
 #include "UpdateDownload.h"
@@ -35,6 +37,8 @@
 #include <QPointer>
 #include <QProgressDialog>
 #include <QPushButton>
+#include <QScreen>
+#include <QTextDocument>
 #include <QTextBrowser>
 #include <QThreadPool>
 #include <QTimer>
@@ -143,88 +147,111 @@ void MainWindow::checkForUpdates(bool manual) {
             // the weekly check speaks up only about a newer version, and not one the user skipped
             if (!isNewer || release.tag.compare(ini.readString("EmuLoaderRL", "SkipUpdateVersion"), Qt::CaseInsensitive) == 0) return;
         }
-        whenNothingShown([this, manual, isNewer, answer, release, why, running] {
-            const QString product = QStringLiteral(EL_PRODUCT_NAME);
-            if (!isNewer) {
-                if (answer == UpdateCheck::Answer::Release)
-                    QMessageBox::information(this, tr("Check for Updates"),
-                                             tr("You have the latest version: %1 %2.").arg(product, running));
-                else if (answer == UpdateCheck::Answer::NoneYet)
-                    QMessageBox::information(this, tr("Check for Updates"),
-                                             tr("No release of %1 has been published yet. You have %2.").arg(product, running));
-                else
-                    QMessageBox::warning(this, tr("Check for Updates"),
-                                         tr("EmuLoader couldn't check for updates: %1.").arg(why) + "\n\n" +
-                                             tr("Check the internet connection and try again later."));
-                return;
-            }
-            // the offer: the versions, what's new, and the ways to get it
-            const bool install = canInstall(release);
-            QDialog box(this);
-            box.setObjectName("UpdateAvailable");
-            box.setWindowTitle(tr("Update Available"));
-            auto* lay = new QVBoxLayout(&box);
-            auto* head = new QLabel(tr("%1 %2 is available. You have %3.").arg(product, shownVersion(release.tag), running));
-            QFont hf = head->font();
-            hf.setBold(true);
-            hf.setPointSizeF(hf.pointSizeF() * 1.15);
-            head->setFont(hf);
-            lay->addWidget(head);
-            if (!release.notes.trimmed().isEmpty()) {
-                lay->addWidget(new QLabel(tr("What's new:")));
-                auto* notes = new QTextBrowser;
-                notes->setObjectName("UpdateNotes");
-                notes->setOpenExternalLinks(true);
-                notes->setMarkdown(release.notes);
-                notes->setMinimumSize(560, 240);
-                lay->addWidget(notes, 1);
-            }
-            QString info = install ? tr("Install Update downloads the new version and installs it, then restarts EmuLoader. "
-                                        "Your settings, games lists and favorites stay as they are, and this version is kept "
-                                        "in the previous-version folder.") + "\n\n" +
-                                         tr("Download It Myself opens the release's page, with the zip.")
-                                   : tr("Download It Myself opens the release's page, with the download.");
-            if (!manual) info += "\n\n" + tr("Turn Off stops the weekly check. It can be turned on again in Settings > General.");
-            auto* infoLabel = new QLabel(info);
-            infoLabel->setWordWrap(true);
-            lay->addWidget(infoLabel);
-            auto* buttons = new QDialogButtonBox;
-            enum Choice { None, Install, Page, Skip, Later, Off };
-            auto choice = std::make_shared<Choice>(Later);
-            auto add = [&](const QString& text, const char* name, Choice c, QDialogButtonBox::ButtonRole role) {
-                QPushButton* b = buttons->addButton(text, role);
-                b->setObjectName(name);
-                connect(b, &QPushButton::clicked, &box, [&box, choice, c] {
-                    *choice = c;
-                    box.accept();
-                });
-                return b;
-            };
-            QPushButton* first = nullptr;
-            if (install) first = add(tr("Install Update"), "UpdateInstall", Install, QDialogButtonBox::AcceptRole);
-            QPushButton* page = add(tr("Download It Myself"), "UpdateDownloadMyself", Page, QDialogButtonBox::AcceptRole);
-            add(tr("Skip This Version"), "UpdateSkip", Skip, QDialogButtonBox::ActionRole);
-            add(tr("Remind Me Later"), "UpdateLater", Later, QDialogButtonBox::RejectRole);
-            if (!manual) add(tr("Turn Off"), "UpdateTurnOff", Off, QDialogButtonBox::DestructiveRole);
-            (first ? first : page)->setDefault(true);
-            lay->addWidget(buttons);
-            box.exec(); // (Esc or the window's X: Remind Me Later)
-            WinIni& ini = fe_.ini();
-            switch (*choice) {
-            case Install: installUpdate(release); break;
-            case Page:
-                QDesktopServices::openUrl(QUrl(release.page.isEmpty() ? QString::fromLatin1(kReleasesPage) : release.page));
-                break;
-            case Skip:
-                ini.writeString("EmuLoaderRL", "SkipUpdateVersion", release.tag);
-                fe_.saveIni();
-                break;
-            case Off:
-                ini.writeInteger("EmuLoaderRL", "CheckForUpdates", 0);
-                fe_.saveIni();
-                break;
-            default: break;
-            }
+        auto show = [this, manual, isNewer, answer, why, running](const UpdateCheck::Release& release) {
+            whenNothingShown([this, manual, isNewer, answer, release, why, running] {
+                const QString product = QStringLiteral(EL_PRODUCT_NAME);
+                if (!isNewer) {
+                    if (answer == UpdateCheck::Answer::Release)
+                        QMessageBox::information(this, tr("Check for Updates"),
+                                                 tr("You have the latest version: %1 %2.").arg(product, running));
+                    else if (answer == UpdateCheck::Answer::NoneYet)
+                        QMessageBox::information(this, tr("Check for Updates"),
+                                                 tr("No release of %1 has been published yet. You have %2.").arg(product, running));
+                    else
+                        QMessageBox::warning(this, tr("Check for Updates"),
+                                             tr("EmuLoader couldn't check for updates: %1.").arg(why) + "\n\n" +
+                                                 tr("Check the internet connection and try again later."));
+                    return;
+                }
+                // the offer: the versions, what's new, and the ways to get it
+                const bool install = canInstall(release);
+                QDialog box(this);
+                box.setObjectName("UpdateAvailable");
+                box.setWindowTitle(tr("Update Available"));
+                auto* lay = new QVBoxLayout(&box);
+                auto* head = new QLabel(tr("%1 %2 is available. You have %3.").arg(product, shownVersion(release.tag), running));
+                QFont hf = head->font();
+                hf.setBold(true);
+                hf.setPointSizeF(hf.pointSizeF() * 1.15);
+                head->setFont(hf);
+                lay->addWidget(head);
+                if (!release.notes.trimmed().isEmpty()) {
+                    lay->addWidget(new QLabel(tr("What's new:")));
+                    auto* notes = new QTextBrowser;
+                    notes->setObjectName("UpdateNotes");
+                    notes->setOpenExternalLinks(true);
+                    QFont nf = notes->font(); // (larger than the window's text: it's there to be read)
+                    nf.setPointSizeF(nf.pointSizeF() * 1.2);
+                    notes->setFont(nf);
+                    notes->document()->setDefaultFont(nf);
+                    notes->setMarkdown(release.notes);
+                    notes->setMinimumSize(560, 240);
+                    lay->addWidget(notes, 1);
+                }
+                QString info = install ? tr("Install Update downloads the new version and installs it, then restarts EmuLoader. "
+                                            "Your settings, games lists and favorites stay as they are, and this version is kept "
+                                            "in the previous-version folder.") + "\n\n" +
+                                             tr("Download It Myself opens the release's page, with the zip.")
+                                       : tr("Download It Myself opens the release's page, with the download.");
+                if (!manual) info += "\n\n" + tr("Turn Off stops the weekly check. It can be turned on again in Settings > General.");
+                auto* infoLabel = new QLabel(info);
+                infoLabel->setWordWrap(true);
+                lay->addWidget(infoLabel);
+                auto* buttons = new QDialogButtonBox;
+                enum Choice { None, Install, Page, Skip, Later, Off };
+                auto choice = std::make_shared<Choice>(Later);
+                auto add = [&](const QString& text, const char* name, Choice c, QDialogButtonBox::ButtonRole role) {
+                    QPushButton* b = buttons->addButton(text, role);
+                    b->setObjectName(name);
+                    connect(b, &QPushButton::clicked, &box, [&box, choice, c] {
+                        *choice = c;
+                        box.accept();
+                    });
+                    return b;
+                };
+                QPushButton* first = nullptr;
+                if (install) first = add(tr("Install Update"), "UpdateInstall", Install, QDialogButtonBox::AcceptRole);
+                QPushButton* page = add(tr("Download It Myself"), "UpdateDownloadMyself", Page, QDialogButtonBox::AcceptRole);
+                add(tr("Skip This Version"), "UpdateSkip", Skip, QDialogButtonBox::ActionRole);
+                add(tr("Remind Me Later"), "UpdateLater", Later, QDialogButtonBox::RejectRole);
+                if (!manual) add(tr("Turn Off"), "UpdateTurnOff", Off, QDialogButtonBox::DestructiveRole);
+                (first ? first : page)->setDefault(true);
+                lay->addWidget(buttons);
+                // room for the notes: a good part of the screen, and it can be made larger
+                if (box.findChild<QTextBrowser*>("UpdateNotes")) {
+                    box.setSizeGripEnabled(true);
+                    const QRect room = screen() ? screen()->availableGeometry() : QRect(0, 0, 1024, 768);
+                    box.resize(box.sizeHint().expandedTo(QSize(900, 680)).boundedTo(room.size() * 9 / 10));
+                }
+                box.exec(); // (Esc or the window's X: Remind Me Later)
+                WinIni& settings = fe_.ini();
+                switch (*choice) {
+                case Install: installUpdate(release); break;
+                case Page:
+                    QDesktopServices::openUrl(QUrl(release.page.isEmpty() ? QString::fromLatin1(kReleasesPage) : release.page));
+                    break;
+                case Skip:
+                    settings.writeString("EmuLoaderRL", "SkipUpdateVersion", release.tag);
+                    fe_.saveIni();
+                    break;
+                case Off:
+                    settings.writeInteger("EmuLoaderRL", "CheckForUpdates", 0);
+                    fe_.saveIni();
+                    break;
+                default: break;
+                }
+            });
+        };
+        // what's new in EmuLoader's language, when it has been translated (else in English)
+        const QString translated = isNewer ? UpdateCheck::notesUrl(release.tag, installedLanguage()) : QString();
+        if (translated.isEmpty()) return show(release);
+        updateChecking_ = true;
+        fetchUpdateInfo(translated, this, [this, release, show](const FetchResult& n) mutable {
+            updateChecking_ = false;
+            const QString text = QString::fromUtf8(n.body).trimmed();
+            DiagnosticLog::write("update", QString("What's new in %1: status %2").arg(installedLanguage()).arg(n.status));
+            if (n.status == 200 && !text.isEmpty()) release.notes = text;
+            show(release);
         });
     });
 }
@@ -282,6 +309,8 @@ void MainWindow::installUpdate(const UpdateCheck::Release& release) {
     progress->setAutoClose(false);
     progress->setAutoReset(false);
     progress->setValue(0);
+    const QString large = QLocale().formattedDataSize(qint64(888.88 * 1024 * 1024)); // (as wide as a size gets)
+    steadyProgress(progress, {tr("Downloading %1 %2... %3 of %4").arg(QStringLiteral(EL_PRODUCT_NAME), version, large, large)});
     progress->show();
     auto stop = std::make_shared<std::atomic_bool>(false);
     connect(progress, &QProgressDialog::canceled, this, [stop] { *stop = true; });
@@ -298,7 +327,7 @@ void MainWindow::installUpdate(const UpdateCheck::Release& release) {
                                                 loc.formattedDataSize(p.received), loc.formattedDataSize(total)));
             }
         },
-        [this, progress, stop, release, zip, work, programDir, version, cantInstall](const QString& error) {
+        [this, progress, stop, release, zip, work, programDir, version, large, cantInstall](const QString& error) {
             progress->deleteLater();
             if (*stop) { // Cancel: nothing changed, nothing to say
                 DiagnosticLog::write("update", "Install Update: download stopped");
@@ -326,6 +355,8 @@ void MainWindow::installUpdate(const UpdateCheck::Release& release) {
             busy->setAutoClose(false);
             busy->setAutoReset(false);
             busy->setWindowFlag(Qt::WindowCloseButtonHint, false);
+            steadyProgress(busy, {tr("Installing %1 %2... unpacking file %3 of %4").arg(QStringLiteral(EL_PRODUCT_NAME), version, "8888", "8888"),
+                                  tr("Downloading %1 %2... %3 of %4").arg(QStringLiteral(EL_PRODUCT_NAME), version, large, large)}); // (as wide as the download's)
             busy->show();
             const QString unpacked = QDir(work).filePath("files");
             const QString about =

@@ -64,7 +64,7 @@ private:
     QGroupBox* panelsBox_ = nullptr;       // (settingsLayout) "Panels of Dual, Layout 1"
     QLabel* inUse_ = nullptr;               // (settingsLayout) "In use: Single"
     QCheckBox* include_ = nullptr;          // (settingsLayout) the selected layout in the < > buttons
-    QCheckBox* useConsComp_ = nullptr;      // (settingsLayout) in place of the group box's own check box
+    QCheckBox* useConsoleComputer_ = nullptr;      // (settingsLayout) in place of the group box's own check box
     bool filling_ = false;
 };
 

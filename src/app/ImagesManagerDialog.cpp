@@ -5,6 +5,7 @@
 #include "ProgressWindow.h"
 #include "RecycleBin.h"
 #include "TextFile.h"
+#include "FileOps.h"
 #include "VclRuntime.h"
 #include "WinIni.h"
 #include "ElWidgets.h"
@@ -21,6 +22,7 @@
 #include <QElapsedTimer>
 #include <QFileDialog>
 #include <QFileInfo>
+#include <QSaveFile>
 #include <QHeaderView>
 #include <QImageReader>
 #include <QInputDialog>
@@ -684,10 +686,10 @@ QSet<QString> ImagesManagerDialog::usedNames(int c) const {
 // arcade\el_mamu_exclude.ini: icon file names, one per line
 QStringList ImagesManagerDialog::excluded() const {
     QStringList out;
-    QFile f(s_.excludeFile);
-    if (f.open(QFile::ReadOnly))
-        for (const QByteArray& l : f.readAll().split('\n'))
-            if (QString n = QString::fromUtf8(l).trimmed(); !n.isEmpty()) out << n;
+    QString text; // (read as it's written: ANSI, or UTF-8 when a name needs it)
+    if (readTextFile(s_.excludeFile, text))
+        for (const QString& line : text.split('\n'))
+            if (QString n = line.trimmed(); !n.isEmpty()) out << n;
     return out;
 }
 
@@ -729,8 +731,8 @@ void ImagesManagerDialog::editExcluded() {
     lay->addLayout(buttons);
     if (d.exec() != QDialog::Accepted) return;
     QStringList list;
-    for (const QString& l : edit->toPlainText().split('\n'))
-        if (!l.trimmed().isEmpty()) list << l.trimmed();
+    for (const QString& line : edit->toPlainText().split('\n'))
+        if (!line.trimmed().isEmpty()) list << line.trimmed();
     setExcluded(list);
 }
 
@@ -1185,8 +1187,8 @@ void ImagesManagerDialog::renameFile() {
 }
 
 bool ImagesManagerDialog::doRename(QStandardItem* it, QString name) {
-    static const QRegularExpression bad(R"([/\\*?<>|:;"])");
-    name.remove(bad);
+    name = cleanFileName(name); // (nothing that leads to another folder)
+    if (name.isEmpty()) return false;
     const QString entry = it->data(EntryRole).toString();
     const QString path = it->data(FileRole).toString();
     const QFileInfo fi(entry.isEmpty() ? path : entry);
@@ -1216,16 +1218,13 @@ bool ImagesManagerDialog::doRename(QStandardItem* it, QString name) {
         return true;
     }
     QString to = fi.dir().filePath(name);
-    if (QFileInfo::exists(to) && name.compare(fi.fileName(), Qt::CaseInsensitive) != 0) {
+    if (QFileInfo::exists(to) && !sameFile(path, to)) { // (the same file: only its capitals change)
         if (QMessageBox::question(this, tr("Rename File"), tr("%1 already exists. Replace it?").arg(QDir::toNativeSeparators(to))) !=
             QMessageBox::Yes)
             return false;
         if (moveToRecycleBin({to}, this).isEmpty()) return false;
     }
-    bool done = name.compare(fi.fileName(), Qt::CaseInsensitive) == 0
-                    ? QFile::rename(path, path + ".tmp") && QFile::rename(path + ".tmp", to)
-                    : QFile::rename(path, to);
-    if (!done) {
+    if (!eld::renameFile(path, to)) { // (the file keeps its name)
         QMessageBox::warning(this, tr("Rename File"),
                              tr("The file could not be renamed. Make sure it isn't being used by another program."));
         return false;
@@ -1240,12 +1239,52 @@ bool ImagesManagerDialog::doRename(QStandardItem* it, QString name) {
 
 // PopupMoveSelectedToFolderClick: a zipped picture is unpacked there and taken out of its zip
 void ImagesManagerDialog::moveFiles() {
-    QList<QStandardItem*> sel = selectedFiles();
-    if (sel.isEmpty()) return;
+    if (selectedFiles().isEmpty()) return;
     QString dir = QFileDialog::getExistingDirectory(this, tr("Move Selected Files To Folder"));
-    if (dir.isEmpty()) return;
+    if (!dir.isEmpty()) moveFilesTo(dir);
+}
+
+// A file already in that folder stays where it is (it used to be deleted as the file in the way);
+// files with the same names there are asked about once, and go to the Recycle Bin when replaced.
+int ImagesManagerDialog::moveFilesTo(const QString& dir) {
+    QList<QStandardItem*> sel = selectedFiles();
+    if (sel.isEmpty() || dir.isEmpty()) return 0;
+    auto target = [&dir](const QStandardItem* it) {
+        const QString entry = it->data(EntryRole).toString();
+        return QDir(dir).filePath(QFileInfo(entry.isEmpty() ? it->data(FileRole).toString() : entry).fileName());
+    };
+    auto alreadyThere = [&target](const QStandardItem* it) {
+        return it->data(EntryRole).toString().isEmpty() && sameFile(it->data(FileRole).toString(), target(it));
+    };
+    int there = 0, inTheWay = 0;
+    for (const QStandardItem* it : sel) {
+        if (alreadyThere(it)) ++there;
+        else if (QFileInfo::exists(target(it))) ++inTheWay;
+    }
+    if (there == sel.size()) {
+        QMessageBox box(QMessageBox::Information, windowTitle(),
+                        tr("The selected files are already in %1.").arg(QDir::toNativeSeparators(dir)), QMessageBox::Ok, this);
+        box.setObjectName("MoveFilesAlreadyThereMessage");
+        box.exec();
+        return 0;
+    }
+    bool replace = false;
+    if (inTheWay) {
+        QMessageBox box(QMessageBox::Question, windowTitle(),
+                        trp("%1 files with the same names are already in that folder. Replace them?",
+                            "%1 file with the same name is already in that folder. Replace it?", inTheWay)
+                            .arg(QLocale().toString(inTheWay)),
+                        QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel, this);
+        box.setInformativeText(tr("Yes: the files there go to the Recycle Bin.\nNo: only the other files are moved."));
+        box.setDefaultButton(QMessageBox::No);
+        box.setObjectName("MoveFilesReplaceMessage");
+        const int answer = box.exec();
+        if (answer != QMessageBox::Yes && answer != QMessageBox::No) return 0;
+        replace = answer == QMessageBox::Yes;
+    }
     int n = 0, inSevenZip = 0;
     QList<QStandardItem*> moved;
+    QSet<QString> placed; // (two selected files with one name: the second stays where it is)
     std::unique_ptr<ProgressWindow> win;
     if (sel.size() > 30) {
         win = std::make_unique<ProgressWindow>(windowTitle(), this);
@@ -1263,21 +1302,23 @@ void ImagesManagerDialog::moveFiles() {
             ++inSevenZip; // (read only)
             continue;
         }
+        const QString to = target(it);
+        if (alreadyThere(it) || placed.contains(to.toLower())) continue;
+        if (QFileInfo::exists(to) && (!replace || moveToRecycleBin({to}, this).isEmpty())) continue;
         if (!entry.isEmpty()) {
             ZipArchive za;
             QByteArray data;
             if (za.open(from)) data = za.read(it->data(StoredRole).toString());
             za.close();
-            QFile out(QDir(dir).filePath(QFileInfo(entry).fileName()));
-            if (data.isEmpty() || !out.open(QFile::WriteOnly) || out.write(data) != data.size()) continue;
+            QSaveFile out(to); // (whole, or not there at all)
+            if (data.isEmpty() || !out.open(QFile::WriteOnly) || out.write(data) != data.size() || !out.commit()) continue;
             ZipEditor& ed = edits_[from];
             if (ed.zip().isEmpty()) ed = ZipEditor(from);
             ed.remove(it->data(StoredRole).toString());
-        } else {
-            QString to = QDir(dir).filePath(QFileInfo(from).fileName());
-            if (QFileInfo::exists(to)) QFile::remove(to);
-            if (!QFile::rename(from, to) && !(QFile::copy(from, to) && QFile::remove(from))) continue;
+        } else if (!placeFile(from, to, true)) {
+            continue;
         }
+        placed.insert(to.toLower());
         moved << it;
         ++n;
     }
@@ -1289,6 +1330,7 @@ void ImagesManagerDialog::moveFiles() {
     showPreview({});
     updateLabels();
     sevenZipReadOnly(inSevenZip);
+    return n;
 }
 
 // PopupNotUsedUpdateIconInfo*Click (the files; a zip's pictures stay as listed)

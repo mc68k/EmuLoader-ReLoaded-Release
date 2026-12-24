@@ -73,7 +73,7 @@ void MiscFiltersDialog::show(const MiscFilters& f) {
     set(ui_->DeviceROMs, f.deviceRoms);
     set(ui_->GamesROMs, f.gameRoms);
     set(ui_->AudioType, f.audio);
-    set(ui_->InterfaceType, f.interface);
+    set(ui_->InterfaceType, f.interfaceType);
     set(ui_->ScreenOrientation, f.orientation);
     set(ui_->SaveState, f.saveState);
     set(ui_->SpecialList, f.specialList);
@@ -102,7 +102,7 @@ MiscFilters MiscFiltersDialog::values() const {
     f.deviceRoms = ui_->DeviceROMs->currentIndex();
     f.gameRoms = ui_->GamesROMs->currentIndex();
     f.audio = ui_->AudioType->currentIndex();
-    f.interface = ui_->InterfaceType->currentIndex();
+    f.interfaceType = ui_->InterfaceType->currentIndex();
     f.orientation = ui_->ScreenOrientation->currentIndex();
     f.saveState = ui_->SaveState->currentIndex();
     f.specialList = ui_->SpecialList->currentIndex();

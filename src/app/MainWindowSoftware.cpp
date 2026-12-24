@@ -21,16 +21,16 @@
 
 namespace eld {
 
-QString MainWindow::softwareFolder() const { return SoftwareLists::gamesFolder(fe_.userDir(), Frontend::fileBase(sys_)); }
+QString MainWindow::softwareFolder() const { return SoftwareLists::gamesFolder(fe_.userDir(), Frontend::fileBase(emulator_)); }
 
 QString MainWindow::requirementFile() const {
-    return SoftwareLists::requirementFile(fe_.gamesFolder(), Frontend::fileBase(sys_));
+    return SoftwareLists::requirementFile(fe_.gamesFolder(), Frontend::fileBase(emulator_));
 }
 
-QString MainWindow::machinesUsedFile() const { return SoftwareLists::machinesFile(fe_.userDir(), Frontend::fileBase(sys_)); }
+QString MainWindow::machinesUsedFile() const { return SoftwareLists::machinesFile(fe_.userDir(), Frontend::fileBase(emulator_)); }
 
 QString MainWindow::softwareExcludeFile() const {
-    return SoftwareLists::excludeFile(fe_.userDir(), Frontend::fileBase(sys_));
+    return SoftwareLists::excludeFile(fe_.userDir(), Frontend::fileBase(emulator_));
 }
 
 // The software lists MAME's machines run (their <softwarelist> in -listxml), by name.
@@ -56,23 +56,23 @@ QVector<MameGame> MainWindow::machinesFor(const QString& list) const {
 // they are; overwrite mode (2) makes them all again. False when it was canceled.
 bool MainWindow::makeSoftwareLists(ProgressWindow& win, int mode, const ElDatabase& machines) {
     const QString folder = softwareFolder();
-    const QString hash = SoftwareLists::hashFolder(fe_.mameIniPath(sys_), fe_.mameFolder(sys_));
+    const QString hash = SoftwareLists::hashFolder(fe_.mameIniPath(emulator_), fe_.mameFolder(emulator_));
     const QStringList excluded = SoftwareLists::excluded(softwareExcludeFile());
     SoftwareLists::Requirements req;
     if (mode == 2) {
-        for (const QString& l : SoftwareLists::made(folder)) SoftwareLists::remove(folder, l);
+        for (const QString& list : SoftwareLists::made(folder)) SoftwareLists::remove(folder, list);
         QFile::remove(requirementFile());
     } else {
         req.load(requirementFile());
     }
     win.step(tr("Checking the software lists..."));
     QStringList todo;
-    for (const QString& l : softwareListNames(machines)) {
-        if (excluded.contains(l)) continue;
-        const QString xml = QDir(hash).filePath(l + ".xml");
+    for (const QString& list : softwareListNames(machines)) {
+        if (excluded.contains(list)) continue;
+        const QString xml = QDir(hash).filePath(list + ".xml");
         if (!QFileInfo::exists(xml)) continue; // no list for it in MAME's hash folder
-        if (mode == 1 && SoftwareLists::upToDate(xml, folder, l)) continue;
-        todo << l;
+        if (mode == 1 && SoftwareLists::upToDate(xml, folder, list)) continue;
+        todo << list;
         if (win.canceled()) return false;
     }
     const QLocale loc;
@@ -86,32 +86,32 @@ bool MainWindow::makeSoftwareLists(ProgressWindow& win, int mode, const ElDataba
         }
         win.setProgress(i, tr("Software list %1 / %2: %3").arg(loc.toString(i + 1), loc.toString(int(todo.size())), todo[i]));
         QString err;
-        if (!SoftwareLists::create(QDir(hash).filePath(todo[i] + ".xml"), todo[i], folder, sys_ == SystemId::HBMAME, req, &err))
+        if (!SoftwareLists::create(QDir(hash).filePath(todo[i] + ".xml"), todo[i], folder, emulator_ == SystemId::HBMAME, req, &err))
             errors << err;
     }
     req.save(requirementFile());
     if (!errors.isEmpty())
-        QMessageBox::warning(&win, tr("Create %1 Software Games List").arg(Frontend::section(sys_)),
+        QMessageBox::warning(&win, tr("Create %1 Software Games List").arg(Frontend::section(emulator_)),
                              tr("These software lists could not be read:") + "\n\n" + errors.mid(0, 10).join("\n"));
     return done;
 }
 
 // The software list games' quick scan: roms\<list>\<name>.zip (.7z, or a folder for CHDs).
 void MainWindow::scanSoftware(QVector<MameGame>& games) {
-    SoftwareLists::quickScan(games, fe_.romFolders(sys_));
-    SoftwareLists::saveStatus(softwareFolder(), games, sys_ == SystemId::HBMAME);
+    SoftwareLists::quickScan(games, fe_.romFolders(emulator_));
+    SoftwareLists::saveStatus(softwareFolder(), games, emulator_ == SystemId::HBMAME);
 }
 
 // Menu Options > MAME/Arcade > Create MAME Software List Games (MenuCreateMAMESoftwareListGamesClick).
 void MainWindow::createSoftwareListGames() {
-    const QString title = tr("Create %1 Software Games List").arg(Frontend::section(sys_));
+    const QString title = tr("Create %1 Software Games List").arg(Frontend::section(emulator_));
     if (softwareListNames(db_).isEmpty()) {
         QMessageBox::information(this, title,
                                  tr("The games list has no machines that run software lists. Create the games list "
                                     "first (Menu Options > MAME/Arcade > Create Arcade Games List)."));
         return;
     }
-    const QString hash = SoftwareLists::hashFolder(fe_.mameIniPath(sys_), fe_.mameFolder(sys_));
+    const QString hash = SoftwareLists::hashFolder(fe_.mameIniPath(emulator_), fe_.mameFolder(emulator_));
     if (!QFileInfo(hash).isDir()) {
         QMessageBox::warning(this, title,
                              tr("MAME's hash folder was not found:\n%1\n\nIt holds the software lists (hashpath in mame.ini).")
@@ -197,7 +197,7 @@ QString MainWindow::selectMachine(const MameGame& g, bool showSingle) {
 // CustomParam_ReadFile for a software list game: custom_params\mame\<list>\<game>.txt, its
 // parent's, the list's own (<list>\<list>.txt), else the machine's (<machine>.txt).
 QString MainWindow::softwareCustomFile(const MameGame& g, const QString& machine) const {
-    const QDir d(CustomParams::folder(fe_.userDir(), Frontend::fileBase(sys_)));
+    const QDir d(CustomParams::folder(fe_.userDir(), Frontend::fileBase(emulator_)));
     const QDir sub(d.filePath(g.softwareList));
     for (const QString& n : {g.name, g.cloneOf, g.softwareList})
         if (!n.isEmpty() && QFileInfo::exists(sub.filePath(n + ".txt"))) return sub.filePath(n + ".txt");
@@ -213,7 +213,7 @@ QStringList MainWindow::softwareArgs(const MameGame& g) {
     QString machine = filter_->machinePanel() && !panelMachine_.isEmpty() ? panelMachine_
                                                                            : SoftwareLists::lastMachine(machinesUsedFile(), g.softwareList);
     QString params;
-    if (sys_ == SystemId::MAME) {
+    if (emulator_ == SystemId::MAME) {
         const QString file = softwareCustomFile(g, machine);
         if (!file.isEmpty()) params = CustomParams::read(file);
     }

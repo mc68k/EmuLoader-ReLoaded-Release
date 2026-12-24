@@ -192,7 +192,7 @@ void MainWindow::setupProblemsButton() {
     b->setToolTip(tr("MAME Problems: what MAME reported about the game just played"));
     connect(b, &QPushButton::clicked, this, [this, b] {
         b->setProperty("elSeen", true);
-        problemsIcon();
+        updateProblemsIcon();
         if (problemsShow_) problemsShow_();
     });
     auto* menu = new QMenu(b);
@@ -206,10 +206,10 @@ void MainWindow::setupProblemsButton() {
 }
 
 // Its picture: in color, or in gray once seen (and every other step of the flash)
-void MainWindow::problemsIcon(bool flashGray) {
+void MainWindow::updateProblemsIcon(bool flashGray) {
     auto* b = ui_->ToolBarButtons->findChild<ElButton*>("ButtonMameProblems");
     if (!b) return;
-    const QIcon color = toolbarIcon("msgbox_icons/error.ico", false, -1);
+    const QIcon color = toolBarIcon("msgbox_icons/error.ico", false, -1);
     b->setIcon(flashGray || b->property("elSeen").toBool() ? grayIcon(color) : color);
 }
 
@@ -232,8 +232,8 @@ void MainWindow::noteGameWarnings(const QString& title, const QString& name, con
         status->installEventFilter(link);
     }
     int lines = 0;
-    for (const QString& l : attempt.message.split('\n'))
-        if (!l.trimmed().isEmpty()) ++lines;
+    for (const QString& line : attempt.message.split('\n'))
+        if (!line.trimmed().isEmpty()) ++lines;
     const QString game = title.isEmpty() ? name : title;
     link->note = trp("%1: %2 reported %3 problems. Click here to see them.", "%1: %2 reported %3 problem. Click here to see it.", lines)
                       .arg(game, attempt.emulator)
@@ -250,8 +250,8 @@ void MainWindow::noteGameWarnings(const QString& title, const QString& name, con
     const bool again = b->property("elActive").toBool() && b->property("elNote").toString() == link->note;
     problemsShow_ = link->show;
     b->setProperty("elNote", link->note);
-    // (the note's first sentence: up to ". ", or a Japanese or Chinese full stop)
-    static const QRegularExpression sentenceEnd("\\.\\s|\u3002");
+    // (the note's first sentence: up to ". ", or a Japanese, Chinese or Armenian full stop)
+    static const QRegularExpression sentenceEnd("\\.\\s|\u3002|\u0589");
     const QRegularExpressionMatch end = sentenceEnd.match(link->note);
     const QString first = end.hasMatch() ? link->note.left(end.capturedStart()) + end.captured().trimmed() : link->note;
     b->setToolTip(first + "\n" + tr("Click to see what %1 reported; right-click to dismiss.").arg(attempt.emulator));
@@ -259,12 +259,12 @@ void MainWindow::noteGameWarnings(const QString& title, const QString& name, con
     b->setProperty("elActive", true);
     b->setProperty("elSeen", false);
     setToolOrder(toolOrder_, false);
-    problemsIcon();
+    updateProblemsIcon();
     auto* flash = new QTimer(b);
     auto step = std::make_shared<int>(0);
     connect(flash, &QTimer::timeout, this, [this, flash, step] {
         ++*step;
-        problemsIcon(*step % 2 == 1);
+        updateProblemsIcon(*step % 2 == 1);
         if (*step >= 6) flash->deleteLater(); // three times gray and back
     });
     flash->start(330);

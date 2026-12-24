@@ -115,16 +115,7 @@ void showListChanges(QWidget* parent, const QString& scanName, QVector<ListChang
 }
 } // namespace
 
-QString MainWindow::auditFile() const { return RomAudit::file(fe_.gamesFolder(), Frontend::fileBase(sys_)); }
-
-// The guide, at one of its sections
-void MainWindow::openGuide(const QString& anchor) {
-    const QString path = QDir(programFolder()).filePath("EmuLoader-ReLoaded-Guide.html");
-    if (!QFileInfo::exists(path)) return;
-    QUrl url = QUrl::fromLocalFile(path);
-    url.setFragment(anchor);
-    QDesktopServices::openUrl(url);
-}
+QString MainWindow::auditFile() const { return RomAudit::file(fe_.gamesFolder(), Frontend::fileBase(emulator_)); }
 
 // Scan Games (Audit ROMs)...: the window, then the scan it says
 void MainWindow::openScanGames() {
@@ -132,7 +123,7 @@ void MainWindow::openScanGames() {
     ScanGamesDialog::Input in;
     in.fe = &fe_;
     in.softwareLists = db_.softwareCount() > 0 && PreferencesDialog::consoleComputerSupport(fe_); // listed, so scanned
-    for (int i = 0; i < 5; ++i) in.counts[i] = int(scanRows(i).size());
+    for (int i = 0; i < 5; ++i) in.counts[i] = int(scanRows(ScanGamesDialog::Which(i)).size());
     ScanGamesDialog dlg(in, this);
     if (dlg.exec() != QDialog::Accepted) return;
     fe_.saveIni();
@@ -143,10 +134,10 @@ void MainWindow::openScanGames() {
 // or the scan was canceled
 bool MainWindow::runVerify(const QStringList& args, QString& output, ProgressWindow& win, int done, const QString& count) {
     QProcess p;
-    p.setWorkingDirectory(fe_.mameFolder(sys_));
+    p.setWorkingDirectory(fe_.mameFolder(emulator_));
     p.setProcessChannelMode(QProcess::MergedChannels);
     commandPromptBox(&p, fe_.ini().readBool("Configuration", "HideDOSBoxEmuVersionCreateGames", true), true);
-    const QString exe = fe_.emulatorFile(sys_);
+    const QString exe = fe_.emulatorFile(emulator_);
     p.start(exe, args);
     if (!p.waitForStarted()) {
         DiagnosticLog::write("error", "Could not start " + QDir::toNativeSeparators(exe) + ": " + p.errorString());
@@ -164,7 +155,7 @@ bool MainWindow::runVerify(const QStringList& args, QString& output, ProgressWin
         }
     }
     out += p.readAll();
-    output = QString::fromLocal8Bit(out);
+    output = decodeUtf8OrLocal(out); // (MAME writes UTF-8: a ROM folder with an accent in its name)
     return true;
 }
 
@@ -181,7 +172,7 @@ bool MainWindow::runAudit(const QVector<int>& rows, bool samples, RomAudit::Resu
         if (g.isSoftware()) software[g.softwareList] << g.name;
         else arcade << g.name;
     }
-    const QHash<QString, QString> samplesOf = samples ? ElDatabase::loadSamples(fe_.samplesFile(sys_)) : QHash<QString, QString>();
+    const QHash<QString, QString> samplesOf = samples ? ElDatabase::loadSamples(fe_.samplesFile(emulator_)) : QHash<QString, QString>();
     QStringList withSamples;
     if (samples)
         for (const QString& n : arcade)
@@ -191,7 +182,7 @@ bool MainWindow::runAudit(const QVector<int>& rows, bool samples, RomAudit::Resu
     auto count = [&] { return tr("Checked %1 / %2").arg(loc.toString(done), loc.toString(total)); };
     constexpr int batch = 200; // names per command line (well under Windows' limit)
 
-    win.step(tr("%1 is checking the sets (-verifyroms)...").arg(Frontend::section(sys_)), total);
+    win.step(tr("%1 is checking the sets (-verifyroms)...").arg(Frontend::section(emulator_)), total);
     for (int i = 0; i < arcade.size(); i += batch) {
         const QStringList names = arcade.mid(i, batch);
         QString text;
@@ -210,7 +201,7 @@ bool MainWindow::runAudit(const QVector<int>& rows, bool samples, RomAudit::Resu
         win.setProgress(done, count());
     }
     for (auto it = software.cbegin(); it != software.cend(); ++it) {
-        win.step(tr("%1 is checking the software list %2 (-verifysoftlist)...").arg(Frontend::section(sys_), it.key()), total);
+        win.step(tr("%1 is checking the software list %2 (-verifysoftlist)...").arg(Frontend::section(emulator_), it.key()), total);
         QString text;
         if (!runVerify(RomAudit::verifySoftListArgs(it.key()), text, win, done, count())) { canceled = win.canceled(); return canceled; }
         const RomAudit::Results got = RomAudit::parseRoms(text);
@@ -226,7 +217,7 @@ bool MainWindow::runAudit(const QVector<int>& rows, bool samples, RomAudit::Resu
         done += int(it.value().size());
         win.setProgress(done, count());
     }
-    if (!withSamples.isEmpty()) win.step(tr("%1 is checking the audio samples (-verifysamples)...").arg(Frontend::section(sys_)), total);
+    if (!withSamples.isEmpty()) win.step(tr("%1 is checking the audio samples (-verifysamples)...").arg(Frontend::section(emulator_)), total);
     RomAudit::Results sampleResults;
     for (int i = 0; i < withSamples.size(); i += batch) {
         const QStringList names = withSamples.mid(i, batch);
@@ -251,7 +242,7 @@ bool MainWindow::runAudit(const QVector<int>& rows, bool samples, RomAudit::Resu
 // The disks MAME didn't find that are there all the same: why MAME can't use them (ChdCheck).
 // A delta CHD's parent is looked for among every CHD in the ROM folders, read once.
 void MainWindow::checkChds(RomAudit::Results& results) {
-    const QStringList folders = fe_.romFolders(sys_);
+    const QStringList folders = fe_.romFolders(emulator_);
     QHash<QString, QString> bySha1;
     bool indexed = false;
     for (auto it = results.begin(); it != results.end(); ++it) {
@@ -283,14 +274,14 @@ void MainWindow::checkChds(RomAudit::Results& results) {
     }
 }
 
-// The games a Scan Games item is for: 0 all, 1 available, 2 missing, 3 missing ROMs/CHDs
-// (incomplete), 4 selected; with Select Scan Mode's Scan MAME Sets
-QVector<int> MainWindow::scanRows(int which) {
+// The games a Scan Games item is for: all, available, missing, incomplete (missing ROMs/CHDs)
+// or selected; with Select Scan Mode's Scan MAME Sets
+QVector<int> MainWindow::scanRows(ScanGamesDialog::Which which) {
     QVector<int> rows;
     const int sets = scanSetsMode();
     const bool console = PreferencesDialog::consoleComputerSupport(fe_);
     QSet<QString> selected;
-    if (which == 4)
+    if (which == ScanGamesDialog::Selected)
         for (const MameGame* g : selectedGames()) selected.insert(g->key());
     for (int r = 0; r < db_.games().size(); ++r) {
         const MameGame& g = db_.games()[r];
@@ -298,11 +289,11 @@ QVector<int> MainWindow::scanRows(int which) {
         if (sets == 2 && !g.isSoftware()) continue;
         if (g.isSoftware() && !console) continue; // not shown, not scanned
         switch (which) {
-        case 1: if (g.setStatus != 0) continue; break;
-        case 2: if (g.setStatus != 2) continue; break;
-        case 3: if (g.setStatus != 1) continue; break;
-        case 4: if (!selected.contains(g.key())) continue; break;
-        default: break;
+        case ScanGamesDialog::Available: if (g.setStatus != 0) continue; break;
+        case ScanGamesDialog::Missing: if (g.setStatus != 2) continue; break;
+        case ScanGamesDialog::Incomplete: if (g.setStatus != 1) continue; break;
+        case ScanGamesDialog::Selected: if (!selected.contains(g.key())) continue; break;
+        case ScanGamesDialog::All: break;
         }
         rows << r;
     }
@@ -313,8 +304,8 @@ int MainWindow::scanSetsMode() { return db_.softwareCount() ? ScanGamesDialog::s
 
 // The games list status saved and shown again after a scan
 void MainWindow::scanDone() {
-    db_.saveStatus(fe_.statusFile(sys_));
-    if (db_.softwareCount()) SoftwareLists::saveStatus(softwareFolder(), db_.games(), sys_ == SystemId::HBMAME);
+    db_.saveStatus(fe_.statusFile(emulator_));
+    if (db_.softwareCount()) SoftwareLists::saveStatus(softwareFolder(), db_.games(), emulator_ == SystemId::HBMAME);
     const QList<const MameGame*> sel = selectedGames();
     const QString current = sel.isEmpty() ? QString() : sel.first()->key();
     QByteArray layout = list_->header()->saveState();
@@ -326,12 +317,12 @@ void MainWindow::scanDone() {
 
 // The scan: all games, available, missing, missing ROMs/CHDs (incomplete) or the selected ones,
 // with the Scan Games window's choices (ScanGames)
-void MainWindow::scanGames(int which) {
+void MainWindow::scanGames(ScanGamesDialog::Which which) {
     const QString title = tr("Scan Games (Audit ROMs)");
     if (db_.games().isEmpty()) return;
     const QVector<int> rows = scanRows(which);
     if (rows.isEmpty()) {
-        QMessageBox::information(this, title, which == 4 ? tr("Select the games to scan first.") : tr("There are no games to scan."));
+        QMessageBox::information(this, title, which == ScanGamesDialog::Selected ? tr("Select the games to scan first.") : tr("There are no games to scan."));
         return;
     }
     const QLocale loc;
@@ -361,8 +352,8 @@ void MainWindow::scanGames(int which) {
         for (int r : rows) before << db_.games()[r].setStatus;
         QVector<ListChange> listChanges;
         QApplication::setOverrideCursor(Qt::WaitCursor);
-        db_.quickScan(fe_.romFolders(sys_), &names);
-        if (!keys.isEmpty()) SoftwareLists::quickScan(db_.games(), fe_.romFolders(sys_), &keys);
+        db_.quickScan(fe_.romFolders(emulator_), &names);
+        if (!keys.isEmpty()) SoftwareLists::quickScan(db_.games(), fe_.romFolders(emulator_), &keys);
         QApplication::restoreOverrideCursor();
         int have = 0, changed = 0;
         for (int i = 0; i < rows.size(); ++i) {
@@ -418,7 +409,7 @@ void MainWindow::scanGames(int which) {
     }
 
     // Full Scan
-    const QString exe = fe_.emulatorFile(sys_);
+    const QString exe = fe_.emulatorFile(emulator_);
     if (exe.isEmpty() || !QFileInfo::exists(exe)) {
         QMessageBox::warning(this, title, tr("Set up MAME first (Menu Options > MAME/Arcade > Emulators Setup)."));
         return;
@@ -545,7 +536,7 @@ void MainWindow::viewScanResults(bool selectedOnly, const RomAudit::Results* sca
     in.only = only;
     in.showNotFound = scan != nullptr;
     in.showSamples = ScanGamesDialog::samples(fe_);
-    in.emulatorVersion = fe_.emulatorVersion(sys_);
+    in.emulatorVersion = fe_.emulatorVersion(emulator_);
     in.listVersion = db_.version;
     in.game = [this](const QString& key) -> const MameGame* {
         const int r = db_.indexOf(dbKey(key));

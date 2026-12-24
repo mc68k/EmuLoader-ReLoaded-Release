@@ -91,7 +91,7 @@ ScanSamplesDialog::ScanSamplesDialog(const Input& in, QWidget* parent)
         a->setChecked(s == show_);
         a->setData(int(s));
         group->addAction(a);
-        connect(a, &QAction::triggered, this, [this, s = s] { setShow(s); });
+        connect(a, &QAction::triggered, this, [this, chosen = s] { setShow(chosen); });
     }
     menu_->addSeparator();
     menu_->addAction(tr("Save List To File"), this, &ScanSamplesDialog::saveListAsk);

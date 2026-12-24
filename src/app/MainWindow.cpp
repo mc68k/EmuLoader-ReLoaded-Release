@@ -96,7 +96,7 @@ MainWindow::MainWindow(Frontend& fe, QWidget* parent) : QWidget(parent), ui_(new
 #endif
     setWindowIcon(QIcon(QDir(fe_.dataDir()).filePath("EmuLoader.ico")));
     if (fe_.emulatorFile(SystemId::MAME).isEmpty() && !fe_.emulatorFile(SystemId::HBMAME).isEmpty())
-        sys_ = SystemId::HBMAME;
+        emulator_ = SystemId::HBMAME;
 
     // The images panel is positioned in code in the original; here it simply fills the
     // area under the images tool bar (and the picture fills the panel).
@@ -106,10 +106,10 @@ MainWindow::MainWindow(Frontend& fe, QWidget* parent) : QWidget(parent), ui_(new
     vcl::relayout(ui_->PanelImage);
 
     model_ = new GamesModel(db_, fe_.resourcesFolder() + "gameslist_icons", this);
-    night_ = fe_.ini().readBool("Preferences", "NightModeEnabled", false);
+    nightOn_ = fe_.ini().readBool("Preferences", "NightModeEnabled", false);
     {
         GameFonts f;
-        f.setNight(night_);
+        f.setNight(nightOn_);
         f.load(gameFontsFile());
         model_->setFonts(f);
     }
@@ -126,10 +126,10 @@ MainWindow::MainWindow(Frontend& fe, QWidget* parent) : QWidget(parent), ui_(new
     restoreState();
     applyToolBarPlacement(); // Show Tool Bar, Bound to Games Panel
     applyPreferences();
-    if (night_) applyNight(true, false); // [Preferences] NightModeEnabled
+    if (nightOn_) applyNight(true, false); // [Preferences] NightModeEnabled
     loadGamesList();
     if (docsAtStartup_) { // (no games list to read them with)
-        const QStringList folders = GameDocs::datFolders(fe_.dataDir(), fe_.mameFolder(sys_));
+        const QStringList folders = GameDocs::datFolders(fe_.dataDir(), fe_.mameFolder(emulator_));
         GameDocs fresh;
         try {
             StartupSplash::runWhileShowing([&] { fresh.load(folders); });
@@ -173,10 +173,10 @@ void MainWindow::firstStartImported() {
         if (fe_.importFailures().size() > 10) shown << tr("... and %1 more").arg(fe_.importFailures().size() - 10);
         text += tr("<p>These files could not be copied, and were skipped:<br>%1</p>").arg(shown.join("<br>"));
     }
-    bool canCreate = QFileInfo::exists(fe_.emulatorFile(sys_)) && !QFileInfo::exists(fe_.databaseFile(sys_));
+    bool canCreate = QFileInfo::exists(fe_.emulatorFile(emulator_)) && !QFileInfo::exists(fe_.databaseFile(emulator_));
     if (canCreate)
         text += tr("<p>The games list is made again from %1, so that it matches your version. Click OK to create it now.</p>")
-                    .arg(Frontend::section(sys_));
+                    .arg(Frontend::section(emulator_));
     QMessageBox box(QMessageBox::Information, QStringLiteral(EL_PRODUCT_NAME), text, QMessageBox::Ok, this);
     box.setTextFormat(Qt::RichText);
     box.exec();
@@ -245,7 +245,7 @@ void MainWindow::setupList() {
     // With a background image the whole list is repainted on scroll, so the image stays put.
     for (QScrollBar* sb : {list_->verticalScrollBar(), list_->horizontalScrollBar()})
         connect(sb, &QScrollBar::valueChanged, this, [this] { if (!listBackground_.isNull()) list_->viewport()->update(); });
-    connect(list_, &QTreeView::doubleClicked, this, [this] { runGameAfterRelease(); });
+    connect(list_, &QTreeView::doubleClicked, this, [this] { runGameOnMouseRelease(); });
     connect(list_, &QWidget::customContextMenuRequested, this,
             [this](const QPoint& p) { showGamesMenu(list_->viewport()->mapToGlobal(p)); });
     connect(list_->selectionModel(), &QItemSelectionModel::currentChanged, this, [this] {
@@ -261,9 +261,9 @@ void MainWindow::setupList() {
 void MainWindow::showGamesMenu(const QPoint& global) {
     {
         QMenu* m = menus_.menu("PopupMenuGamesList");
-        if (!m || !current()) return;
+        if (!m || !currentGame()) return;
         // Show the real names in captions, as EmuLoader does ("Set [gamename] Custom Game Options").
-        const MameGame* g = current();
+        const MameGame* g = currentGame();
         for (QAction* a : m->findChildren<QAction*>()) {
             if (!a->property("origText").isValid()) a->setProperty("origText", a->text());
             QString t = a->property("origText").toString();
@@ -307,7 +307,7 @@ void MainWindow::setupIconView() {
         return imageFinder_.find(1, name, parent, 1); // the in-game snapshot (category 1)
     };
     iconView_->viewport()->installEventFilter(this);
-    connect(iconView_, &QListView::doubleClicked, this, [this] { runGameAfterRelease(); });
+    connect(iconView_, &QListView::doubleClicked, this, [this] { runGameOnMouseRelease(); });
     connect(iconView_, &QWidget::customContextMenuRequested, this,
             [this](const QPoint& p) { showGamesMenu(iconView_->viewport()->mapToGlobal(p)); });
     ThumbnailSettings ts;
@@ -364,7 +364,7 @@ void MainWindow::setupIconView() {
     menus_.on("PopupThumbnailReloadThumbnailsSelectedGames", [this] { iconView_->reloadThumbnails(true); });
     menus_.on("PopupThumbReloadAll", [this] { iconView_->reloadThumbnails(false); });
     menus_.on("PopupThumbDeleteSelectedGameSnapshot", [this] { // PopupThumbDeleteSelectedGameSnapshotClick
-        const MameGame* g = current();
+        const MameGame* g = currentGame();
         if (!g || list_->selectionModel()->selectedRows().size() > 1) return;
         const ThumbnailSettings& t = iconView_->thumbnails();
         const ImageFinder::Found f = imageFinder_.find(1, g->imageName(), t.showParent ? g->imageParent() : QString(), 1);
@@ -373,9 +373,9 @@ void MainWindow::setupIconView() {
         in.file = f.file;
         in.game = *g;
         in.gameIcon = model_->icon(*g);
-        in.nameLine = gameNameLine(current());
-        in.system = sys_ == SystemId::HBMAME ? QStringLiteral("HBMAME") : QStringLiteral("MAME");
-        in.categoryIcon = toolIcon(QString(ImageFinder::category(1).icon) + ".ico", false);
+        in.nameLine = gameNameLine(currentGame());
+        in.system = emulator_ == SystemId::HBMAME ? QStringLiteral("HBMAME") : QStringLiteral("MAME");
+        in.categoryIcon = resourceIcon(QString(ImageFinder::category(1).icon) + ".ico", false);
         in.rename = false;
         if (ImageDeleteRenameDialog::run(in, this)) {
             iconView_->reloadThumbnails(true);
@@ -383,7 +383,9 @@ void MainWindow::setupIconView() {
             updateImage();
         }
     });
-    setViewMode(std::clamp(fe_.ini().readInteger("Configuration", "ViewMode", 0), 0, 5), false);
+    setViewMode(std::clamp(fe_.ini().readInteger("Configuration", "ViewMode", GamesIconView::Details), int(GamesIconView::Details),
+                           int(GamesIconView::Thumbnails)),
+                false);
 }
 
 // Thumbnail Settings > Customize (MenuThumbnailSettingsClick)
@@ -392,11 +394,11 @@ void MainWindow::addThumbnailsPage(SettingsDialog& s, QVector<std::function<void
     in.settings = iconView_->thumbnails();
     in.model = model_;
     in.filter = filter_;
-    in.look = lightMode_;
+    in.look = lightSettings_;
     in.favoriteIcon = QIcon(fe_.mainIcon("favorite_game.ico"));
     in.specialIcon = QIcon(fe_.mainIcon("special.ico"));
     in.findSnapshot = iconView_->findSnapshot;
-    in.apply = [this](const ThumbnailSettings& s) { iconView_->setThumbnails(s); };
+    in.apply = [this](const ThumbnailSettings& settings) { iconView_->setThumbnails(settings); };
     auto* dlg = new ThumbnailSettingsDialog(in, &s);
     s.addDialog(tr("Thumbnails"), dlg, "ButtonConfirm", "ButtonAbort"); // (the preview as big as the window allows)
     after << [this, dlg] {
@@ -420,14 +422,14 @@ void MainWindow::setViewMode(int mode, bool save) {
         if (QAction* a = menus_.action(modes[i])) a->setChecked(i == mode);
     const bool hadFocus = gamesView()->hasFocus();
     QHeaderView* h = list_->header();
-    if (mode == 1 && !filter_->grouped()) { // the columns can't sort the groups: keep the sort for later
+    if (mode == GamesIconView::Grouped && !filter_->grouped()) { // the columns can't sort the groups: keep the sort for later
         sortBeforeGroups_ = {h->sortIndicatorSection(), h->sortIndicatorOrder()};
         filter_->setGrouped(true);
         filter_->sort(GamesModel::Title, Qt::AscendingOrder);
         h->setSortIndicatorShown(false);
         h->setSectionsClickable(false);
         list_->setUniformRowHeights(false);
-    } else if (mode != 1 && filter_->grouped()) {
+    } else if (mode != GamesIconView::Grouped && filter_->grouped()) {
         filter_->setGrouped(false);
         h->setSortIndicatorShown(true);
         h->setSectionsClickable(true);
@@ -449,21 +451,20 @@ void MainWindow::setViewMode(int mode, bool save) {
     if (cur.isValid()) gamesView()->scrollTo(cur, QAbstractItemView::PositionAtCenter);
     if (hadFocus) gamesView()->setFocus();
     if (save) fe_.ini().writeInteger("Configuration", "ViewMode", mode);
-    viewMode_ = mode;
 }
 
 // A double-click runs the game once the button is up: run at the second press, EmuLoader could
 // be minimized before the release, which then went to MAME; back, the list still took the button
 // as held and selected every game the mouse went over.
-void MainWindow::runGameAfterRelease() {
+void MainWindow::runGameOnMouseRelease() {
     if (QGuiApplication::mouseButtons() == Qt::NoButton) {
         runGame();
         return;
     }
-    runAfterRelease_ = true;
+    runOnMouseRelease_ = true;
     QTimer::singleShot(1500, this, [this] { // (a release that never came)
-        if (!runAfterRelease_) return;
-        runAfterRelease_ = false;
+        if (!runOnMouseRelease_) return;
+        runOnMouseRelease_ = false;
         runGame();
     });
 }
@@ -480,8 +481,8 @@ static bool leftButtonDown() {
 bool MainWindow::eventFilter(QObject* o, QEvent* e) {
     if (o == ui_->ImagesToolBarButtons && e->type() == QEvent::Resize) layoutImageToolBar(); // (what fits)
     const bool gamesViewport = (list_ && o == list_->viewport()) || (iconView_ && o == iconView_->viewport());
-    if (gamesViewport && e->type() == QEvent::MouseButtonRelease && runAfterRelease_) {
-        runAfterRelease_ = false;
+    if (gamesViewport && e->type() == QEvent::MouseButtonRelease && runOnMouseRelease_) {
+        runOnMouseRelease_ = false;
         QTimer::singleShot(0, this, [this] { runGame(); });
     }
     if (gamesViewport && e->type() == QEvent::MouseMove) {
@@ -503,14 +504,14 @@ bool MainWindow::eventFilter(QObject* o, QEvent* e) {
             return true;
         }
     }
-    if (dimensions_) {
+    if (dimensionsPanel_) {
         if (e->type() == QEvent::Resize && (qobject_cast<ImageView*>(o) || o == list_))
             QTimer::singleShot(0, this, [this] { updateLayoutDimensions(); });
     }
     if (iconView_ && o == list_ && (e->type() == QEvent::Resize || e->type() == QEvent::Move)) {
         iconView_->setGeometry(list_->geometry()); // the other views take the list's place
     }
-    if (dimensions_) {
+    if (dimensionsPanel_) {
         if (e->type() == QEvent::MouseButtonRelease && o->objectName() == "PanelImageLayoutDimensButtonClose") {
             if (QAction* a = menus_.action("PopupImageShowLayoutDimensions")) a->trigger(); // unchecks it
             return true;
@@ -520,11 +521,11 @@ bool MainWindow::eventFilter(QObject* o, QEvent* e) {
     if (list_ && o == list_->viewport() && e->type() == QEvent::Paint && !listBackground_.isNull()) {
         // GamesListView.BackGround: the image tiled, or once at the top left, over the color.
         QPainter p(list_->viewport());
-        p.fillRect(list_->viewport()->rect(), LightMode::qc(lightMode_.listBack));
+        p.fillRect(list_->viewport()->rect(), LightMode::qc(lightSettings_.listBack));
         // In night mode the picture is drawn faint: the tiled logo at full strength made the
         // games' titles harder to pick out.
-        if (night_) p.setOpacity(0.45);
-        if (lightMode_.listTile) p.drawTiledPixmap(list_->viewport()->rect(), listBackground_);
+        if (nightOn_) p.setOpacity(0.45);
+        if (lightSettings_.listTile) p.drawTiledPixmap(list_->viewport()->rect(), listBackground_);
         else p.drawPixmap(0, 0, listBackground_);
         return false; // the list draws its rows on top
     }
@@ -555,20 +556,20 @@ bool MainWindow::eventFilter(QObject* o, QEvent* e) {
 // Typing in the games list selects the next game whose title (or set name: Menu Options > Games
 // List > Incremental Search) starts with what was typed (GamesListViewIncrementalSearch).
 void MainWindow::incrementalSearch(const QString& typed) {
-    if (!incTimer_.isValid() || incTimer_.elapsed() > QApplication::keyboardInputInterval()) incBuffer_.clear();
-    incTimer_.start();
+    if (!typedSearchTimer_.isValid() || typedSearchTimer_.elapsed() > QApplication::keyboardInputInterval()) typedSearchText_.clear();
+    typedSearchTimer_.start();
     // the same letter again: the next game with it (as Windows lists do)
-    const bool again = incBuffer_.size() == 1 && typed.compare(incBuffer_, Qt::CaseInsensitive) == 0;
-    if (!again) incBuffer_ += typed;
+    const bool again = typedSearchText_.size() == 1 && typed.compare(typedSearchText_, Qt::CaseInsensitive) == 0;
+    if (!again) typedSearchText_ += typed;
     const bool byName = fe_.ini().readInteger("Preferences", "IncrementalSearch", 0) == 1;
     const int rows = filter_->rowCount();
     if (!rows) return;
     const int cur = list_->currentIndex().isValid() ? list_->currentIndex().row() : -1;
-    const int first = incBuffer_.size() == 1 ? cur + 1 : std::max(cur, 0); // a longer text may still fit this one
+    const int first = typedSearchText_.size() == 1 ? cur + 1 : std::max(cur, 0); // a longer text may still fit this one
     for (int n = 0; n < rows; ++n) {
         const int r = (first + n) % rows;
         const MameGame& g = model_->game(filter_->mapToSource(filter_->index(r, 0)).row());
-        if ((byName ? g.name : model_->title(g)).startsWith(incBuffer_, Qt::CaseInsensitive)) {
+        if ((byName ? g.name : model_->title(g)).startsWith(typedSearchText_, Qt::CaseInsensitive)) {
             QModelIndex i = filter_->index(r, 0);
             list_->selectionModel()->setCurrentIndex(i, QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows);
             gamesView()->scrollTo(i);
@@ -611,7 +612,7 @@ void MainWindow::setScreenshotsWidth(int w) {
     updateImage();
 }
 
-const MameGame* MainWindow::current() const {
+const MameGame* MainWindow::currentGame() const {
     QModelIndex i = list_->currentIndex();
     if (!i.isValid()) return nullptr;
     return &model_->game(filter_->mapToSource(i).row());
@@ -619,30 +620,30 @@ const MameGame* MainWindow::current() const {
 
 void MainWindow::loadGamesList() {
     QString err;
-    filter_->setHbmame(sys_ == SystemId::HBMAME);
+    filter_->setHbmame(emulator_ == SystemId::HBMAME);
     imageFinder_.setSoftwareLists(SoftwareLists::made(softwareFolder())); // (the system's: their games' pictures)
     { // the multi-slot Neo-Geo MVS / ST-V games of this system (Misc Filters, made with the games list)
-        const QString base = Frontend::fileBase(sys_);
+        const QString base = Frontend::fileBase(emulator_);
         multiSlot_ = MiscFilters::loadMultiSlot(MultiSlot::cartFile(fe_.gamesFolder(), base, "neogeo"),
                                                 MultiSlot::cartFile(fe_.gamesFolder(), base, "stv"));
         filter_->setMiscFilters(filter_->miscFilters(), multiSlot_);
     }
     // Create MAME / HBMAME Software Games List: the system shown
-    if (QAction* a = menus_.action("MenuCreateMAMESoftwareListGames")) a->setVisible(sys_ == SystemId::MAME);
-    if (QAction* a = menus_.action("MenuCreateHBMAMESoftwareListGames")) a->setVisible(sys_ == SystemId::HBMAME);
-    if (QFileInfo::exists(fe_.databaseFile(sys_))) {
+    if (QAction* a = menus_.action("MenuCreateMAMESoftwareListGames")) a->setVisible(emulator_ == SystemId::MAME);
+    if (QAction* a = menus_.action("MenuCreateHBMAMESoftwareListGames")) a->setVisible(emulator_ == SystemId::HBMAME);
+    if (QFileInfo::exists(fe_.databaseFile(emulator_))) {
         StartupSplash::status(tr("Load Games List"), tr("Loading games list."));
         // read on another thread while the splash screen's effect plays (at startup)
         ElDatabase fresh;
         const bool withDocs = docsAtStartup_; // (the game documents too, at startup)
-        const QStringList docsFolders = withDocs ? GameDocs::datFolders(fe_.dataDir(), fe_.mameFolder(sys_)) : QStringList();
+        const QStringList docsFolders = withDocs ? GameDocs::datFolders(fe_.dataDir(), fe_.mameFolder(emulator_)) : QStringList();
         GameDocs freshDocs;
         try {
             StartupSplash::runWhileShowing([&] {
                 if (withDocs) freshDocs.load(docsFolders);
-                fresh.load(fe_.databaseFile(sys_), fe_.statusFile(sys_), &err);
+                fresh.load(fe_.databaseFile(emulator_), fe_.statusFile(emulator_), &err);
                 fresh.loadCatver(QDir(fe_.dataDir()).filePath("arcade/filters/catver.ini")); // Category / Version Added
-                fresh.loadSoftwareLists(fe_.softwareListsFile(sys_));                      // machines with software lists
+                fresh.loadSoftwareLists(fe_.softwareListsFile(emulator_));                      // machines with software lists
                 fresh.loadMessIni(QDir(fe_.dataDir()).filePath("arcade/filters/mess.ini"));  // other non-arcade machines
                 fresh.loadNPlayers(QDir(fe_.dataDir()).filePath("arcade/filters/nplayers.ini")); // Number of Players
                 fresh.loadLanguages(QDir(fe_.dataDir()).filePath("arcade/filters/languages.ini")); // Language
@@ -665,7 +666,7 @@ void MainWindow::loadGamesList() {
         // At startup, the game of Select Game at Startup when there's one (ReselectItem), else the
         // last selected game.
         QStringList names{fe_.ini().readString("Selected", "LastSelected")};
-        if (!startedUp_ && fe_.ini().readInteger(kStartupSection, "SystemID", -1) == int(sys_))
+        if (!startedUp_ && fe_.ini().readInteger(kStartupSection, "SystemID", -1) == int(emulator_))
             names.prepend(startupGame());
         startedUp_ = true;
         for (const QString& name : names) {
@@ -689,8 +690,8 @@ void MainWindow::loadGamesList() {
     }
     updateStatus();
     DiagnosticLog::write("games", QString("LoadGames completed; system=%1; items=%2 (software list games %3); shown=%4; file=%5")
-                                      .arg(Frontend::section(sys_)).arg(db_.games().size()).arg(db_.softwareCount())
-                                      .arg(filter_->rowCount()).arg(QDir::toNativeSeparators(fe_.databaseFile(sys_))));
+                                      .arg(Frontend::section(emulator_)).arg(db_.games().size()).arg(db_.softwareCount())
+                                      .arg(filter_->rowCount()).arg(QDir::toNativeSeparators(fe_.databaseFile(emulator_))));
 }
 
 // Something thrown while the games list or the documents were read: told once the window is up
@@ -713,7 +714,7 @@ void MainWindow::updateStatus() {
     vcl::place(ui_->StatusBar_GamesTotal, QRect(t.x(), t.y(), t.width(), t.height()));
     QRect n = ui_->StatusBar_GamesGameName->geometry();
     vcl::place(ui_->StatusBar_GamesGameName, QRect(t.right() + 24, n.y(), std::max(100, ui_->StatusBarPanel->width() - t.right() - 28), n.height()));
-    const MameGame* g = current();
+    const MameGame* g = currentGame();
     if (!g) {
         ui_->StatusBar_GamesGameName->setText(db_.games().isEmpty()
                                                   ? tr("No games list yet")
@@ -777,7 +778,7 @@ void MainWindow::saveState() {
     ini.writeInteger("Images", "Stretch", imageScale_.stretch ? 1 : 0);
     ini.writeInteger("Images", "StretchLargerImages", imageScale_.largerOnly ? 1 : 0);
     ini.writeInteger("Images", "DisableAspectRatio", imageScale_.ignoreAspect ? 1 : 0);
-    ini.writeInteger("Images", "DisplayParent", displayParent_ ? 1 : 0);
+    ini.writeInteger("Images", "DisplayParent", showParentPicture_ ? 1 : 0);
     ini.writeInteger("Images", "ShowImages", showImages_ ? 1 : 0);
     ini.writeInteger("Images", "DisplayGameSnapWhenNoArtwork", snapWhenNoArtwork_ ? 1 : 0);
     ini.writeInteger("ToolBar", "ImagesBar_Visible", ui_->PanelToolBarImages->isVisible() ? 1 : 0);
@@ -792,9 +793,9 @@ void MainWindow::saveState() {
         lay.save(fe_.iniFilesFolder() + "screenshot_layouts.ini");
         WinIni cat;
         cat.load(fe_.iniFilesFolder() + "image_category.ini");
-        if (singleBack_ || cat.sectionExists("SingleBackground")) {
-            cat.writeInteger("SingleBackground", "Enabled", singleBack_ ? 1 : 0);
-            cat.writeInteger("SingleBackground", "Color", singleBackColor_);
+        if (oneBackground_ || cat.sectionExists("SingleBackground")) {
+            cat.writeInteger("SingleBackground", "Enabled", oneBackground_ ? 1 : 0);
+            cat.writeInteger("SingleBackground", "Color", oneBackgroundColor_);
             cat.save(fe_.iniFilesFolder() + "image_category.ini");
         }
     }
@@ -819,7 +820,7 @@ void MainWindow::saveState() {
     ini.writeInteger("ListFilter", "SearchBarFilterIndex", searchField_);
     if (QAction* a = menus_.action("FilterTextBarIncludeToolBarFilters"))
         ini.writeInteger("ListFilter", "SearchBarFilterIncludeFilters", a->isChecked() ? 1 : 0);
-    if (const MameGame* g = current()) ini.writeString("Selected", "LastSelected", g->key());
+    if (const MameGame* g = currentGame()) ini.writeString("Selected", "LastSelected", g->key());
     saveColumns();
     fe_.saveIni();
 }
@@ -887,9 +888,9 @@ void MainWindow::saveColumns() {
 void MainWindow::showEvent(QShowEvent* e) {
     QWidget::showEvent(e);
     if (list_) gamesView()->setFocus();
-    if (!layoutShown_) {
+    if (!layoutSetAfterShow_) {
         // The layout's default sizes come from the panel's size, final only once the window is shown.
-        layoutShown_ = true;
+        layoutSetAfterShow_ = true;
         QTimer::singleShot(0, this, [this] { setImageLayout(layouts_->layout(), false); });
     }
 }
@@ -921,7 +922,7 @@ void MainWindow::closeEvent(QCloseEvent* e) {
     // A game still running (EmuLoader closed from the taskbar while it plays): closing now would end
     // it with the window, before MAME saves its NVRAM, high scores and settings. The window goes, and
     // EmuLoader closes once the game ends and its play is counted (MainWindowRun.cpp).
-    if (running_ && running_->state() != QProcess::NotRunning) {
+    if (runningGame_ && runningGame_->state() != QProcess::NotRunning) {
         DiagnosticLog::write("lifecycle", "Closed while a game runs: EmuLoader closes when it ends");
         saveState();
         closeAfterGame_ = true;

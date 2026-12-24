@@ -201,7 +201,7 @@ ImageFinder::Found ImageFinder::findIn(int c, const QString& name, int index) co
 
 void ImageFinder::setSoftwareLists(const QStringList& lists) {
     softwareLists_.clear();
-    for (const QString& l : lists) softwareLists_.insert(l.toLower());
+    for (const QString& list : lists) softwareLists_.insert(list.toLower());
 }
 
 // Each zip, then the same name as a .7z (snap.zip, snap.7z): MAME reads both, and so do we
@@ -316,7 +316,7 @@ QStringList ImageFinder::zipFiles(int c) const {
         QStringList zips{QDir(dir).filePath(QString(category(c).folder) + ".zip"), QDir::cleanPath(dir) + ".zip"};
         if (c != Icons) {
             zips << QDir(dir).filePath(QString(category(c).folder) + "_sl.zip");
-            for (const QString& l : softwareLists_) zips << QDir(dir).filePath(l + ".zip") << QDir(dir).filePath(l + "/" + l + ".zip");
+            for (const QString& list : softwareLists_) zips << QDir(dir).filePath(list + ".zip") << QDir(dir).filePath(list + "/" + list + ".zip");
         }
         for (const QString& zip : withSevenZip(zips)) {
             QString abs = QFileInfo(zip).absoluteFilePath();

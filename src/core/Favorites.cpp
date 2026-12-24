@@ -12,7 +12,7 @@ namespace eld {
 // mark when a title has a character ANSI can't hold (both programs read that too)
 static bool writeLines(const QString& path, const QStringList& lines) {
     QString out;
-    for (const QString& l : lines) out += l + "\r\n";
+    for (const QString& line : lines) out += line + "\r\n";
     return writeTextFile(path, out, false);
 }
 
@@ -24,20 +24,25 @@ bool Favorites::load(const QString& file, const QString& system) {
     // TStringList.LoadFromFile: ANSI, or UTF-8 (with a BOM or not). Game names are plain ASCII;
     // a profile's title may have any character.
     QString text;
-    if (!readTextFile(file, text)) return false;
+    unread_ = false;
+    if (!readTextFile(file, text)) {
+        unread_ = thereButUnread(file);
+        return false;
+    }
     text.replace("\r\n", "\n");
     lines_ = text.split('\n');
     if (!lines_.isEmpty() && lines_.last().isEmpty()) lines_.removeLast(); // the final line break
-    for (const QString& l : lines_) {
-        int eq = l.indexOf('=');
-        if (eq <= 0 || l.mid(eq + 1).compare(system_, Qt::CaseInsensitive) != 0) continue;
-        QString name = l.left(eq);
+    for (const QString& line : lines_) {
+        int eq = line.indexOf('=');
+        if (eq <= 0 || line.mid(eq + 1).compare(system_, Qt::CaseInsensitive) != 0) continue;
+        QString name = line.left(eq);
         if (!name.contains('\\')) names_.insert(name); // software list entries aren't listed here
     }
     return true;
 }
 
 bool Favorites::save() const {
+    if (unread_) return false; // (in use when it was read: the games in it would be lost)
     return writeLines(file_, lines_);
 }
 
@@ -138,7 +143,9 @@ QString create(const QString& folder, const QString& copyOf) {
         if (d.exists(name)) continue;
         QStringList lines;
         if (!copyOf.isEmpty()) {
-            lines = readLines(d.filePath(copyOf));
+            bool read = false;
+            lines = readLines(d.filePath(copyOf), &read);
+            if (!read) return {}; // (not an empty copy of a profile that couldn't be read)
             int t = titleLine(lines);
             if (t >= 0) lines.removeAt(t);
         }
@@ -199,8 +206,8 @@ int removeEntries(const QString& folder, const QString& file, const QStringList&
     QSet<QString> drop(gone.begin(), gone.end());
     int before = int(lines.size());
     QStringList kept;
-    for (const QString& l : lines)
-        if (!drop.contains(l) || l.startsWith("favorite_title=", Qt::CaseInsensitive)) kept << l;
+    for (const QString& line : lines)
+        if (!drop.contains(line) || line.startsWith("favorite_title=", Qt::CaseInsensitive)) kept << line;
     int n = before - int(kept.size());
     if (n > 0 && !writeLines(path, kept)) return 0;
     return n;
@@ -212,10 +219,10 @@ bool addEntries(const QString& folder, const QString& file, const QStringList& a
     QStringList lines = readLines(path, &ok);
     if (!ok) return false;
     QSet<QString> have(lines.begin(), lines.end());
-    for (const QString& l : add)
-        if (!l.isEmpty() && !have.contains(l)) {
-            lines << l;
-            have.insert(l);
+    for (const QString& line : add)
+        if (!line.isEmpty() && !have.contains(line)) {
+            lines << line;
+            have.insert(line);
         }
     return writeLines(path, lines);
 }

@@ -994,13 +994,14 @@ void prepareLeaf(QWidget* w) {
     int textWidth = 0;
     for (const QString& line : text.split('\n')) textWidth = std::max(textWidth, fm.horizontalAdvance(line));
     const int lines = text.isEmpty() ? 1 : int(text.count('\n')) + 1;
-    if (auto* l = qobject_cast<QLabel*>(w); l && l->wordWrap()) {
-        height = std::max(height, l->heightForWidth(width)); // (as many lines as its text needs)
-    } else if (auto* l = qobject_cast<QLabel*>(w); l && l->pixmap().isNull() &&
-               (l->textFormat() == Qt::RichText || (l->textFormat() == Qt::AutoText && Qt::mightBeRichText(l->text())))) {
-        width = std::max(width, l->sizeHint().width()); // (rich text: as laid out, not its markup)
-        height = std::max(height, l->sizeHint().height());
-    } else if (auto* l = qobject_cast<QLabel*>(w); l && l->pixmap().isNull()) {
+    auto* const label = qobject_cast<QLabel*>(w);
+    if (label && label->wordWrap()) {
+        height = std::max(height, label->heightForWidth(width)); // (as many lines as its text needs)
+    } else if (label && label->pixmap().isNull() &&
+               (label->textFormat() == Qt::RichText || (label->textFormat() == Qt::AutoText && Qt::mightBeRichText(label->text())))) {
+        width = std::max(width, label->sizeHint().width()); // (rich text: as laid out, not its markup)
+        height = std::max(height, label->sizeHint().height());
+    } else if (label && label->pixmap().isNull()) {
         width = std::max(width, textWidth + 2);
         height = std::max(height, fm.height() * lines);
     } else if (qobject_cast<QCheckBox*>(w) || qobject_cast<QRadioButton*>(w)) {

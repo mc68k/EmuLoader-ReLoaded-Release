@@ -1,4 +1,6 @@
 #include "GameDocs.h"
+
+#include "TextFile.h"
 #include "MameIni.h"
 #include "WinIni.h"
 
@@ -57,13 +59,9 @@ QByteArray GameDocs::Dat::raw(int i) const {
     return data.mid(from, to - from);
 }
 
-// TFormMain.DecodeUnicodeStr: UTF-8, else the bytes as they are (older files in Latin-1).
-QString GameDocs::Dat::line(int i) const {
-    QByteArray b = raw(i);
-    QString s = QString::fromUtf8(b);
-    if (s.contains(QChar::ReplacementCharacter)) s = QString::fromLatin1(b);
-    return s;
-}
+// TFormMain.DecodeUnicodeStr: UTF-8, else the bytes as Windows shows them (older files in
+// Windows-1252: their curly quotes, dashes and "..." are in the part Latin-1 doesn't have).
+QString GameDocs::Dat::line(int i) const { return decodeUtf8OrAnsi(raw(i)); }
 
 bool GameDocs::read(Dat& d, const QString& file) {
     d = Dat();
@@ -117,9 +115,9 @@ bool GameDocs::block(const Dat& d, const QString& name, const QStringList& tags,
 }
 
 // Empty lines at the start and end of a text aren't shown.
-static void trimLines(QStringList& l) {
-    while (!l.isEmpty() && l.first().isEmpty()) l.removeFirst();
-    while (!l.isEmpty() && l.last().isEmpty()) l.removeLast();
+static void trimLines(QStringList& line) {
+    while (!line.isEmpty() && line.first().isEmpty()) line.removeFirst();
+    while (!line.isEmpty() && line.last().isEmpty()) line.removeLast();
 }
 
 // ------------------------------------------------------------------ loading
@@ -197,23 +195,23 @@ int GameDocs::load(const QStringList& folders) {
         // '<system name="pacman" />' (newer files add attributes) -> the line, for each name
         static const QByteArray tag = "<system name=\"";
         for (int i = 0; i < history_.count(); ++i) {
-            QByteArray l = history_.raw(i);
-            int p = l.indexOf(tag);
+            QByteArray line = history_.raw(i);
+            int p = line.indexOf(tag);
             if (p < 0) {
                 // a software list game: '<item list="nes" name="smb" />' -> "nes\smb" (MameGame::key)
                 static const QByteArray item = "<item list=\"", nameTag = "name=\"";
-                int q = l.indexOf(item);
+                int q = line.indexOf(item);
                 if (q < 0) continue;
-                int ls = q + item.size(), le = l.indexOf('"', ls);
-                int n = l.indexOf(nameTag, le), ns = n + nameTag.size(), ne = n < 0 ? -1 : l.indexOf('"', ns);
+                int ls = q + item.size(), le = line.indexOf('"', ls);
+                int n = line.indexOf(nameTag, le), ns = n + nameTag.size(), ne = n < 0 ? -1 : line.indexOf('"', ns);
                 if (le <= ls || ne <= ns) continue;
-                QString key = QString::fromUtf8(l.mid(ls, le - ls) + '\\' + l.mid(ns, ne - ns)).toLower();
+                QString key = QString::fromUtf8(line.mid(ls, le - ls) + '\\' + line.mid(ns, ne - ns)).toLower();
                 if (!history_.index.contains(key)) history_.index.insert(key, i);
                 continue;
             }
-            int s = p + tag.size(), e = l.indexOf('"', s);
+            int s = p + tag.size(), e = line.indexOf('"', s);
             if (e <= s) continue;
-            QString key = QString::fromUtf8(l.mid(s, e - s)).toLower();
+            QString key = QString::fromUtf8(line.mid(s, e - s)).toLower();
             if (!history_.index.contains(key)) history_.index.insert(key, i);
         }
     } else if (get(history_, "history.dat")) {
@@ -223,12 +221,12 @@ int GameDocs::load(const QStringList& folders) {
     if (get(marp_, "scores3.htm")) {
         marpHtml_ = true;
         for (int i = 2; i < marp_.count(); ++i) {
-            QString l = marp_.line(i);
+            QString line = marp_.line(i);
             if (!marpScoreEnd_) {
-                int p = l.indexOf(": - score -");
+                int p = line.indexOf(": - score -");
                 if (p >= 0) marpScoreEnd_ = p + 13; // where the score column ends (MarpData's iPos2H)
             }
-            QString t = l.trimmed();
+            QString t = line.trimmed();
             int sp = t.indexOf(' ');
             if (sp > 0) {
                 QString key = t.left(sp).toLower();
@@ -283,14 +281,14 @@ bool GameDocs::history(const QString& name, Section& s) const {
     if (!history_.loaded()) return false;
     auto it = history_.index.constFind(name.toLower());
     if (it == history_.index.cend()) return false;
-    auto link = [](QString l) {
-        int a = l.indexOf("<a href=");
-        if (a < 0) return l;
-        int q1 = l.indexOf('"', a), q2 = q1 >= 0 ? l.indexOf('"', q1 + 1) : -1, gt = l.indexOf('>', a);
-        if (q1 < 0 || q2 < 0 || gt < 0) return l;
-        QString href = l.mid(q1 + 1, q2 - q1 - 1);
+    auto link = [](QString line) {
+        int a = line.indexOf("<a href=");
+        if (a < 0) return line;
+        int q1 = line.indexOf('"', a), q2 = q1 >= 0 ? line.indexOf('"', q1 + 1) : -1, gt = line.indexOf('>', a);
+        if (q1 < 0 || q2 < 0 || gt < 0) return line;
+        QString href = line.mid(q1 + 1, q2 - q1 - 1);
         if (!href.startsWith("http", Qt::CaseInsensitive)) href = "https://www.arcade-history.com/" + href;
-        QString title = l.left(a) + l.mid(gt + 1);
+        QString title = line.left(a) + line.mid(gt + 1);
         title.remove("</a>");
         return (title.trimmed() + " " + href).trimmed();
     };

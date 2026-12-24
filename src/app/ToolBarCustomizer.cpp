@@ -288,9 +288,9 @@ void ToolBarCustomizer::barChanged() {
     });
 }
 
-void ToolBarCustomizer::setOrder(const QStringList& order) {
-    fillBar(order);
-    if (in_.setOrder) in_.setOrder(this->order());
+void ToolBarCustomizer::setOrder(const QStringList& ids) {
+    fillBar(ids);
+    if (in_.setOrder) in_.setOrder(order());
     fillPalette();
 }
 

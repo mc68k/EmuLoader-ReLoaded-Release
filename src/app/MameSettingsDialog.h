@@ -92,7 +92,7 @@ private:
 
     std::unique_ptr<Ui::FormMAMESettings> ui_;
     Frontend& fe_;
-    SystemId sys_;
+    SystemId emulator_;
     int level_ = 0;
     ChainMachine machine_;
     QString iniName_;                         // the chain file edited, without .ini (apple2e)

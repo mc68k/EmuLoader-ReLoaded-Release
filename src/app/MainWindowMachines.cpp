@@ -37,7 +37,7 @@ enum { NameRole = Qt::UserRole + 1 };
 } // namespace
 
 QString MainWindow::machinesExcludeFile() const {
-    return fe_.userFile("arcade/" + Frontend::fileBase(sys_) + "_machines_exclude.txt");
+    return fe_.userFile("arcade/" + Frontend::fileBase(emulator_) + "_machines_exclude.txt");
 }
 
 void MainWindow::setupMachinesPanel() {
@@ -340,8 +340,8 @@ void MainWindow::customizeMachines() {
     }
     in.excluded = SoftwareLists::excluded(machinesExcludeFile());
     in.excludeFile = machinesExcludeFile();
-    in.emulator = fe_.emulatorVersion(sys_) + "\n" + QDir::toNativeSeparators(fe_.emulatorFile(sys_));
-    in.systemIcon = QIcon(fe_.mainIcon(sys_ == SystemId::HBMAME ? "emu_hbmame.ico" : "emu_mame.ico"));
+    in.emulator = fe_.emulatorVersion(emulator_) + "\n" + QDir::toNativeSeparators(fe_.emulatorFile(emulator_));
+    in.systemIcon = QIcon(fe_.mainIcon(emulator_ == SystemId::HBMAME ? "emu_hbmame.ico" : "emu_mame.ico"));
     in.emulatorIcon = QIcon(fe_.mainIcon("play_standard.ico"));
     CustomizeListDialog dlg(in, this);
     if (dlg.exec() == QDialog::Accepted) fillMachinesPanel();
@@ -350,7 +350,7 @@ void MainWindow::customizeMachines() {
 // Customize MAME Software List (Menu Options > MAME/Arcade): the lists in MAME's hash folder; the
 // unchecked ones aren't made or listed. The games list follows at once.
 void MainWindow::customizeSoftwareLists() {
-    const QString hash = SoftwareLists::hashFolder(fe_.mameIniPath(sys_), fe_.mameFolder(sys_));
+    const QString hash = SoftwareLists::hashFolder(fe_.mameIniPath(emulator_), fe_.mameFolder(emulator_));
     QApplication::setOverrideCursor(Qt::WaitCursor);
     const QVector<SoftwareLists::ListInfo> lists = SoftwareLists::hashLists(hash);
     QApplication::restoreOverrideCursor();
@@ -375,8 +375,8 @@ void MainWindow::customizeSoftwareLists() {
     const QStringList before = SoftwareLists::excluded(softwareExcludeFile());
     in.excluded = before;
     in.excludeFile = softwareExcludeFile();
-    in.emulator = fe_.emulatorVersion(sys_) + "\n" + QDir::toNativeSeparators(fe_.emulatorFile(sys_));
-    in.systemIcon = QIcon(fe_.mainIcon(sys_ == SystemId::HBMAME ? "emu_hbmame.ico" : "emu_mame.ico"));
+    in.emulator = fe_.emulatorVersion(emulator_) + "\n" + QDir::toNativeSeparators(fe_.emulatorFile(emulator_));
+    in.systemIcon = QIcon(fe_.mainIcon(emulator_ == SystemId::HBMAME ? "emu_hbmame.ico" : "emu_mame.ico"));
     in.emulatorIcon = QIcon(fe_.mainIcon("play_standard.ico"));
     CustomizeListDialog dlg(in, this);
     if (dlg.exec() != QDialog::Accepted || dlg.excluded() == before) return;

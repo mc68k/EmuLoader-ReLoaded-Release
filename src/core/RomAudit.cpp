@@ -115,8 +115,9 @@ RomAudit::Results RomAudit::load(const QString& file) {
             Set& s = out[p[1]];
             s.key = p[1];
             s.parent = p[2];
-            s.roms = qint8(p[3].toInt());
-            s.samples = qint8(p[4].toInt());
+            // (one of Status, whatever number the file has)
+            s.roms = qint8(qBound(int(NotChecked), p[3].toInt(), int(SetNotFound)));
+            s.samples = qint8(qBound(int(NotChecked), p[4].toInt(), int(SetNotFound)));
         } else if (p.size() >= 10 && p[0] == QLatin1String("F") && out.contains(p[1])) {
             File f;
             f.kind = Kind(qBound(0, p[2].toInt(), 2));

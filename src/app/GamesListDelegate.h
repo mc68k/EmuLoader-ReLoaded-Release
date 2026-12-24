@@ -20,7 +20,7 @@ class GamesListDelegate : public QStyledItemDelegate {
     Q_OBJECT
 public:
     GamesListDelegate(QTreeView* view, GamesModel* model, GamesFilter* filter);
-    void setLook(const LightMode& lm) { lm_ = lm; }
+    void setLook(const LightMode& light) { light_ = light; }
     void setFavoriteIcon(const QIcon& i) { favIcon_ = i; }
     void paint(QPainter* p, const QStyleOptionViewItem& option, const QModelIndex& index) const override;
     QSize sizeHint(const QStyleOptionViewItem& option, const QModelIndex& index) const override;
@@ -42,7 +42,7 @@ private:
     QTreeView* view_;
     GamesModel* model_;
     GamesFilter* filter_;
-    LightMode lm_;
+    LightMode light_;
     QIcon favIcon_;
     bool cloneIndent_ = true, multiline_ = false;
     QColor groupText_ = QColor(0x1e, 0x39, 0x87), groupLine_ = QColor(0xa0, 0xb8, 0xdc);

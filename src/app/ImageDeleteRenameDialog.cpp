@@ -1,3 +1,4 @@
+#include "FileOps.h"
 #include "SizeText.h"
 #include "ImageDeleteRenameDialog.h"
 
@@ -123,7 +124,8 @@ ImageDeleteRenameDialog::ImageDeleteRenameDialog(const Input& in, QWidget* paren
 ImageDeleteRenameDialog::~ImageDeleteRenameDialog() = default;
 
 QString ImageDeleteRenameDialog::newName() const {
-    QString n = ui_->RenameImageEditBox->text().trimmed();
+    // (without \ / : and the like: a name, not a way to another folder)
+    QString n = cleanFileName(ui_->RenameImageEditBox->text());
     if (n.isEmpty()) return {};
     QString ext = QFileInfo(in_.file).suffix();
     // ChangeFileExtW: what's after the last dot is replaced by the image's extension
@@ -134,7 +136,7 @@ QString ImageDeleteRenameDialog::newName() const {
 
 // FormCloseQuery: a rename needs a name.
 void ImageDeleteRenameDialog::accept() {
-    if (in_.rename && ui_->RenameImageEditBox->text().trimmed().isEmpty()) return;
+    if (in_.rename && cleanFileName(ui_->RenameImageEditBox->text()).isEmpty()) return;
     QDialog::accept();
 }
 
@@ -150,13 +152,11 @@ bool ImageDeleteRenameDialog::run(const Input& in, QWidget* parent) {
     QFileInfo fi(in.file);
     if (name.isEmpty() || name == fi.fileName()) return false;
     QString to = fi.dir().filePath(name);
-    if (QFileInfo::exists(to) && name.compare(fi.fileName(), Qt::CaseInsensitive) != 0) {
+    if (QFileInfo::exists(to) && !sameFile(in.file, to)) { // (the same file: only its capitals change)
         QMessageBox::warning(parent, dlg.windowTitle(), tr("%1 already exists.").arg(QDir::toNativeSeparators(to)));
         return false;
     }
-    bool ok = name.compare(fi.fileName(), Qt::CaseInsensitive) == 0
-                  ? QFile::rename(in.file, in.file + ".tmp") && QFile::rename(in.file + ".tmp", to)
-                  : QFile::rename(in.file, to);
+    const bool ok = renameFile(in.file, to); // (when it fails the file keeps its name)
     if (!ok) QMessageBox::warning(parent, dlg.windowTitle(), tr("Could not rename %1").arg(QDir::toNativeSeparators(in.file)));
     return ok;
 }

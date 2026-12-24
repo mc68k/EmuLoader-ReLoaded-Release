@@ -1,5 +1,6 @@
 #include "BuildRev.h"
 #include "AboutDialog.h"
+#include "Language.h"
 
 #include <QApplication>
 #include <QClipboard>
@@ -25,7 +26,7 @@ const char* const kReleases = "https://github.com/mc68k/EmuLoader-ReLoaded-Relea
 const char* const kIssues = "https://github.com/mc68k/EmuLoader-ReLoaded-Release/issues";
 
 QLabel* heading(const QString& text) {
-    auto* l = new QLabel(text.toUpper());
+    auto* l = new QLabel(headingCase(text));
     QFont f = l->font();
     f.setBold(true);
     f.setPointSizeF(f.pointSizeF() * 0.9);

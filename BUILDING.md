@@ -1,4 +1,4 @@
-# EmuLoader ReLoaded 1.3.0 — C++/Qt port (MAME family)
+# EmuLoader ReLoaded 1.3.1 — C++/Qt port (MAME family)
 
 *A community continuation of EmuLoader, originally created by Ciro Alfredo Consentino (1974–2021). Ported from his Emuloader v8.9.4.*
 
@@ -12,9 +12,9 @@ EmuLoader-ReLoaded.exe --data "C:\Games\EmuLoader"
 
 ## Windows quick start (prebuilt zip)
 
-Or start `EmuLoader-ReLoaded-1.3.0-setup.exe`, which installs it beside MAME's folder (see `release/README.md`).
+Or start `EmuLoader-ReLoaded-1.3.1-setup.exe`, which installs it beside MAME's folder (see `release/README.md`).
 
-1. Unzip `EmuLoader-ReLoaded-1.3.0-windows.zip` anywhere (not under Program Files).
+1. Unzip `EmuLoader-ReLoaded-1.3.1-windows.zip` anywhere (not under Program Files).
 2. To use your existing EmuLoader setup, either copy the *contents* of the
    `EmuLoader-ReLoaded` folder into your EmuLoader folder (it will not overwrite
    `EmuLoader.exe`; the new program is `EmuLoader-ReLoaded.exe`), or run it with
@@ -96,8 +96,11 @@ build/EmuLoader-ReLoaded  # the program (EmuLoader-ReLoaded.exe on Windows)
   Qt 6 with pacman), then `make` builds the program and `make dist` puts it, with the DLLs it
   needs, in `dist-msys2/EmuLoader-ReLoaded/` (`make run` starts it, `make zip` packs it). For
   the video previews, `make deps-video` (MSYS2's mpv) or `make dist MPV_DLL=/path/to/mpv-2.dll`.
+* **Windows with clang and plain make (no CMake):** in an MSYS2 CLANG64 shell, with the llvm-mingw compiler
+  and a Qt built with it, `make -f Makefile.clang64` builds `build-make/EmuLoader-ReLoaded.exe`
+  (`deploy` puts the DLLs beside it, `run` starts it, `clean` starts over; the folders are set at the top of the file).
 * **Cross-compiling from Linux:** `tools/package-windows.sh /path/to/qt6-for-mingw`
-  builds the Windows version and produces `dist/EmuLoader-ReLoaded-1.3.0-windows.zip`.
+  builds the Windows version and produces `dist/EmuLoader-ReLoaded-1.3.1-windows.zip`.
 * **Linux:** `apt install qt6-base-dev qt6-tools-dev cmake g++`.
 
 On first run, the program copies `data_template/` (EmuLoader's icons, images
@@ -155,11 +158,13 @@ shown.
 - Languages: every text can be translated (`lang\<code>.ini`, chosen on first start or in Preferences > General); a French example and British English (`en_GB.ini`) are included. See **Languages** below.
 - Favorites use the original's `favorites\favorites.txt` (or the `[Preferences] FavoriteFile` profile), so both programs share them. The Favorites Manager (Favorites button menu > More...) lists the profiles: New, Clear Games, Cleanse, Replicate, Delete, edit title (F2) or file name (F3), set active (`src/core/Favorites.cpp`, `src/app/FavoritesManagerDialog.cpp`). Last selected game, filters and window size are remembered.
 - The splash screen (TFormStatus): at startup and for long jobs (creating the games list, scanning files), with the original's artwork, texts, timer, count and progress bar color schemes, and Customize Splash Screen (`ini_files\splash.ini` [Splash], the original's keys). New: startup effects (vector grid, marquee light-up, card flip, starfield warp, high scores, signal glitch, or Random) with an optional blinking INSERT COIN, drawn with Qt while the games list is read on a second thread (`src/app/SplashView.cpp`, `SplashEffects.cpp`, `SplashScreen.cpp`, `SplashCustomizeDialog.cpp`). The arcade lettering is Press Start 2P (SIL Open Font License, `resources/fonts/`), built into the program.
-- Update check (`src/core/UpdateCheck.cpp`, `src/app/UpdateFetch.cpp`, `src/app/MainWindowUpdates.cpp`): Help > Check for Updates, and once a week a few seconds after the start (Settings > General > Check for Updates Once a Week, `[EmuLoaderRL] CheckForUpdates`, `LastUpdateCheck`, `SkipUpdateVersion`), asks GitHub for the latest release of mc68k/EmuLoader-ReLoaded-Release and, when it's newer, shows its notes and offers Install Update, Download It Myself (the release's page), Skip This Version, Remind Me Later and Turn Off. Install Update (`src/app/UpdateDownload.cpp`, `src/core/UpdateInstall.cpp`) downloads the release's `*-windows.zip` asset with a progress window, checks its size and SHA-256 (GitHub's `digest`), unpacks it into `update-download`, moves each file it replaces into `previous-version` (a running program's files can be moved on Windows, not deleted; everything is put back if a file can't be placed), then starts the new version with `--after-update` (it waits up to 30 seconds for the lock the old one holds) and closes. Only the zip's files are touched, so the data folders stay as they are. WinHTTP on Windows (no Qt Network to ship), Qt Network elsewhere; `EMULOADER_UPDATE_URL` points it at a file.
+- Update check (`src/core/UpdateCheck.cpp`, `src/app/UpdateFetch.cpp`, `src/app/MainWindowUpdates.cpp`): Help > Check for Updates, and once a week a few seconds after the start (Settings > General > Check for Updates Once a Week, `[EmuLoaderRL] CheckForUpdates`, `LastUpdateCheck`, `SkipUpdateVersion`), asks GitHub for the latest release of mc68k/EmuLoader-ReLoaded-Release and, when it's newer, shows its notes and offers Install Update, Download It Myself (the release's page), Skip This Version, Remind Me Later and Turn Off. Install Update (`src/app/UpdateDownload.cpp`, `src/core/UpdateInstall.cpp`) downloads the release's `*-windows.zip` asset with a progress window, checks its size and SHA-256 (GitHub's `digest`), unpacks it into `update-download`, moves each file it replaces into `previous-version` (a running program's files can be moved on Windows, not deleted; everything is put back if a file can't be placed), then starts the new version with `--after-update` (it waits up to 30 seconds for the lock the old one holds) and closes. Only the zip's files are touched, so the data folders stay as they are. WinHTTP on Windows (no Qt Network to ship), Qt Network elsewhere; `EMULOADER_UPDATE_URL` points it at a file. What's new is shown in EmuLoader's language when the release repository has `whats-new/<code>.md` (Markdown) at the release's tag, else as the release's page has it.
 - Arcade ROMs Folders (each system's `rompath`), Arcade Files Versions (the emulator's version and the games list's, in red when they differ) and Export MAME and Arcade Games List (Full Format, also as Excel CSV; Short Format `gamename=system`; MAME Content Manager Plus; all, visible or selected games; `el_extras.ini` [ExportArcadeGames]) (`src/app/RomsFoldersDialog.cpp`, `FileVersionsDialog.cpp`, `ExportGamesDialog.cpp`).
 - Scan MAME/HBMAME Missing Audio Samples (the samples sets from `-listxml` kept in `arcade\games\mame.elsamples`; `src/app/ScanSamplesDialog.cpp`), View Game Manual (PDF) (`manuals\<set>.pdf` in MAME's folder, `manuals_directory` in `sysimagefolders_arcade.ini`, set in Preferences), Number of Players from `nplayers.ini` (with Show Players Info From nplayers.ini Only) and Language from `languages.ini` (column, search, Game Details), the search box's Use Small Icons, Show Filter Labels in Small Tool Bar and Help, and Use Alternate Frontend Icons (`resources\main_icons\alternate`).
 - Customize Columns and the columns header font (`src/app/ColumnsEditorDialog.cpp`); the view modes: Grouped (parents with their clones under a title band), Small Icons, Large Icons, Tiles and Thumbnails (`src/app/GamesIconView.cpp`, sharing the details list's model and selection), and Thumbnail Settings (`ThumbnailSettingsDialog.cpp`, `games_filters.ini` [Thumbnails]).
 - Help > About (`src/app/AboutDialog.cpp`): the version and build, the setup to copy for a problem report (no folders), links, the folders and the credits.
+- The guide in other languages (`src/app/GuideText.cpp`, `src/app/MainWindowGuide.cpp`): F1 opens the guide in EmuLoader's language, or the one chosen in the Guide button's right-click menu > Guide Language (`[EmuLoaderRL] GuideLanguage`). Its text is `lang/guide/<code>.txt` (each English text and, under it, `=` and the translation; `[[Menu Options]]` is the program's own text from `lang/<code>.ini`), put together with the English page each time it's opened, so a correction shows at once. The pictures are in `guide-pictures.7z`, unpacked for a language the first time into `EmuLoaderRL/guide/<code>`.
+- The documents that came with versions before 1.3.1 and don't any more (`src/core/RetiredDocs.cpp`) are moved to `previous-version` at the first start, unless they were changed or the folder is the original EmuLoader's.
 - Night Mode (`src/app/NightMode.cpp`: the night profile `nightmode\<profile>.ini`, the original's keys and defaults; the program drawn dark through the Fusion style's palette and the forms' colors turned around in `VclRuntime`) and Customize Night Mode Colors (`NightModeDialog.cpp`, with profiles, and Copy Color / Paste Color on a color's right-click menu).
 - MAMu_ icons (`src/app/MamuIcons.cpp`): loose `.ico` files and `icons.zip` (`src/core/ZipArchive.cpp`), the parent/clone/device/BIOS/driver options, the folder in Preferences (with the progetto-SNAPS link). The MAMu_ Icons Manager is the Images Manager's Icons category: games with and without an icon, unused and invalid icons (driver icons and `deviceset.ico` aren't), the excluded list (`arcade\el_mamu_exclude.ini`), Create / Edit Icon.
 - Smaller menu items: the Special List (`ini_files\special.txt`, with the Misc filter), Select Game at Startup (`[SelectGameStartup]`), Alternate Title Format and Game Title Extra Info, Incremental Search by title or set name, Show Tool Bar / Bound to Games Panel / Show Games Status Bar, the Restore Default and Reset Columns items, the Run Game Confirmation Dialog, Show Favorite Icon in Games, the image Resampler (Off, Linear, Cosine, Hermite; `src/app/ImageResample.cpp`) and the splitter bar's own menu.
@@ -199,12 +204,13 @@ per line, one section per window, named in `src/app/LanguageSections.inc`: a win
 code (`eld::FavoritesManagerDialog`) and form (`FormFavoritesManager`) share `[Favorites Manager]`;
 the program's names still work as sections). `src/app/Language.cpp` loads it as a
 `QTranslator`, so it covers the converted forms (uic), `tr()` in the code and
-the menus (`[Menus]`). The code also loads Qt's `translations/qtbase_<code>.qm`;
+the menus (`[Menus]`). The code also loads Qt's `translations/qtbase_<code>.qm`, where Qt has
+the language; the buttons and the color and font windows are in `[Standard Buttons and Windows]`;
 `Locale=` and `Name=` in the file are optional. A clean install asks for the
 language, with the system language preselected; Preferences > General changes
 it. A setting by shown or English name (`Français`, `French`) still finds the
-file and is rewritten as the code. `lang/fr.ini` (French), `lang/hu.ini` (Hungarian) and
-`lang/ja.ini` (Japanese) are complete translations. A file in a right-to-left language
+file and is rewritten as the code. `lang` holds 40 complete translations, and the setup
+program (`tools/installer-lang.nsh`) speaks the same languages. A file in a right-to-left language
 (by its code, or `[Language] Direction=RTL`; `Direction=LTR` turns it off) shows the program mirrored.
 
 The program's texts are in US English. `lang/en_GB.ini` (English (UK)) gives
@@ -302,11 +308,12 @@ Open Font License), and, for the built-in video player, libmpv and FFmpeg (an LG
 | `tools/settingsview.cpp` | opens the Emulator Settings window on a data folder, for testing |
 | `tools/make_language_template.py` | writes `lang/English.ini`; with a file argument, adds new texts to a translation |
 | `tools/make_british.py` | writes `lang/en_GB.ini` (English (UK)) from `lang/English.ini` |
+| `tools/guide_translate.py` | checks a translation of the guide (`lang/guide/<code>.txt`) and puts its page together as the program does |
 | `tools/langcheck.cpp` | lists translated texts that don't fit their windows (`--grab` saves pictures); shipped as `langcheck.exe` |
 | `tools/mingw-toolchain.cmake` | the CMake toolchain file for the Windows cross-build |
 | `tools/build-libmpv-lgpl.sh` | builds the LGPL `mpv-2.dll` the Windows version ships, from the sources listed in `third_party/mpv/README.md` |
 | `tools/crash-lookup.sh` | turns a `crash.log` into source file names and line numbers (`tools/crash-lookup.sh crash.log [program folder]`) |
 | `tools/build-rev.cmake` | runs at every build: writes the build identifier (the git commit, `-modified` with changes not committed, `dev` without git) to `generated/BuildRev.h` and the version resource, only when it changes; `-DEL_BUILD_ID=...` sets it instead |
-| `tools/package-windows.sh` | cross-builds the Windows version and makes `dist/EmuLoader-ReLoaded-1.3.0-windows.zip`, and, when NSIS's `makensis` is there, the setup program `dist/EmuLoader-ReLoaded-1.3.0-setup.exe` from `tools/installer.nsi` |
+| `tools/package-windows.sh` | cross-builds the Windows version and makes `dist/EmuLoader-ReLoaded-1.3.1-windows.zip`, and, when NSIS's `makensis` is there, the setup program `dist/EmuLoader-ReLoaded-1.3.1-setup.exe` from `tools/installer.nsi` |
 
 A community continuation of EmuLoader, originally created by Ciro Alfredo Consentino (1974–2021). Ported from his Emuloader v8.9.4.

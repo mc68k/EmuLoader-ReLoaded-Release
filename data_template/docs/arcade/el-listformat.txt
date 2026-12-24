@@ -1,249 +1,100 @@
-﻿Games List Format
------------------
+﻿EmuLoader ReLoaded - Games List Format
+--------------------------------------
 
-Arcade/MAME Machine Files
--------------------------
+For anyone who wants to read these files with another program. EmuLoader makes them from MAME's own
+list, so there's no need to change them by hand: they're written again each time the list is made.
+They're in the EmuLoaderRL folder, as UTF-8 text:
 
-[gamename]
-GameName=MediaType<title>GameTitle/><year>Year/><manuf>Manufacturer/><ctrl>Controls/><btn>ButtonsCount/><scrtype>ScreenType/>
-         <scrorient>ScreenOrientation/><scrres>ScreenResolution/><scrrefresh>ScreenRefreshRate/><audiotype>AudioType/>
-         <drvstat>DriverStatus/><bios>BiosName/><cloneof>CloneOf/><drvname>DriverName/><nplayer>NumberOfPlayers/><mechanic>
-         <size>GameSize/><emustat>EmulationStatus/><clrstat>ColorStatus/><sndstat>SoundStatus/><grpstat>GraphicStatus/><sta>SaveState/>
+  arcade\games\mame.el                      the machines (hbmame.el: HBMAME's)
+  arcade\games\mame.elstatus                which ones you have
+  arcade\mame_softwarelist_games\<list>.el  a software list's games, and <list>.elstatus
 
-[polepos]
-polepos=0<title>Pole Position (World)/><year>1982/><manuf>Namco/><ctrl>pedal,dial/><btn>1/><scrtype>0/><scrorient>0/><scrres>256x224/><scrrefresh>60.606061/><audiotype>1/><drvstat>0/><drvname>polepos.cpp/><nplayer>1/><size>193088/><sta>0/>
-poleposa1=0<title>Pole Position (Atari version 1)/><year>1982/><manuf>Namco (Atari license)/><ctrl>pedal,dial/><btn>1/><scrtype>0/><scrorient>0/><scrres>256x224/><scrrefresh>60.606061/><audiotype>1/><drvstat>0/><cloneof>polepos/><drvname>polepos.cpp/><nplayer>1/><size>176706/><sta>0/>
-poleposa2=0<title>Pole Position (Atari version 2)/><year>1982/><manuf>Namco (Atari license)/><ctrl>pedal,dial/><btn>1/><scrtype>0/><scrorient>0/><scrres>256x224/><scrrefresh>60.606061/><audiotype>1/><drvstat>0/><cloneof>polepos/><drvname>polepos.cpp/><nplayer>1/><size>176706/><sta>0/>
-
-[simpbowl]
-simpbowl=1<title>Simpsons Bowling (GQ829 UAA)/><year>2000/><manuf>Konami/><ctrl>joy8way,trackball/><btn>3/><scrtype>0/><scrorient>0/><scrres>640x480/><scrrefresh>60.000000/><audiotype>0/><drvstat>1/><bios>konamigv/><drvname>konamigv.cpp/><nplayer>4/><size>524416/><emustat>0/><clrstat>0/><sndstat>1/><grpstat>1/><sta>1/>
-
-[elevator]
-elevator=0<title>Elevator Action/><year>1983/><manuf>Taito Corporation/><ctrl>joy8way/><btn>2/><scrtype>0/><scrorient>0/><scrres>256x224/><scrrefresh>60.000000/><audiotype>0/><drvstat>0/><drvname>taitosj.cpp/><nplayer>2/><size>76032/><sta>1/>
-elevatorb=0<title>Elevator Action (bootleg)/><year>1983/><manuf>bootleg/><ctrl>joy8way/><btn>2/><scrtype>0/><scrorient>0/><scrres>256x224/><scrrefresh>60.000000/><audiotype>0/><drvstat>0/><cloneof>elevator/><drvname>taitosj.cpp/><nplayer>2/><size>78080/><sta>1/>
+The format is the original Emu Loader's, which can read them too.
 
 
-MAME Software List Game Files
------------------------------
+MACHINES (mame.el)
+------------------
 
-[gamename]
-GameName=MediaType DriverStatus EmulationStatus
-         <title>GameTitle/><alt_title>AlternateGameTitle/><year>Year/><publisher>Manufacturer/><notes>GameNotes/><cloneof>CloneOf/><size>GameSize/>
-         <media>SoftwareExecParameter/><usage>SoftwareUsageTip/><compat>SoftwareCompatible/>
+The file starts with the list's own section, and an empty line:
 
-software list: msx1_cart
+  [info_file]
+  description=MAME Games List
+  version=...
 
-[goonies]
-goonies=000<title>The Goonies (Jpn)/><alt_title>グーニーズ/><year>1986/><publisher>Konami/><size>32768/><media>cart1/>
-gooniesa=000<title>The Goonies (Jpn, Alt)/><alt_title>グーニーズ/><year>1986/><publisher>Konami/><cloneof>goonies/><size>32768/><media>cart1/>
-gooniesb=000<title>The Goonies (Jpn, Alt 2)/><alt_title>グーニーズ/><year>1986/><publisher>Konami/><cloneof>goonies/><size>32768/><media>cart1/>
+Then a section for each game, named after the parent, with the parent first and its clones after
+it. BIOS sets are in [bios] and devices in [devices]. Each machine is one line:
 
+  name=MediaType<tag>value/><tag>value/>...
 
-Game Status Files (system_name.elstatus)
-----------------------------------------
+  [polepos]
+  polepos=0<title>Pole Position (World)/><year>1982/><manuf>Namco/><ctrl>pedal,dial/><btn>1/><scrtype>0/><scrorient>0/><scrres>256x224/><scrrefresh>60.606061/><audiotype>1/><drvstat>0/><drvname>polepos.cpp/><nplayer>1/><size>193088/><sta>0/>
+  poleposa1=0<title>Pole Position (Atari version 1)/><year>1982/><manuf>Namco (Atari license)/><ctrl>pedal,dial/><btn>1/><scrtype>0/><scrorient>0/><scrres>256x224/><scrrefresh>60.606061/><audiotype>1/><drvstat>0/><cloneof>polepos/><drvname>polepos.cpp/><nplayer>1/><size>176706/><sta>0/>
 
-GameName=GameID GameSetStatus ScanMode IsMerged
+A tag with nothing to say is left out.
 
-polepos=00000
-polepos2=00000
-polepos2a=01000
-simpbowl=00000
-elevator=00000
-elevatorb=05200
+  title           the game's title
+  year, manuf     year and manufacturer
+  ctrl            controls, with commas between them
+  btn             number of buttons
+  scrtype         screen type (see Codes)
+  scrorient       screen orientation
+  scrres          screen resolution
+  scrrefresh      screen refresh rate
+  audiotype       audio type
+  drvstat         driver status
+  bios            the BIOS set it needs
+  cloneof         its parent
+  drvname         the driver's source file
+  nplayer         number of players
+  size            the ROMs' size in bytes
+  emustat, clrstat, sndstat, grpstat, protectionstat, cocktailstat, lanstat
+                  the status of the emulation, colors, sound, graphics, protection, cocktail mode and
+                  network
+  sta             save states
+  <mech>          a mechanical machine (no value)
+  <reqartwork>    needs external artwork (no value)
 
-goonies=04200
-gooniesa=05200
-gooniesb=01000
+Only in EmuLoader ReLoaded's lists:
 
-
-
-Notes:
- - Arcade, MAME machine: Each game entry must be finished by a " /> " tag or bad extraction data will occur, possible frontend crash
-
- - Arcade, MAME machine: Multiple controls in a game must be separated with a " , " char (see "[polepos]" games).
-
- - All games: Clones must be placed inside its parent section and "after" the parent game or the frontend will not work correctly
-   (see "polepos" and "goonies")
-
- - All games: There must be no sections of clone games, device sets or bios sets
-
- - Arcade, MAME machine: EmulationStatus, ColorStatus, SoundStatus, GraphicStatus, IsMechanical tags are for MAME/HBMAME only
-
- - Arcade, all games: Merged sets support have limitations and should be avoided when possible
-
- - All games: Fields with empty data or that use a default setting, defined by the frontend, are not added into the game details screen
-
- - Arcade, ZiNc: "ScreenType" field is used to hold the index number for each game, based on the ZiNc emulator,
-   so games can be loaded properly
-
- - Arcade, Daphne: the framefile filename must be the same as the game name or Emu Loader won't be able to load them
-
- - Arcade, Supermodel3: clone games must have all ROMs including parent ROMs (no split/merged sets like MAME)
-
- - Arcade, DICE: "BiosName" field is used to store the version added since this info is not present in EL's games files
-   When loading DICE games list, this info is properly moved to the "VersionAdded" field
-
- - Arcade, Daphne: ScanMode tag makes no difference for Daphne as this system has no ROMs database
-
- - All Games: GameSize is in Bytes
-
- - Software List: field tags in game entry can be at any order except for "MediaType", "DriverStatus", "EmulationStatus", "ScreenType", "ScreenOrientation"
-
- - All Games: fields are optional if there is no info for them, except "GameTitle", "GameName", "CloneOf", "SoftwareExecParameter"
-
- - Game IDs 44, 45, 46, 47 are used by MAME software list games so custom icons are be displayed in the games list
+  romflags        what's known about its ROMs, for the filters
+  romof           the set its ROMs are shared with
+  maincpu         its main CPU
 
 
+SOFTWARE LIST GAMES (<list>.el)
+-------------------------------
 
-System Identification and Database Filenames
---------------------------------------------
+  name=MediaType DriverStatus EmulationStatus<tag>value/>...     (the three figures with no spaces)
 
-ID   System Name                Filename
-
- 1   MAME                       mame.el
- 2   Supermodel: SEGA Model 3   supermodelsegamodel3.el
- 3   Daphne                     daphne.el
- 4   Demul                      demul.el
- 5   HBMAME                     hbmame.el
- 6   DICE                       dice.el
- 7   SEGA Model 2               segamodel2.el
- 8   ZiNc                       zinc.el
+  [goonies]
+  goonies=000<title>The Goonies (Jpn)/><alt_title>グーニーズ/><year>1986/><publisher>Konami/><size>32768/><media>cart1/>
+  gooniesa=000<title>The Goonies (Jpn, Alt)/><alt_title>グーニーズ/><year>1986/><publisher>Konami/><cloneof>goonies/><size>32768/><media>cart1/>
 
 
+WHICH ONES YOU HAVE (.elstatus)
+-------------------------------
 
-Additional Database Filenames
-------------------------------
-  -> ROMs list filename.............: system_name.elrom
-  -> Game status filename...........: system_name.elstatus
-  -> Missing ROMs filename..........: system_name.elmiss
-  -> MAME audio samples filemame....: system_name.elsamples
-  -> MAME bios sets filename........: system_name_biossets.ini
-  -> MAME device sets filename......: system_name_devicesets.ini
-  -> CRC32 collisions filename......: system_name_crc32collision.txt
-  -> MAME softlist machines filename: system_name_machines.ini
-  -> MAME AlterMAME sets filename...: system_name_altermame.txt
+  name=GGSMm
 
+  polepos=00000
+  elevatorb=05200
 
-
-Game IDs
---------
-
-ID   Description
-
-00   MAME Parent Set (have)
-01   MAME Clone Set  (have)
-02   MAME Bios Set   (have)
-03   MAME Device Set (have)
-04   MAME Parent Set (miss)
-05   MAME Clone Set  (miss)
-06   MAME Bios Set   (miss)
-07   MAME Device Set (miss)
-
-08   Supermodel 3 Parent Set (have)
-09   Supermodel 3 Clone Set  (have)
-10   Supermodel 3 Parent Set (miss)
-11   Supermodel 3 Clone Set  (miss)
-
-12   Daphne Parent Set (have)
-13   Daphne Clone Set  (have)
-14   Daphne Parent Set (miss)
-15   Daphne Clone Set  (miss)
-
-16   Demul Parent Set (have)
-17   Demul Clone Set  (have)
-18   Demul Bios Set   (have)
-19   Demul Parent Set (miss)
-20   Demul Clone Set  (miss)
-21   Demul Bios Set   (miss)
-
-22   HBMAME Parent Set (have)
-23   HBMAME Clone Set  (have)
-24   HBMAME Bios Set   (have)
-25   HBMAME Device Set (have)
-26   HBMAME Parent Set (miss)
-27   HBMAME Clone Set  (miss)
-28   HBMAME Bios Set   (miss)
-29   HBMAME Device Set (miss)
-
-30   DICE Parent Set (have)
-31   DICE Clone Set  (have)
-32   DICE Parent Set (miss)
-33   DICE Clone Set  (miss)
-
-34   SEGA Model 2 Parent Set (have)
-35   SEGA Model 2 Clone Set  (have)
-36   SEGA Model 2 Parent Set (miss)
-37   SEGA Model 2 Clone Set  (miss)
-
-38   ZiNc Parent Set (have)
-39   ZiNc Clone Set  (have)
-40   ZiNc Bios Set   (have)
-41   ZiNc Parent Set (miss)
-42   ZiNc Clone Set  (miss)
-43   ZiNc Bios Set   (miss)
-
-44   MAME Software List Parent Set (have)
-45   MAME Software List Clone Set  (have)
-46   MAME Software List Parent Set (miss)
-47   MAME Software List Clone Set  (miss)
+  GG   the kind of set (see Codes)
+  S    0 available; 1 ROMs or CHDs missing, but the game's file is there; 2 missing
+  M    how it was scanned: 0 full scan, 1 quick scan, 2 made available without looking
+  m    1 for a merged set
 
 
-Codes
+CODES
 -----
 
-Game Set Status
-  0 = Available, All ROMs OK
-  1 = Missing one or more ROMs/CHDs but game .zip/.7z file found
-  2 = Missing, ROMs/CHDs not found and game .zip/.7z file not found
-
-
-Scan Mode
-  0 = Full Scan (ROMs/CHDs full validation)
-  1 = Quick Scan (no validation, only search for main game files)
-  2 = Force Game Available (no validation or file search is done)
-
-
-Media Type (media category the game belongs to)
-  0 = ROM
-  1 = CHD
-
-
-Screen Type
- -1 = (empty)
-  0 = Raster
-  1 = Vector
-  2 = LCD
-  3 = Unknown
-
-
-Screen Orientation
- -1 = (empty)
-  0 = Horizontal
-  1 = Vertical
-  
-
-Audio Type
-  0 = Standard Audio (Sound Chip)
-  1 = Discrete Audio
-  2 = External Sound Samples (FLAC/WAV files)
-
-
-Driver Status, Emulation Status, Color Status, Sound Status, Graphic Status
- -1 = (empty)
-  0 = Good
-  1 = Imperfect
-  2 = Preliminary
-
-
-Is Mechanical
-  0 = No
-  1 = Yes
-
-Save State
- -1 = (empty)
-  0 = Unsupported
-  1 = Supported
-
-
-
--- Master Control: "End of line." (quote from "TRON") --
+  Kind of set       00 to 03: MAME parent, clone, BIOS, device (available)
+                    04 to 07: the same, missing
+                    22 to 25 and 26 to 29: the same for HBMAME
+                    44, 45: software list parent, clone (available); 46, 47: missing
+  Media type        0 ROM, 1 CHD
+  Screen type       0 raster, 1 vector, 2 LCD, 3 unknown
+  Orientation       0 horizontal, 1 vertical
+  Audio type        0 sound chip, 1 discrete, 2 samples
+  Status            0 good, 1 imperfect, 2 preliminary
+  Save states       0 not supported, 1 supported

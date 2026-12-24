@@ -24,7 +24,7 @@ QString tagValue(const QString& line, const QString& tag) {
 struct Lines {
     QStringList lines;
     bool utf8 = true;
-    bool load(const QString& file) { QString t; if (!readTextFile(file, t, &utf8)) return false; lines = t.split('\n'); for (QString& l : lines) if (l.endsWith('\r')) l.chop(1); return true; }
+    bool load(const QString& file) { QString t; if (!readTextFile(file, t, &utf8)) return false; lines = t.split('\n'); for (QString& line : lines) if (line.endsWith('\r')) line.chop(1); return true; }
     int section(const QString& name) const {
         for (int i = 0; i < lines.size(); ++i)
             if (lines[i].trimmed().compare('[' + name + ']', Qt::CaseInsensitive) == 0) return i;
@@ -86,8 +86,8 @@ QSet<QString> MultiSlot::loadCartList(const QString& file) {
     QSet<QString> out;
     QString t;
     if (!readTextFile(file, t)) return out;
-    for (const QString& l : t.split('\n'))
-        if (const QString n = l.trimmed(); !n.isEmpty()) out.insert(n);
+    for (const QString& line : t.split('\n'))
+        if (const QString n = line.trimmed(); !n.isEmpty()) out.insert(n);
     return out;
 }
 
@@ -112,14 +112,14 @@ QVector<MultiSlot::Board> MultiSlot::boards(const QString& machinesFile) {
     const int s = f.section(QStringLiteral("neogeo"));
     if (s < 0) return out;
     for (int i = s + 1; i < f.sectionEnd(s); ++i) {
-        const QString l = f.lines[i].trimmed();
-        if (l.isEmpty() || l.startsWith(QLatin1String("//")) || l.startsWith(';')) continue;
-        const int eq = l.indexOf('=');
+        const QString line = f.lines[i].trimmed();
+        if (line.isEmpty() || line.startsWith(QLatin1String("//")) || line.startsWith(';')) continue;
+        const int eq = line.indexOf('=');
         if (eq <= 0) continue;
-        const QString v = l.mid(eq + 1);
+        const QString v = line.mid(eq + 1);
         if (v.trimmed().isEmpty()) continue;
         Board b;
-        b.name = l.left(eq).trimmed();
+        b.name = line.left(eq).trimmed();
         b.title = tagValue(v, "title");
         b.year = tagValue(v, "year");
         b.slotCount = qBound(1, tagValue(v, "slots").toInt(), maxSlots("neogeo"));
@@ -137,8 +137,8 @@ QString MultiSlot::lastBoard(const QString& machinesFile) {
         const int s = f.section(QStringLiteral("lastused"));
         if (s >= 0)
             for (int i = s + 1; i < f.sectionEnd(s); ++i) {
-                const QString l = f.lines[i].trimmed();
-                if (l.startsWith(QLatin1String("neogeo="), Qt::CaseInsensitive) && l.size() > 7) return l.mid(7).trimmed();
+                const QString line = f.lines[i].trimmed();
+                if (line.startsWith(QLatin1String("neogeo="), Qt::CaseInsensitive) && line.size() > 7) return line.mid(7).trimmed();
             }
     }
     return QStringLiteral("neogeo");

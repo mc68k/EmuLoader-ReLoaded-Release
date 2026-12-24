@@ -54,7 +54,7 @@ private:
 
     std::unique_ptr<Ui::FormGameDetails> ui_;
     Frontend& fe_;
-    SystemId sys_;
+    SystemId emulator_;
     Input in_;
     MachineInfo m_;
     QHash<QString, MachineInfo> devices_;

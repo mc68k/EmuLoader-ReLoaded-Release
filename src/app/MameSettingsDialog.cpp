@@ -66,19 +66,19 @@ static QStringList choiceValues(const QString& spec, bool* ci) {
 // ------------------------------------------------------------------ setup
 
 MameSettingsDialog::MameSettingsDialog(Frontend& fe, SystemId sys, QWidget* parent)
-    : QDialog(parent), ui_(new Ui::FormMAMESettings), fe_(fe), sys_(sys) {
+    : QDialog(parent), ui_(new Ui::FormMAMESettings), fe_(fe), emulator_(sys) {
     ui_->setupUi(this);
     vcl::apply(this);
 #ifdef Q_OS_WIN
-    sdlMame_ = QFileInfo(fe_.emulatorFile(sys_)).fileName().contains("sdl", Qt::CaseInsensitive);
+    sdlMame_ = QFileInfo(fe_.emulatorFile(emulator_)).fileName().contains("sdl", Qt::CaseInsensitive);
 #else
     sdlMame_ = true; // MAME is built with the SDL OSD everywhere except Windows
 #endif
     {
         MameIniFile m; // EnableSettingsIniMAME: "sdlvideofps" is only in SDL MAME's ini
-        if (m.load(fe_.mameIniPath(sys_)) && m.has("sdlvideofps")) sdlMame_ = true;
+        if (m.load(fe_.mameIniPath(emulator_)) && m.has("sdlvideofps")) sdlMame_ = true;
     }
-    setWindowTitle(tr("Emulator Settings: %1").arg(QDir::toNativeSeparators(fe_.mameIniPath(sys_))));
+    setWindowTitle(tr("Emulator Settings: %1").arg(QDir::toNativeSeparators(fe_.mameIniPath(emulator_))));
     setupPages();
     setupExtras();
     setupButtons();
@@ -95,7 +95,7 @@ MameSettingsDialog::MameSettingsDialog(Frontend& fe, SystemId sys, QWidget* pare
     for (int i = 1; i <= std::max(1, QThread::idealThreadCount()); ++i) ui_->NumberProcessors->addItem(QString::number(i));
 
     ui_->LabelGameTitle->setText(tr("Emulator default settings (mame.ini)"));
-    ui_->LabelEmulatorVersion->setText(fe_.emulatorVersion(sys_));
+    ui_->LabelEmulatorVersion->setText(fe_.emulatorVersion(emulator_));
     ui_->LabelGameStatus->hide();
     ui_->SaveValidateAllCustomFiles->setEnabled(false);
 
@@ -105,7 +105,7 @@ MameSettingsDialog::MameSettingsDialog(Frontend& fe, SystemId sys, QWidget* pare
     connect(ui_->ButtonResetToDefault, &QPushButton::clicked, this, [this] {
         // ButtonResetToDefaultClick: the emulator's own settings (mame.ini) only.
         MameIniFile mameIni;
-        mameIni.load(fe_.mameIniPath(sys_));
+        mameIni.load(fe_.mameIniPath(emulator_));
         QMap<QString, QString> base;
         for (const QString& k : mameIni.keys()) base.insert(k.toLower(), mameIni.get(k));
         for (ScreenInfo& s : screens_) s = ScreenInfo{};
@@ -278,11 +278,11 @@ void MameSettingsDialog::setupFolderList(const QString& prefix) {
     auto btn = [&](const char* suffix) { return findChild<QPushButton*>(prefix + "Button" + suffix); };
     auto current = [view] { return view->currentIndex().row(); };
     auto pick = [this](const QString& start) {
-        return QFileDialog::getExistingDirectory(this, tr("Select Folder"), resolvePath(fe_.mameFolder(sys_), start));
+        return QFileDialog::getExistingDirectory(this, tr("Select Folder"), resolvePath(fe_.mameFolder(emulator_), start));
     };
     auto relative = [this](const QString& dir) {
         // Keep paths relative to the MAME folder when inside it (as EmuLoader does).
-        QString rel = QDir(fe_.mameFolder(sys_)).relativeFilePath(dir);
+        QString rel = QDir(fe_.mameFolder(emulator_)).relativeFilePath(dir);
         return rel.startsWith("..") ? QDir::toNativeSeparators(dir) : QDir::toNativeSeparators(rel);
     };
     if (auto* b = btn("Select")) // the "Add" button is named ...ButtonSelect in the Delphi form
@@ -316,7 +316,7 @@ void MameSettingsDialog::setCustom(const MameGame& game, int level) {
     game_ = game;
     level_ = level;
     machine_ = fe_.chainMachine(game);
-    QString path = MameIniChain::path(level, machine_, fe_.mameIniPath(sys_), fe_.iniDir(sys_), fe_.mameBuild(sys_));
+    QString path = MameIniChain::path(level, machine_, fe_.mameIniPath(emulator_), fe_.iniDir(emulator_), fe_.mameBuild(emulator_));
     iniName_ = QFileInfo(path).completeBaseName(); // RAM Size: mame_ramsize.ini's section
     setWindowTitle(tr("Settings: %1").arg(QDir::toNativeSeparators(path)));
     ui_->LabelGameTitle->setText(game.title);
@@ -336,7 +336,7 @@ void MameSettingsDialog::setCustom(const MameGame& game, int level) {
 
 void MameSettingsDialog::load() {
     MameIniFile mameIni;
-    mameIni.load(fe_.mameIniPath(sys_));
+    mameIni.load(fe_.mameIniPath(emulator_));
     for (ScreenInfo& s : screens_) s = ScreenInfo{};
     enableForMameIni(mameIni);
     prepareExtras(mameIni);
@@ -347,7 +347,7 @@ void MameSettingsDialog::load() {
     populateShaderChains();
     if (level_ > 0) {
         // Then every chain file up to the one being edited (LoadCustomSettingsFiles).
-        auto merged = MameIniChain::effective(machine_, fe_.mameIniPath(sys_), fe_.iniDir(sys_), fe_.mameBuild(sys_), level_);
+        auto merged = MameIniChain::effective(machine_, fe_.mameIniPath(emulator_), fe_.iniDir(emulator_), fe_.mameBuild(emulator_), level_);
         apply(merged, false);
     }
 }
@@ -534,8 +534,8 @@ void MameSettingsDialog::writeSpecial(QMap<QString, QString>& out) const {
 bool MameSettingsDialog::save(QString* error) {
     QMap<QString, QString> values = collect();
     MameIniFile mameIni;
-    if (!mameIni.load(fe_.mameIniPath(sys_))) {
-        if (error) *error = tr("Cannot read %1").arg(fe_.mameIniPath(sys_));
+    if (!mameIni.load(fe_.mameIniPath(emulator_))) {
+        if (error) *error = tr("Cannot read %1").arg(fe_.mameIniPath(emulator_));
         return false;
     }
     if (level_ == 0) {
@@ -550,17 +550,17 @@ bool MameSettingsDialog::save(QString* error) {
             if (a && b && qFuzzyCompare(1 + x, 1 + y)) continue;
             mameIni.set(k, nv);
         }
-        if (!mameIni.save(fe_.mameIniPath(sys_))) {
-            if (error) *error = FileProblem::cantSaveText(fe_.mameIniPath(sys_));
+        if (!mameIni.save(fe_.mameIniPath(emulator_))) {
+            if (error) *error = FileProblem::cantSaveText(fe_.mameIniPath(emulator_));
             return false;
         }
         return saveUiIni(error) && savePluginIni(error);
     }
     // Custom file: only values that differ from what MAME would otherwise use.
-    QString path = MameIniChain::path(level_, machine_, fe_.mameIniPath(sys_), fe_.iniDir(sys_), fe_.mameBuild(sys_));
+    QString path = MameIniChain::path(level_, machine_, fe_.mameIniPath(emulator_), fe_.iniDir(emulator_), fe_.mameBuild(emulator_));
     QMap<QString, QString> baseline;
     if (ui_->SaveValidateAllCustomFiles->isChecked())
-        baseline = MameIniChain::effective(machine_, fe_.mameIniPath(sys_), fe_.iniDir(sys_), fe_.mameBuild(sys_), level_ - 1);
+        baseline = MameIniChain::effective(machine_, fe_.mameIniPath(emulator_), fe_.iniDir(emulator_), fe_.mameBuild(emulator_), level_ - 1);
     else
         for (const QString& k : mameIni.keys()) baseline.insert(k.toLower(), mameIni.get(k));
     auto same = [](const QString& a, const QString& b) {

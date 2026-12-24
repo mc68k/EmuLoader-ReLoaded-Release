@@ -1,3 +1,4 @@
+#include "TextFile.h"
 #include "CustomParametersDialog.h"
 #include "WaitForProgram.h"
 #include "FileProblem.h"
@@ -30,7 +31,7 @@ const char* kIniPanel = "CustomParameters_ShowMachinesPanel";
 } // namespace
 
 CustomParametersDialog::CustomParametersDialog(Frontend& fe, SystemId sys, const Input& in, QWidget* parent)
-    : QDialog(parent), ui_(new Ui::FormCustomParameters), fe_(fe), sys_(sys), in_(in) {
+    : QDialog(parent), ui_(new Ui::FormCustomParameters), fe_(fe), emulator_(sys), in_(in) {
     ui_->setupUi(this);
     vcl::apply(this);
     const MameGame& g = in_.game;
@@ -56,7 +57,7 @@ CustomParametersDialog::CustomParametersDialog(Frontend& fe, SystemId sys, const
     if (g.isSoftware()) name += " " + tr("[software %1]").arg(g.softwareList);
     if (g.merged) name += " " + tr("[merged]");
     if (in_.what == SoftwareList) name = tr("software name: %1").arg(g.softwareList);
-    QString version = fe_.emulatorVersion(sys_);
+    QString version = fe_.emulatorVersion(emulator_);
     if (g.isSoftware()) {
         // the list, and what it's compatible with or the machine it runs with
         QString second = in_.what == SoftwareList ? QString() : tr("software list: %1").arg(g.softwareTitle);
@@ -451,7 +452,7 @@ void CustomParametersDialog::runCommand(const QString& options) {
     args << opts;
     ui_->MachineSlotsInfo->clear();
     ui_->MachineSlotsInfoTitleLabel->clear();
-    QString exe = fe_.emulatorFile(sys_);
+    QString exe = fe_.emulatorFile(emulator_);
     if (exe.isEmpty() || !QFileInfo::exists(exe)) {
         ui_->MachineSlotsInfo->setPlainText(tr("MAME is not set up (Menu Options > MAME/Arcade > Emulators Setup)."));
         return;
@@ -459,12 +460,12 @@ void CustomParametersDialog::runCommand(const QString& options) {
     ProgramCall call;
     call.program = exe;
     call.arguments = args;
-    call.workingDirectory = fe_.mameFolder(sys_);
+    call.workingDirectory = fe_.mameFolder(emulator_);
     call.channels = QProcess::MergedChannels;
     call.timeoutMs = 20000;
     const ProgramAnswer answer = waitForProgram(this, tr("Asking MAME about %1...").arg(args.value(0)), call);
     const bool ok = answer.finished;
-    QString out = QString::fromLocal8Bit(answer.output);
+    QString out = decodeUtf8OrLocal(answer.output); // (MAME writes UTF-8)
     QStringList lines = out.split('\n');
     for (QString& l : lines) l.remove('\r');
     while (!lines.isEmpty() && lines.last().trimmed().isEmpty()) lines.removeLast();

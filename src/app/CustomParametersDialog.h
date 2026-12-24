@@ -64,7 +64,7 @@ private:
 
     std::unique_ptr<Ui::FormCustomParameters> ui_;
     Frontend& fe_;
-    SystemId sys_;
+    SystemId emulator_;
     Input in_;
     QStandardItemModel* machines_ = nullptr;
     bool panel_ = true;

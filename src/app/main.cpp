@@ -5,6 +5,7 @@
 // installation, run with  --data "C:\Path\To\EmuLoader"  or put this program in
 // that folder.
 #include "BuildRev.h"
+#include "RetiredDocs.h"
 #include "UpdateInstall.h"
 #include "FirstStart.h"
 #include "SplashScreen.h"
@@ -98,6 +99,15 @@ int main(int argc, char** argv) {
         QMessageBox::critical(nullptr, "EmuLoader", QCoreApplication::translate("main", "Cannot open data folder %1").arg(data));
         return 1;
     }
+    // A settings file that is there but can't be read (another program has it open): going on
+    // with empty settings would save them over it. Said in English: the language is one of them.
+    if (const QString unread = fe.unreadSettingsFile(); !unread.isEmpty()) {
+        QMessageBox::critical(nullptr, "EmuLoader",
+                              QStringLiteral("EmuLoader's settings file couldn't be read:\n%1\n\nAnother program may be using it. "
+                                             "Close that program, then start EmuLoader again.\n\nYour settings are not changed.")
+                                  .arg(QDir::toNativeSeparators(unread)));
+        return 1;
+    }
     // Preferences > Enable Diagnostic Log (or --debug-log): EmuLoaderRL\diagnostic.log
 #ifndef EL_PRODUCT_NAME
 #define EL_PRODUCT_NAME "EmuLoader ReLoaded"
@@ -153,6 +163,9 @@ int main(int argc, char** argv) {
             return 0;
         }
     }
+    // The first start after an update from before 1.3.1: the documents this version doesn't have
+    if (const int n = eld::moveRetiredDocs(appDir, data))
+        eld::DiagnosticLog::write("update", QString("%1 old documents moved to previous-version").arg(n));
     // The splash screen (TFormStatus) while the main window is built and the games list read;
     // its effect plays to its end before the main window shows.
     eld::StartupSplash::show(fe);

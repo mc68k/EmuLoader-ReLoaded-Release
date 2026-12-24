@@ -1,9 +1,9 @@
 cmake_minimum_required(VERSION 3.19)
 # EmuLoader ReLoaded: the version is set here only. EL_VERSION_LABEL is what people see
 # ("1.0.0"); the numbers go into the Windows file properties.
-project(EmuLoaderRL VERSION 1.3.0 LANGUAGES C CXX)
+project(EmuLoaderRL VERSION 1.3.1 LANGUAGES C CXX)
 set(EL_PRODUCT_NAME "EmuLoader ReLoaded")
-set(EL_VERSION_LABEL "1.3.0")
+set(EL_VERSION_LABEL "1.3.1")
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -30,6 +30,7 @@ find_package(Qt6 QUIET COMPONENTS UiTools)
 # ------------------------------------------------------------- core (no GUI)
 add_library(el_core STATIC
   src/core/TextFile.cpp
+  src/core/FileOps.cpp
   src/core/SizeText.cpp
   src/core/WinIni.cpp
   src/core/MameIni.cpp
@@ -57,6 +58,7 @@ add_library(el_core STATIC
   src/core/SevenZip.cpp
   src/core/UpdateCheck.cpp
   src/core/UpdateInstall.cpp
+  src/core/RetiredDocs.cpp
   third_party/miniz/miniz.c)
 # The 7z decoder of the LZMA SDK (public domain): .7z picture and icon archives (SevenZip.cpp)
 add_library(el_lzma STATIC
@@ -92,6 +94,7 @@ target_link_libraries(el_ui PUBLIC Qt6::Widgets)
 add_library(el_app STATIC
   src/app/MainWindow.cpp
   src/app/MainWindowDocs.cpp
+  src/app/MainWindowGuide.cpp
   src/app/FirstStart.cpp
   src/app/ImageResample.cpp
   src/app/SplashSettings.cpp
@@ -132,6 +135,7 @@ add_library(el_app STATIC
   src/app/ToolBarIcons.cpp
   src/app/SettingsSearch.cpp
   src/app/Language.cpp
+  src/app/GuideText.cpp
   src/app/MameSettingsDialog.cpp
   src/app/MameSettingsExtras.cpp
   src/app/GamesModel.cpp

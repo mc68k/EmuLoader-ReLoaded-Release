@@ -52,6 +52,9 @@ public:
     // Also an earlier copy of this version: <folder>\EmuLoaderRL\ (or that folder), copied whole.
     static bool canImportFrom(const QString& folder);
     bool importedFromCopy() const { return importedFromCopy_; }
+    // A settings file that is there but couldn't be read (in use by another program), or empty:
+    // the program mustn't go on with nothing in its place (saveIni() refuses to write over it).
+    QString unreadSettingsFile() const { return ini_.unread() ? iniPath() : emus_.unread() ? emulatorsPath() : QString(); }
     bool saveIni() { return ini_.save(iniPath()) && (!emusLoaded_ || emus_.save(emulatorsPath())); }
     QString iniPath() const;
     QString emulatorsPath() const;                // arcade\emulators.ini (emulator paths/versions)

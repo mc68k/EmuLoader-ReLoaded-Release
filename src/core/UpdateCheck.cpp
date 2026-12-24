@@ -1,5 +1,6 @@
 #include "UpdateCheck.h"
 
+#include <QDir>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -14,6 +15,15 @@ QString defaultUrl() { return QStringLiteral("https://api.github.com/repos/mc68k
 QString url() {
     const QString over = qEnvironmentVariable("EMULOADER_UPDATE_URL");
     return over.isEmpty() ? defaultUrl() : over;
+}
+
+QString notesUrl(const QString& tag, const QString& language) {
+    static const QRegularExpression plainTag("^[A-Za-z0-9][A-Za-z0-9._+-]*$"), code("^[A-Za-z]{2,3}(_[A-Za-z]{2,4})?$");
+    if (!plainTag.match(tag).hasMatch() || !code.match(language).hasMatch()) return {};
+    const QString file = "whats-new/" + language + ".md", over = qEnvironmentVariable("EMULOADER_UPDATE_URL");
+    if (over.isEmpty()) return "https://raw.githubusercontent.com/mc68k/EmuLoader-ReLoaded-Release/" + tag + "/" + file;
+    const QString at = QDir::fromNativeSeparators(over);
+    return at.left(at.lastIndexOf('/') + 1) + file;
 }
 
 bool safeAddress(const QString& address) {

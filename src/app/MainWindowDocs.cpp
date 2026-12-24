@@ -33,38 +33,38 @@
 
 namespace eld {
 
-static const char* kDocs = "GameDocuments";
+static const char* kDocsSection = "GameDocuments";
 
 QString MainWindow::extrasIni() const { return fe_.userFile("el_extras.ini"); }
 
 void MainWindow::readDocsSettings() {
     WinIni ini;
     ini.load(extrasIni());
-    docsSize_[0] = ini.readInteger(kDocs, "LayoutTop_Height", 151);
-    docsSize_[1] = ini.readInteger(kDocs, "LayoutBottom_Height", 151);
-    docsSize_[2] = ini.readInteger(kDocs, "LayoutLeft_Width", 151);
-    docsSize_[3] = ini.readInteger(kDocs, "LayoutRight_Width", 151);
-    docsLayout_ = std::clamp(ini.readInteger(kDocs, "LayoutIndex", 0), 0, 3);
-    docsOn_ = ini.readBool(kDocs, "AutoGameDocs", false);
+    docsSize_[0] = ini.readInteger(kDocsSection, "LayoutTop_Height", 151);
+    docsSize_[1] = ini.readInteger(kDocsSection, "LayoutBottom_Height", 151);
+    docsSize_[2] = ini.readInteger(kDocsSection, "LayoutLeft_Width", 151);
+    docsSize_[3] = ini.readInteger(kDocsSection, "LayoutRight_Width", 151);
+    docsLayout_ = std::clamp(ini.readInteger(kDocsSection, "LayoutIndex", 0), 0, 3);
+    docsOn_ = ini.readBool(kDocsSection, "AutoGameDocs", false);
     docsOrder_ = GameDocs::readOrder(ini);
-    docsTabs_ = ini.readInteger(kDocs, "DisplayMode", 0) == 1;
-    docsTab_ = std::clamp(ini.readInteger(kDocs, "DisplayModeTabIndex", 0), 0, 1);
+    docsUseTabs_ = ini.readInteger(kDocsSection, "DisplayMode", 0) == 1;
+    docsCurrentTab_ = std::clamp(ini.readInteger(kDocsSection, "DisplayModeTabIndex", 0), 0, 1);
 }
 
 // UpdateExtraIni: the main window's part (the order and display mode are written by Preferences).
 void MainWindow::saveDocsSettings() {
     WinIni ini;
     ini.load(extrasIni());
-    ini.writeInteger(kDocs, "LayoutTop_Height", docsSize_[0]);
-    ini.writeInteger(kDocs, "LayoutBottom_Height", docsSize_[1]);
-    ini.writeInteger(kDocs, "LayoutLeft_Width", docsSize_[2]);
-    ini.writeInteger(kDocs, "LayoutRight_Width", docsSize_[3]);
-    ini.writeInteger(kDocs, "LayoutIndex", docsLayout_);
-    ini.writeInteger(kDocs, "AutoGameDocs", docsOn_ ? 1 : 0);
+    ini.writeInteger(kDocsSection, "LayoutTop_Height", docsSize_[0]);
+    ini.writeInteger(kDocsSection, "LayoutBottom_Height", docsSize_[1]);
+    ini.writeInteger(kDocsSection, "LayoutLeft_Width", docsSize_[2]);
+    ini.writeInteger(kDocsSection, "LayoutRight_Width", docsSize_[3]);
+    ini.writeInteger(kDocsSection, "LayoutIndex", docsLayout_);
+    ini.writeInteger(kDocsSection, "AutoGameDocs", docsOn_ ? 1 : 0);
     for (int i = 0; i < docsOrder_.size(); ++i)
-        ini.writeString(kDocs, QString("DocIndex%1").arg(i + 1), QString("%1%2").arg(docsOrder_[i].first).arg(docsOrder_[i].second ? 1 : 0));
-    ini.writeInteger(kDocs, "DisplayMode", docsTabs_ ? 1 : 0);
-    ini.writeInteger(kDocs, "DisplayModeTabIndex", docsTab_);
+        ini.writeString(kDocsSection, QString("DocIndex%1").arg(i + 1), QString("%1%2").arg(docsOrder_[i].first).arg(docsOrder_[i].second ? 1 : 0));
+    ini.writeInteger(kDocsSection, "DisplayMode", docsUseTabs_ ? 1 : 0);
+    ini.writeInteger(kDocsSection, "DisplayModeTabIndex", docsCurrentTab_);
     ini.save(extrasIni());
 }
 
@@ -95,10 +95,10 @@ void MainWindow::setupGameDocs() {
     });
     menus_.on("GameDocumentsFont", [this] {
         bool ok = false;
-        QFont f = QFontDialog::getFont(&ok, lightMode_.docsFont(), this, tr("Game Documents Font"));
+        QFont f = QFontDialog::getFont(&ok, lightSettings_.docsFont(), this, tr("Game Documents Font"));
         if (!ok) return;
-        lightMode_.setDocsFont(f);
-        lightMode_.save(fe_.iniFilesFolder() + "lightmode.ini");
+        lightSettings_.setDocsFont(f);
+        lightSettings_.save(fe_.iniFilesFolder() + "lightmode.ini");
         applyDocsLook();
     });
     menus_.on("GameDocumentsCustomizePanel", [this] { openSettings({}, "Setting_MAMEGameDocsBox"); });
@@ -133,7 +133,7 @@ void MainWindow::setupGameDocs() {
         int tab = b == ui_->ButtonDocsPanelToggle ? 1 : 0;
         disconnect(b, &QPushButton::clicked, nullptr, nullptr);
         connect(b, &QPushButton::clicked, this, [this, tab] {
-            docsTab_ = tab;
+            docsCurrentTab_ = tab;
             applyDocsLayout();
             updateImage();
             updateDocs();
@@ -156,7 +156,7 @@ void MainWindow::setupGameDocs() {
 
 // ToggleGameDocuments(True): read the DAT files from ui.ini's historypath.
 void MainWindow::reloadDocs() {
-    docs_.load(GameDocs::datFolders(fe_.dataDir(), fe_.mameFolder(sys_)));
+    docs_.load(GameDocs::datFolders(fe_.dataDir(), fe_.mameFolder(emulator_)));
 }
 
 void MainWindow::setDocsEnabled(bool on) {
@@ -176,12 +176,12 @@ void MainWindow::applyDocsLayout() {
     QWidget* split = ui_->SplitterMAMEInfo;
     QWidget* image = ui_->PanelImage;
     if (QAction* a = menus_.action("PopupDisableGameDocs")) a->setVisible(docsOn_);
-    for (ElButton* b : {ui_->ButtonImagePanelToggle, ui_->ButtonDocsPanelToggle}) b->setVisible(docsTabs_);
-    ui_->ButtonImagePanelToggle->setChecked(docsTab_ == 0);
-    ui_->ButtonDocsPanelToggle->setChecked(docsTab_ == 1);
+    for (ElButton* b : {ui_->ButtonImagePanelToggle, ui_->ButtonDocsPanelToggle}) b->setVisible(docsUseTabs_);
+    ui_->ButtonImagePanelToggle->setChecked(docsCurrentTab_ == 0);
+    ui_->ButtonDocsPanelToggle->setChecked(docsCurrentTab_ == 1);
     layoutImageToolBar();
     // GameDocsDisplayTabsToggleButtons: the image buttons do nothing on the Docs tab.
-    bool imagesTab = !docsTabs_ || docsTab_ == 0;
+    bool imagesTab = !docsUseTabs_ || docsCurrentTab_ == 0;
     for (ElButton* b : {ui_->ButtonPreviousImage, ui_->ButtonNextImage, ui_->ButtonPreviousCategory, ui_->ButtonImageCategory,
                         ui_->ButtonNextCategory, ui_->ButtonPreviousLayout, ui_->ButtonScreenshotLayouts, ui_->ButtonNextLayout}) {
         if (!b->property("elDocsWasEnabled").isValid()) b->setProperty("elDocsWasEnabled", b->isEnabled());
@@ -194,9 +194,9 @@ void MainWindow::applyDocsLayout() {
     }
     auto align = [](QWidget* w, const char* a) { w->setProperty("vclAlign", a); };
     bool showDocs, showImage, together = false;
-    if (docsTabs_) {
-        showImage = docsTab_ == 0;
-        showDocs = docsOn_ && docsTab_ == 1;
+    if (docsUseTabs_) {
+        showImage = docsCurrentTab_ == 0;
+        showDocs = docsOn_ && docsCurrentTab_ == 1;
     } else {
         showDocs = docsOn_;
         showImage = !docsOn_ || showImages_; // images off and docs on: the docs fill the panel
@@ -244,17 +244,17 @@ void MainWindow::applyDocsLayout() {
 
 // lightmode.ini [GameDocuments]: background, font and its color, border, status bar.
 void MainWindow::applyDocsLook() {
-    const LightMode& lm = lightMode_;
+    const LightMode& light = lightSettings_;
     QTextBrowser* text = ui_->MAMEDocsText;
-    text->setFont(ScriptFonts::shown(lm.docsFont()));
+    text->setFont(ScriptFonts::shown(light.docsFont()));
     text->setStyleSheet(QString("QTextBrowser { background: %1; color: %2; border: 1px solid %3; }")
-                            .arg(LightMode::qc(lm.docsBack).name(), LightMode::qc(lm.docsFontColor).name(),
-                                 LightMode::qc(lm.docsBorder).name()));
-    ui_->PanelGameDocuments->setProperty("vclColor", LightMode::qc(lm.docsBorder).name());
-    ui_->MAMEInfoStatusBar->setVisible(lm.docsStatusBar);
-    ui_->MAMEInfoStatusBar->setProperty("vclStyle", lm.statusGradient ? "vgSimple" : "vgSolid");
-    ui_->MAMEInfoStatusBar->setProperty("vclColor1", LightMode::qc(lm.statusTop).name());
-    ui_->MAMEInfoStatusBar->setProperty("vclColor2", LightMode::qc(lm.statusBottom).name());
+                            .arg(LightMode::qc(light.docsBack).name(), LightMode::qc(light.docsFontColor).name(),
+                                 LightMode::qc(light.docsBorder).name()));
+    ui_->PanelGameDocuments->setProperty("vclColor", LightMode::qc(light.docsBorder).name());
+    ui_->MAMEInfoStatusBar->setVisible(light.docsStatusBar);
+    ui_->MAMEInfoStatusBar->setProperty("vclStyle", light.statusGradient ? "vgSimple" : "vgSolid");
+    ui_->MAMEInfoStatusBar->setProperty("vclColor1", LightMode::qc(light.statusTop).name());
+    ui_->MAMEInfoStatusBar->setProperty("vclColor2", LightMode::qc(light.statusBottom).name());
     ui_->MAMEInfoStatusBar->update();
     vcl::relayout(ui_->PanelGameDocuments);
     updateDocs();
@@ -280,7 +280,7 @@ void MainWindow::updateDocs() {
         if (!docsOn_) text->clear();
         return;
     }
-    const MameGame* g = current();
+    const MameGame* g = currentGame();
     QString html;
     if (!g) { // ValidateSelectedGame: nothing without a game
         text->clear();
@@ -295,7 +295,7 @@ void MainWindow::updateDocs() {
     if (!docs_.anyLoaded()) {
         // where they were looked for, and how to change it
         QStringList where;
-        for (const QString& d : GameDocs::datFolders(fe_.dataDir(), fe_.mameFolder(sys_)))
+        for (const QString& d : GameDocs::datFolders(fe_.dataDir(), fe_.mameFolder(emulator_)))
             where << "<b>" + QDir::toNativeSeparators(d).toHtmlEscaped() + "</b>";
         html = notice(tr("No game documents were found."),
                       {tr("Game documents are files such as history.xml, mameinfo.dat, story.dat and gameinit.dat, "
@@ -370,8 +370,8 @@ QString MainWindow::internetGameInfoUrl(const MameGame& g) {
     const QString folder = fe_.userFile("gameinfo");
     GameInfoPage::Input in;
     in.game = g;
-    in.system = Frontend::section(sys_);
-    in.emulator = fe_.emulator(sys_).version;
+    in.system = Frontend::section(emulator_);
+    in.emulator = fe_.emulator(emulator_).version;
     in.generator = QStringLiteral(EL_PRODUCT_NAME " " EL_VERSION_LABEL " (build " EL_BUILD_REV ")");
     in.lastPlayed = g.lastPlayed ? PlayedGames::dateText(g.lastPlayed, false) : QString();
     in.playtime = g.playtime > 0 ? PlayedGames::playtimeText(g.playtime, false) : QString();
@@ -404,7 +404,7 @@ QString MainWindow::internetGameInfoUrl(const MameGame& g) {
         in.pictures.append({QCoreApplication::translate("ImageCategory", ImageFinder::category(c).title), file, parents});
     }
     // the game documents, in the order and with the ones chosen for the Game Docs panel
-    if (!docs_.anyLoaded()) docs_.load(GameDocs::datFolders(fe_.dataDir(), fe_.mameFolder(sys_)));
+    if (!docs_.anyLoaded()) docs_.load(GameDocs::datFolders(fe_.dataDir(), fe_.mameFolder(emulator_)));
     QList<int> order;
     for (const auto& [doc, on] : docsOrder_)
         if (on) order << doc;
@@ -419,7 +419,7 @@ QString MainWindow::internetGameInfoUrl(const MameGame& g) {
 }
 
 void MainWindow::openInternetGameInfo() {
-    const MameGame* g = current();
+    const MameGame* g = currentGame();
     if (!g) return;
     const QString url = internetGameInfoUrl(*g);
     const QString title = tr("Internet Game Info");

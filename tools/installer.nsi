@@ -1,7 +1,7 @@
 ; EmuLoader ReLoaded's setup program (NSIS 3), for those who'd rather not unzip: the same files as the
 ; zip, a folder beside MAME's, Start menu and desktop shortcuts, and an uninstaller listed in Apps.
 ; tools/package-windows.sh builds it next to the zip, from the package folder:
-;   makensis -DVERSION=1.3.0 -DVIVERSION=1.3.0.0 -DSRCDIR=<package folder> -DFILELIST=<uninstall list>
+;   makensis -DVERSION=1.3.1 -DVIVERSION=1.3.1.0 -DSRCDIR=<package folder> -DFILELIST=<uninstall list>
 ;            -DSIZEKB=<size> -DOUTFILE=<setup.exe> tools/installer.nsi
 ; FILELIST lists the package's own files (tools/package-windows.sh writes it). It's installed as
 ; FILELISTNAME, Install Update adds a new version's files to it, and the uninstaller deletes what
@@ -70,8 +70,45 @@ UninstPage custom un.DataPage un.DataPageLeave
 ; the setup's language: Windows' own, when it's one of these (English otherwise)
 !insertmacro MUI_LANGUAGE "English"
 !insertmacro MUI_LANGUAGE "French"
+!insertmacro MUI_LANGUAGE "German"
 !insertmacro MUI_LANGUAGE "Hungarian"
 !insertmacro MUI_LANGUAGE "Japanese"
+!insertmacro MUI_LANGUAGE "Spanish"
+!insertmacro MUI_LANGUAGE "PortugueseBR"
+!insertmacro MUI_LANGUAGE "Portuguese"
+!insertmacro MUI_LANGUAGE "Italian"
+!insertmacro MUI_LANGUAGE "Dutch"
+!insertmacro MUI_LANGUAGE "Polish"
+!insertmacro MUI_LANGUAGE "Russian"
+!insertmacro MUI_LANGUAGE "Ukrainian"
+!insertmacro MUI_LANGUAGE "Romanian"
+!insertmacro MUI_LANGUAGE "Greek"
+!insertmacro MUI_LANGUAGE "Czech"
+!insertmacro MUI_LANGUAGE "Slovak"
+!insertmacro MUI_LANGUAGE "Swedish"
+!insertmacro MUI_LANGUAGE "Danish"
+!insertmacro MUI_LANGUAGE "Norwegian"
+!insertmacro MUI_LANGUAGE "Finnish"
+!insertmacro MUI_LANGUAGE "Icelandic"
+!insertmacro MUI_LANGUAGE "Estonian"
+!insertmacro MUI_LANGUAGE "Latvian"
+!insertmacro MUI_LANGUAGE "Lithuanian"
+!insertmacro MUI_LANGUAGE "Belarusian"
+!insertmacro MUI_LANGUAGE "Bulgarian"
+!insertmacro MUI_LANGUAGE "Croatian"
+!insertmacro MUI_LANGUAGE "Serbian"
+!insertmacro MUI_LANGUAGE "Macedonian"
+!insertmacro MUI_LANGUAGE "Slovenian"
+!insertmacro MUI_LANGUAGE "Albanian"
+!insertmacro MUI_LANGUAGE "Turkish"
+!insertmacro MUI_LANGUAGE "Catalan"
+!insertmacro MUI_LANGUAGE "Galician"
+!insertmacro MUI_LANGUAGE "Basque"
+!insertmacro MUI_LANGUAGE "Georgian"
+!insertmacro MUI_LANGUAGE "Armenian"
+!insertmacro MUI_LANGUAGE "Korean"
+!insertmacro MUI_LANGUAGE "SimpChinese"
+!insertmacro MUI_LANGUAGE "TradChinese"
 !include "installer-lang.nsh"
 
 ; ---------------------------------------------------------------- where things are

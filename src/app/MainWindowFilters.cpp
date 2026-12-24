@@ -191,7 +191,7 @@ void MainWindow::openGamesFilters() {
 }
 
 void MainWindow::loadGameFilters() {
-    const QString base = Frontend::fileBase(sys_);
+    const QString base = Frontend::fileBase(emulator_);
     multiSlot_ = MiscFilters::loadMultiSlot(MultiSlot::cartFile(fe_.gamesFolder(), base, "neogeo"),
                                             MultiSlot::cartFile(fe_.gamesFolder(), base, "stv"));
     GamesFiltersDialog::readFilters(QDir(fe_.dataDir()).filePath("arcade/filters/mame_filters.ini"), arcadeFilters_, nullptr);

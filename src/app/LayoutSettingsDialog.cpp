@@ -43,7 +43,7 @@ LayoutSettingsDialog::LayoutSettingsDialog(const QString& layoutsFile, const QSt
     // Settings of every layout (LoadLayouts)
     WinIni ini;
     ini.load(file_);
-    for (int l = 0; l < ImageLayouts::Count; ++l) s_[l] = ImageLayouts::read(ini, l, 0, 0);
+    for (int layout = 0; layout < ImageLayouts::Count; ++layout) s_[layout] = ImageLayouts::read(ini, layout, 0, 0);
 
     // The layouts list (an icon grid with check boxes, as the original's TEasyListView).
     auto* list = new QListView(this);
@@ -58,13 +58,13 @@ LayoutSettingsDialog::LayoutSettingsDialog(const QString& layoutsFile, const QSt
     list->setEditTriggers(QAbstractItemView::NoEditTriggers);
     list->setFrameShape(QFrame::NoFrame);
     model_ = new QStandardItemModel(this);
-    for (int l = 0; l < ImageLayouts::Count; ++l) {
+    for (int layout = 0; layout < ImageLayouts::Count; ++layout) {
         // "Dual [Layout 1]" -> "Dual\nLayout 1"
-        QString t = layoutName(l, "\n");
-        auto* it = new QStandardItem(QIcon(res_ + "main_icons/" + ImageLayouts::iconFile(l) + ".ico"), t);
-        it->setData(l);
+        QString t = layoutName(layout, "\n");
+        auto* it = new QStandardItem(QIcon(res_ + "main_icons/" + ImageLayouts::iconFile(layout) + ".ico"), t);
+        it->setData(layout);
         model_->appendRow(it);
-        markItem(l);
+        markItem(layout);
     }
     list->setModel(model_);
     connect(list->selectionModel(), &QItemSelectionModel::currentChanged, this,
@@ -83,30 +83,30 @@ LayoutSettingsDialog::LayoutSettingsDialog(const QString& layoutsFile, const QSt
     });
     // Default: the layout's default categories
     connect(ui_->ButtonLayoutResetPanelsIndex, &QPushButton::clicked, this, [this] {
-        int l = selected();
-        for (int i = 1; i <= ImageLayouts::imageCount(l); ++i) s_[l].category[i - 1] = ImageLayouts::defaultCategory(l, i);
-        s_[l].video.fill(false);
-        if (l == 0) {
-            s_[0].consComp[0] = s_[0].category[0];
-            s_[0].videoCC[0] = false;
+        int layout = selected();
+        for (int i = 1; i <= ImageLayouts::imageCount(layout); ++i) s_[layout].category[i - 1] = ImageLayouts::defaultCategory(layout, i);
+        s_[layout].video.fill(false);
+        if (layout == 0) {
+            s_[0].consoleComputer[0] = s_[0].category[0];
+            s_[0].videoConsoleComputer[0] = false;
         }
-        showLayout(l);
+        showLayout(layout);
     });
     connect(ui_->ButtonLayoutResetPanelsIndex_ConsComp, &QPushButton::clicked, this, [this] {
-        int l = selected();
-        for (int i = 1; i <= ImageLayouts::imageCount(l); ++i) s_[l].consComp[i - 1] = ImageLayouts::defaultCategory(l, i);
-        s_[l].videoCC.fill(false);
-        if (l == 0) {
-            s_[0].category[0] = s_[0].consComp[0];
+        int layout = selected();
+        for (int i = 1; i <= ImageLayouts::imageCount(layout); ++i) s_[layout].consoleComputer[i - 1] = ImageLayouts::defaultCategory(layout, i);
+        s_[layout].videoConsoleComputer.fill(false);
+        if (layout == 0) {
+            s_[0].category[0] = s_[0].consoleComputer[0];
             s_[0].video[0] = false;
         }
-        showLayout(l);
+        showLayout(layout);
     });
     connect(ui_->ButtonLayoutCopyCatAllSystems_ConsComp, &QPushButton::clicked, this, [this] {
-        int l = selected();
-        s_[l].consComp = s_[l].category;
-        s_[l].videoCC = s_[l].video;
-        showLayout(l);
+        int layout = selected();
+        s_[layout].consoleComputer = s_[layout].category;
+        s_[layout].videoConsoleComputer = s_[layout].video;
+        showLayout(layout);
     });
     useCC_ = ImageLayouts::useConsComp(ini);
     connect(this, &QDialog::accepted, this, &LayoutSettingsDialog::save); // (the Settings window's OK)
@@ -117,11 +117,11 @@ LayoutSettingsDialog::LayoutSettingsDialog(const QString& layoutsFile, const QSt
 
 LayoutSettingsDialog::~LayoutSettingsDialog() = default;
 
-QString LayoutSettingsDialog::layoutName(int l, const QString& sep) {
+QString LayoutSettingsDialog::layoutName(int layoutIndex, const QString& sep) {
     // from the ini section's name: "Quad [Layout 1 Hor]"
     static const char* kinds[] = {QT_TR_NOOP("Single"), QT_TR_NOOP("Dual"), QT_TR_NOOP("Triple"), QT_TR_NOOP("Quad")};
-    const QString section = ImageLayouts::section(l);
-    const int n = ImageLayouts::imageCount(l);
+    const QString section = ImageLayouts::section(layoutIndex);
+    const int n = ImageLayouts::imageCount(layoutIndex);
     const QRegularExpressionMatch m = QRegularExpression(R"(\[Layout (\d+)(?: (Hor|Vert))?\])").match(section);
     if (!m.hasMatch()) return tr(kinds[n - 1]);
     QString layout = tr("Layout %1").arg(m.captured(1));
@@ -131,29 +131,29 @@ QString LayoutSettingsDialog::layoutName(int l, const QString& sep) {
 }
 
 // A layout in the list: dimmed when the < > layout buttons skip it
-void LayoutSettingsDialog::markItem(int l) {
-    QStandardItem* it = model_ ? model_->item(l) : nullptr;
+void LayoutSettingsDialog::markItem(int layout) {
+    QStandardItem* it = model_ ? model_->item(layout) : nullptr;
     if (!it) return;
-    const QIcon icon(res_ + "main_icons/" + ImageLayouts::iconFile(l) + ".ico");
-    it->setIcon(s_[l].visible ? icon : QIcon(icon.pixmap(32, 32, QIcon::Disabled)));
-    it->setForeground(s_[l].visible ? QBrush() : QBrush(Qt::gray));
-    it->setToolTip(s_[l].visible ? QString() : tr("Skipped by the < > layout buttons"));
+    const QIcon icon(res_ + "main_icons/" + ImageLayouts::iconFile(layout) + ".ico");
+    it->setIcon(s_[layout].visible ? icon : QIcon(icon.pixmap(32, 32, QIcon::Disabled)));
+    it->setForeground(s_[layout].visible ? QBrush() : QBrush(Qt::gray));
+    it->setToolTip(s_[layout].visible ? QString() : tr("Skipped by the < > layout buttons"));
 }
 
 // Include in the < > buttons: one layout at least
-bool LayoutSettingsDialog::include(int l, bool on) {
+bool LayoutSettingsDialog::include(int layout, bool on) {
     if (!on) {
         int left = 0;
-        for (int i = 0; i < ImageLayouts::Count; ++i) left += i != l && s_[i].visible;
+        for (int i = 0; i < ImageLayouts::Count; ++i) left += i != layout && s_[i].visible;
         if (!left) {
             QMessageBox::information(this, tr("Layouts"),
                                      tr("At least one layout has to be included in the < > layout buttons."));
             return false;
         }
     }
-    s_[l].visible = on;
-    touched_[l] = true;
-    markItem(l);
+    s_[layout].visible = on;
+    touched_[layout] = true;
+    markItem(layout);
     updateInUse();
     return true;
 }
@@ -168,10 +168,10 @@ bool LayoutSettingsDialog::autoIncluded() const {
 // Include All, or Include Only This One
 void LayoutSettingsDialog::includeAll(bool all) {
     const int sel = selected();
-    for (int l = 0; l < ImageLayouts::Count; ++l) {
-        s_[l].visible = all || l == sel;
-        touched_[l] = true;
-        markItem(l);
+    for (int layout = 0; layout < ImageLayouts::Count; ++layout) {
+        s_[layout].visible = all || layout == sel;
+        touched_[layout] = true;
+        markItem(layout);
     }
     showLayout(sel);
 }
@@ -215,7 +215,10 @@ void LayoutSettingsDialog::settingsLayout() {
         v->setSpacing(4);
         auto* top = new QHBoxLayout;
         top->addStretch();
-        for (QPushButton* p : buttons) top->addWidget(p);
+        for (QPushButton* p : buttons) {
+            vcl::textButton(p); // (as wide as its text)
+            top->addWidget(p);
+        }
         v->addLayout(top);
         auto* grid = new QGridLayout;
         grid->setHorizontalSpacing(12);
@@ -246,6 +249,16 @@ void LayoutSettingsDialog::settingsLayout() {
             name->setAlignment(Qt::AlignHCenter | Qt::AlignTop);
             name->setWordWrap(true);
             name->setMinimumWidth(96);
+            // room for the longest name, in as many lines as it takes: the panels keep their places
+            // whatever they show
+            const QString own = name->text();
+            int tall = 0;
+            for (int c = 0; c <= ImageFinder::Count; ++c) {
+                name->setText(c == ImageFinder::Count ? tr("Video") : ImageFinder::title(c));
+                tall = std::max(tall, name->heightForWidth(96));
+            }
+            name->setText(own);
+            name->setMinimumHeight(tall);
             grid->addWidget(name, 2, i);
             grid->setColumnMinimumWidth(i, 96);
         }
@@ -298,13 +311,13 @@ void LayoutSettingsDialog::settingsLayout() {
 
     Group cc(tr("Consoles and Computers"));
     QGroupBox* ccBox = ui_->GroupBoxCategoryConsoleComputer;
-    useConsComp_ = new QCheckBox(tr("Use Custom Categories for Consoles and Computers"));
-    useConsComp_->setObjectName("UseCustomCategoryConsoleComputer");
-    useConsComp_->setChecked(useCC_);
-    auto sync = [this, ccBox] { ccBox->setEnabled(useConsComp_->isChecked()); };
-    connect(useConsComp_, &QCheckBox::toggled, this, sync);
+    useConsoleComputer_ = new QCheckBox(tr("Use Custom Categories for Consoles and Computers"));
+    useConsoleComputer_->setObjectName("UseCustomCategoryConsoleComputer");
+    useConsoleComputer_->setChecked(useCC_);
+    auto sync = [this, ccBox] { ccBox->setEnabled(useConsoleComputer_->isChecked()); };
+    connect(useConsoleComputer_, &QCheckBox::toggled, this, sync);
     sync();
-    cc.check(useConsComp_, hint(tr("MAME's consoles and computers show the categories set here instead of the ones above. "
+    cc.check(useConsoleComputer_, hint(tr("MAME's consoles and computers show the categories set here instead of the ones above. "
                                    "Copy takes the ones above.")))
         .wide(ccBox);
     tiles(ui_->GroupBoxCategoryAllSystems, false, {ui_->ButtonLayoutResetPanelsIndex});
@@ -333,15 +346,15 @@ void LayoutSettingsDialog::setIcon(QLabel* icon, QLabel* label, int category, bo
 }
 
 // LayoutListViewItemSelectionChanged: the panels of the selected layout.
-void LayoutSettingsDialog::showLayout(int l) {
+void LayoutSettingsDialog::showLayout(int layout) {
     filling_ = true;
-    const auto& s = s_[l];
-    int n = ImageLayouts::imageCount(l);
+    const auto& s = s_[layout];
+    int n = ImageLayouts::imageCount(layout);
     bool quad = n == 4;
-    if (panelsBox_) panelsBox_->setTitle(tr("Panels of %1").arg(layoutName(l)));
+    if (panelsBox_) panelsBox_->setTitle(tr("Panels of %1").arg(layoutName(layout)));
     if (include_) include_->setChecked(s.visible);
     updateInUse();
-    ui_->ImageScrLayout->setPixmap(QPixmap(res_ + "images/img_layouts/" + ImageLayouts::iconFile(l) + ".png")
+    ui_->ImageScrLayout->setPixmap(QPixmap(res_ + "images/img_layouts/" + ImageLayouts::iconFile(layout) + ".png")
                                        .scaled(ui_->ImageScrLayout->size(), Qt::KeepAspectRatio, Qt::SmoothTransformation));
     ui_->ImageScrLayout->setAlignment(Qt::AlignCenter);
     // Panel 2 and 3: a check box in dual / triple layouts, a plain title in quad layouts.
@@ -369,7 +382,7 @@ void LayoutSettingsDialog::showLayout(int l) {
         labelsCC_[i]->setVisible(shown);
         if (shown) {
             setIcon(icons_[i], labels_[i], s.category[i], s.video[i]);
-            setIcon(iconsCC_[i], labelsCC_[i], s.consComp[i], s.videoCC[i]);
+            setIcon(iconsCC_[i], labelsCC_[i], s.consoleComputer[i], s.videoConsoleComputer[i]);
         }
     }
     filling_ = false;
@@ -387,21 +400,21 @@ bool LayoutSettingsDialog::eventFilter(QObject* o, QEvent* e) {
     }
     if (e->type() != QEvent::MouseButtonRelease || static_cast<QMouseEvent*>(e)->button() != Qt::LeftButton)
         return QDialog::eventFilter(o, e);
-    int l = selected();
+    int layout = selected();
     for (int i = 0; i < 4; ++i) {
         bool cc = o == iconsCC_[i];
         if (o != icons_[i] && !cc) continue;
-        int& cat = cc ? s_[l].consComp[i] : s_[l].category[i];
-        bool& video = cc ? s_[l].videoCC[i] : s_[l].video[i];
+        int& cat = cc ? s_[layout].consoleComputer[i] : s_[layout].category[i];
+        bool& video = cc ? s_[layout].videoConsoleComputer[i] : s_[layout].video[i];
         int c = pick_(video ? ImageLayouts::Video : cat);
         if (c < 0) return true;
         video = c == ImageLayouts::Video; // Video: the snapshot, the video over it
         cat = video ? 1 : c;
-        if (l == 0) { // single layout: the same for both
-            s_[0].category[0] = s_[0].consComp[0] = cat;
-            s_[0].video[0] = s_[0].videoCC[0] = video;
+        if (layout == 0) { // single layout: the same for both
+            s_[0].category[0] = s_[0].consoleComputer[0] = cat;
+            s_[0].video[0] = s_[0].videoConsoleComputer[0] = video;
         }
-        showLayout(l);
+        showLayout(layout);
         return true;
     }
     return QDialog::eventFilter(o, e);
@@ -411,10 +424,10 @@ bool LayoutSettingsDialog::eventFilter(QObject* o, QEvent* e) {
 void LayoutSettingsDialog::save() {
     WinIni ini;
     ini.load(file_);
-    const bool cc = useConsComp_ ? useConsComp_->isChecked() : useCC_;
+    const bool cc = useConsoleComputer_ ? useConsoleComputer_->isChecked() : useCC_;
     ini.writeInteger("settings", "UseCustomCategoryConsoleComputer", cc ? 1 : 0);
     if (autoIncluded()) s_[selected()].visible = true;
-    for (int l = 0; l < ImageLayouts::Count; ++l) ImageLayouts::writeCategories(ini, l, s_[l]);
+    for (int layout = 0; layout < ImageLayouts::Count; ++layout) ImageLayouts::writeCategories(ini, layout, s_[layout]);
     ini.save(file_);
 }
 

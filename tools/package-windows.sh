@@ -38,11 +38,19 @@ cp "$QT"/plugins/imageformats/*.dll "$OUT/imageformats/" 2>/dev/null || true
 GCCDIR=$(dirname "$(x86_64-w64-mingw32-g++-posix -print-libgcc-file-name)")
 for f in libstdc++-6.dll libgcc_s_seh-1.dll; do cp "$GCCDIR/$f" "$OUT/"; done
 cp /usr/x86_64-w64-mingw32/lib/libwinpthread-1.dll "$OUT/"
-cp -r "$B/data_template" "$OUT/"
+cp -r "$SRC/data_template" "$OUT/" # (not the build folder's, which keeps files that are gone from here)
 cp "$SRC/README.md" "$OUT/"
 # the guide, with this build under its title
 sed "s|<p class=\"build\">Build: dev</p>|<p class=\"build\">Build: $REV</p>|" "$SRC/docs/EmuLoader-ReLoaded-Guide.html" > "$OUT/EmuLoader-ReLoaded-Guide.html"
 cp -r "$SRC/docs/guide-images" "$OUT/"
+# the guide's pictures in the other languages (not in git: 18 MB; the texts are in lang/guide).
+# GUIDE_PICTURES=<file>, else ../guide-pack/guide-pictures.7z
+PICTURES=${GUIDE_PICTURES:-$SRC/../guide-pack/guide-pictures.7z}
+if [ -f "$PICTURES" ]; then
+  cp "$PICTURES" "$OUT/guide-pictures.7z"
+else
+  echo "Note: no guide-pictures.7z ($PICTURES): the guide in other languages shows the English pictures"
+fi
 # Press Start 2P is built into EmuLoader-ReLoaded.exe (the splash screen's arcade lettering); its
 # license (SIL Open Font License) goes with it
 mkdir -p "$OUT/licenses"

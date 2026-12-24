@@ -26,6 +26,7 @@ public:
 private:
     QString entry(const QString& name) const { return name + '=' + system_; }
     QString file_, system_;
+    bool unread_ = false; // the file is there but couldn't be read: not saved over
     QStringList lines_;
     QSet<QString> names_;
 };

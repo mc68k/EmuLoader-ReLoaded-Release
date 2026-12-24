@@ -196,7 +196,7 @@ void MameSettingsDialog::setupExtras() {
     showFont();
 
     // ---- audio latency (ConfigureAudioLatency): MAME 0.278 changed it from levels 1..5 to frames.
-    int build = fe_.mameBuild(sys_);
+    int build = fe_.mameBuild(emulator_);
     decimalLatency_ = build >= 278 || build < 0;
     ui_->AudioLatency->clear();
     if (decimalLatency_) {
@@ -231,9 +231,9 @@ void MameSettingsDialog::setupExtras() {
 
 QString MameSettingsDialog::pluginIniPath() const {
     // TFormMain.GetMAMEPluginFile: next to MAME, else in its ini folder.
-    QDir emu(fe_.mameFolder(sys_));
+    QDir emu(fe_.mameFolder(emulator_));
     if (QFileInfo::exists(emu.filePath("plugin.ini"))) return emu.filePath("plugin.ini");
-    QString inIni = QDir(fe_.iniDir(sys_)).filePath("plugin.ini");
+    QString inIni = QDir(fe_.iniDir(emulator_)).filePath("plugin.ini");
     return QFileInfo::exists(inIni) ? inIni : emu.filePath("plugin.ini");
 }
 
@@ -252,7 +252,7 @@ void MameSettingsDialog::enableForMameIni(const MameIniFile& mameIni) {
             w->setEnabled(true);
     { // PopulateRAMSize: no RAM size in mame.ini; a machine's choices come from mame_ramsize.ini
         // (written with the games list), "(Use Default)" first
-        const QString file = fe_.gamesFolder() + Frontend::fileBase(sys_) + "_ramsize.ini";
+        const QString file = fe_.gamesFolder() + Frontend::fileBase(emulator_) + "_ramsize.ini";
         const ElDatabase::RamSizes ram = level_ == 0 ? ElDatabase::RamSizes{} : ElDatabase::loadRamSizes(file, iniName_);
         ui_->RAMSize->clear();
         ui_->RAMSize->addItem(tr("(Use Default)"));
@@ -288,7 +288,7 @@ void MameSettingsDialog::enableForMameIni(const MameIniFile& mameIni) {
 }
 
 void MameSettingsDialog::prepareExtras(const MameIniFile& mameIni) {
-    QString base = fe_.mameFolder(sys_);
+    QString base = fe_.mameFolder(emulator_);
 
     // Controller definitions (ctrlrpath) for the "ctrlr" list.
     ui_->ControllerDefinitions->clear();
@@ -347,7 +347,7 @@ void MameSettingsDialog::prepareExtras(const MameIniFile& mameIni) {
     biosModel_->appendRow({new QStandardItem(tr("[Use Default]")), new QStandardItem(QString())});
     if (level_ > 0 && !game_.bios.isEmpty()) {
         WinIni bs;
-        if (bs.load(fe_.biosSetsFile(sys_)) && bs.sectionExists(game_.bios)) {
+        if (bs.load(fe_.biosSetsFile(emulator_)) && bs.sectionExists(game_.bios)) {
             ui_->BiosSetsGroupBoxLabel->setText(tr("Bios: %1").arg(bs.readString("Descriptions", game_.bios)));
             QString def = bs.readString(game_.bios, "default_bios");
             QList<QList<QStandardItem*>> rows;
@@ -370,7 +370,7 @@ void MameSettingsDialog::prepareExtras(const MameIniFile& mameIni) {
     ui_->BiosSetsListView->setCurrentIndex(biosModel_->index(0, 0));
 
     // skip_warnings is in ui.ini; it's a setting for MAME as a whole (Disable_MAMEui_Settings).
-    ui_->SkipWarnings->setEnabled(level_ == 0 && QFileInfo::exists(QFileInfo(fe_.mameIniPath(sys_)).dir().filePath("ui.ini")));
+    ui_->SkipWarnings->setEnabled(level_ == 0 && QFileInfo::exists(QFileInfo(fe_.mameIniPath(emulator_)).dir().filePath("ui.ini")));
 }
 
 // ------------------------------------------------------------------ screens
@@ -482,7 +482,7 @@ bool MameSettingsDialog::readExtra(const QString& key, const QString& value, boo
 
 void MameSettingsDialog::loadUiIni() {
     MameIniFile ui;
-    if (ui.load(QFileInfo(fe_.mameIniPath(sys_)).dir().filePath("ui.ini")) && ui.has("skip_warnings"))
+    if (ui.load(QFileInfo(fe_.mameIniPath(emulator_)).dir().filePath("ui.ini")) && ui.has("skip_warnings"))
         ui_->SkipWarnings->setChecked(ui.get("skip_warnings").trimmed().toInt() != 0);
 }
 
@@ -541,7 +541,7 @@ void MameSettingsDialog::writeExtras(QMap<QString, QString>& out) const {
 
 bool MameSettingsDialog::saveUiIni(QString* error) const {
     if (level_ != 0 || !ui_->SkipWarnings->isEnabled()) return true;
-    QString path = QFileInfo(fe_.mameIniPath(sys_)).dir().filePath("ui.ini");
+    QString path = QFileInfo(fe_.mameIniPath(emulator_)).dir().filePath("ui.ini");
     MameIniFile ui;
     if (!ui.load(path) || !ui.has("skip_warnings")) return true;
     QString v = ui_->SkipWarnings->isChecked() ? "1" : "0";
@@ -573,7 +573,7 @@ namespace eld {
 
 QString MameSettingsDialog::relativeToMame(const QString& path) const {
     // Paths inside the MAME folder are kept relative to it, as in the folder lists.
-    QString rel = QDir(fe_.mameFolder(sys_)).relativeFilePath(path);
+    QString rel = QDir(fe_.mameFolder(emulator_)).relativeFilePath(path);
     return QDir::toNativeSeparators(rel.startsWith("..") || QDir::isAbsolutePath(rel) ? path : rel);
 }
 
@@ -581,7 +581,7 @@ QStringList MameSettingsDialog::artworkFolders() const {
     QStringList out;
     if (QStandardItemModel* m = folderModel("FolderArtworks"))
         for (int r = 0; r < m->rowCount(); ++r) {
-            QString d = resolvePath(fe_.mameFolder(sys_), m->item(r)->text());
+            QString d = resolvePath(fe_.mameFolder(emulator_), m->item(r)->text());
             if (QFileInfo(d).isDir()) out << d;
         }
     return out;
@@ -678,7 +678,7 @@ void MameSettingsDialog::populateShaderChains() {
     // PopulateBGFXShaderChains_ListView: <bgfx_path>\chains\*.json, with "name" and "author".
     chainsModel_->removeRows(0, chainsModel_->rowCount());
     QString path = ui_->BGFXPath->text().isEmpty() ? QString("bgfx") : ui_->BGFXPath->text();
-    QDir chains(resolvePath(fe_.mameFolder(sys_), path) + "/chains");
+    QDir chains(resolvePath(fe_.mameFolder(emulator_), path) + "/chains");
     for (const QFileInfo& f : chains.entryInfoList({"*.json"}, QDir::Files, QDir::Name)) {
         QFile file(f.filePath());
         QString title, author;
@@ -695,7 +695,7 @@ void MameSettingsDialog::populateShaderChains() {
 
 void MameSettingsDialog::setupButtons() {
     auto click = [this](QPushButton* b, std::function<void()> f) { connect(b, &QPushButton::clicked, this, std::move(f)); };
-    QString mame = fe_.mameFolder(sys_);
+    QString mame = fe_.mameFolder(emulator_);
     auto startDir = [mame](const QString& current) {
         QString first = splitPathList(current).value(0);
         QString d = first.isEmpty() ? QString() : resolvePath(mame, first);
@@ -845,7 +845,7 @@ void MameSettingsDialog::setupButtons() {
             [this] { ui_->BGFXScreenShaderChains_ListViewButtonSelect->click(); });
     click(ui_->BGFXScreenShaderChainsButtonSelect, [=] {
         QString path = ui_->BGFXPath->text().isEmpty() ? QString("bgfx") : ui_->BGFXPath->text();
-        QString dir = resolvePath(fe_.mameFolder(sys_), path) + "/chains";
+        QString dir = resolvePath(fe_.mameFolder(emulator_), path) + "/chains";
         if (!QFileInfo(dir).isDir()) return;
         QString f = QFileDialog::getOpenFileName(this, tr("Select a BGFX shader chain file"), dir, tr("Shader chains (*.json)"));
         if (!f.isEmpty()) ui_->BGFXScreenShaderChains->setText(QFileInfo(f).completeBaseName());

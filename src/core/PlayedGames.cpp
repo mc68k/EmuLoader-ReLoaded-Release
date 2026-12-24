@@ -1,11 +1,14 @@
 #include "PlayedGames.h"
 
+#include "TextFile.h"
+
 #include <QCoreApplication>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
 #include <QLocale>
 #include <QSaveFile>
+#include <limits>
 
 namespace eld {
 
@@ -31,8 +34,9 @@ bool PlayedGames::load(const QString& file) {
     order_.clear();
     QFile f(file);
     if (!f.open(QIODevice::ReadOnly)) return false;
-    for (const QByteArray& raw : f.readAll().split('\n')) {
-        QString line = QString::fromUtf8(raw).trimmed();
+    // (ANSI as the original EmuLoader writes it, or UTF-8: a line of its can carry a game's title)
+    for (const QString& raw : decodeText(f.readAll()).split('\n')) {
+        QString line = raw.trimmed();
         QString name;
         PlayStat s;
         if (!parseLine(line, &name, &s)) continue;
@@ -44,26 +48,30 @@ bool PlayedGames::load(const QString& file) {
     return true;
 }
 
-bool PlayedGames::readLines(const QString& file, QStringList* lines, QString* error) {
+bool PlayedGames::readLines(const QString& file, QStringList* lines, QString* error, bool* utf8) {
     lines->clear();
+    if (utf8) *utf8 = false;
     QFile in(file);
     if (!in.exists()) return true;
     if (!in.open(QIODevice::ReadOnly)) {
         if (error) *error = in.errorString();
         return false;
     }
-    for (QByteArray raw : in.readAll().split('\n')) {
-        if (raw.endsWith('\r')) raw.chop(1);
-        *lines << QString::fromUtf8(raw);
+    // ANSI or UTF-8, as it's found (TextFile.h): the lines are written back in full, and one the
+    // original EmuLoader wrote can carry a game's title, accents and all
+    for (QString line : decodeText(in.readAll(), utf8).split('\n')) {
+        if (line.endsWith('\r')) line.chop(1);
+        *lines << line;
     }
     while (!lines->isEmpty() && lines->last().isEmpty()) lines->removeLast();
     return true;
 }
 
-bool PlayedGames::writeLines(const QString& file, const QStringList& lines, QString* error) {
+bool PlayedGames::writeLines(const QString& file, const QStringList& lines, QString* error, bool utf8) {
     QDir().mkpath(QFileInfo(file).absolutePath());
     QSaveFile out(file);
-    const QByteArray data = (lines.join("\r\n") + (lines.isEmpty() ? "" : "\r\n")).toUtf8();
+    // (as it was read: ANSI stays ANSI, so the original EmuLoader reads its own lines back)
+    const QByteArray data = encodeText(lines.join("\r\n") + (lines.isEmpty() ? "" : "\r\n"), utf8, utf8);
     if (out.open(QIODevice::WriteOnly) && out.write(data) == data.size() && out.commit()) return true;
     if (error) *error = out.errorString();
     return false;
@@ -72,7 +80,8 @@ bool PlayedGames::writeLines(const QString& file, const QStringList& lines, QStr
 PlayStat PlayedGames::record(const QString& file, const QString& name, qint64 elapsedMs, const QDateTime& now,
                              QString* error) {
     QStringList lines;
-    const bool read = readLines(file, &lines, error);
+    bool utf8 = false;
+    const bool read = readLines(file, &lines, error, &utf8);
     PlayStat s = read ? PlayStat() : value(name); // (unread: from what was loaded)
     for (int i = 0; i < lines.size(); ++i) { // PlayedList.IndexOfName
         QString n;
@@ -83,12 +92,14 @@ PlayStat PlayedGames::record(const QString& file, const QString& name, qint64 el
             break;
         }
     }
-    s.times += 1;
+    // (a damaged file's numbers can be anything: they stop at the most a number holds, not wrap round)
+    if (s.times < std::numeric_limits<int>::max()) s.times += 1;
     s.lastPlayed = toDosDate(now);
-    s.playtime += std::max<qint64>(0, elapsedMs);
+    const qint64 played = std::max<qint64>(0, elapsedMs);
+    s.playtime = s.playtime > std::numeric_limits<qint64>::max() - played ? std::numeric_limits<qint64>::max() : s.playtime + played;
     const QString line = QString("%1=%2;%3;%4").arg(name).arg(s.times).arg(s.lastPlayed).arg(s.playtime);
     lines.prepend(line);
-    if (read && writeLines(file, lines, error)) {
+    if (read && writeLines(file, lines, error, utf8)) {
         load(file);
         return s;
     }
@@ -101,28 +112,29 @@ PlayStat PlayedGames::record(const QString& file, const QString& name, qint64 el
     return s;
 }
 
-bool PlayedGames::reset(const QString& file, const QStringList& names, int what, QString* error) {
+bool PlayedGames::reset(const QString& file, const QStringList& names, PlayReset what, QString* error) {
     QStringList lines;
-    if (!readLines(file, &lines, error)) return false;
+    bool utf8 = false;
+    if (!readLines(file, &lines, error, &utf8)) return false;
     bool changed = false;
     for (const QString& want : names)
         for (int i = 0; i < lines.size(); ++i) {
             QString n;
             PlayStat st;
             if (!parseLine(lines[i], &n, &st) || n.compare(want, Qt::CaseInsensitive) != 0) continue;
-            if (what == 0) {
+            if (what == PlayReset::All) {
                 lines.removeAt(i);
             } else {
-                if (what == 1) st.playtime = 0;
-                if (what == 2) st.lastPlayed = 0;
-                if (what == 3) st.times = 0;
+                if (what == PlayReset::Playtime) st.playtime = 0;
+                if (what == PlayReset::LastPlayed) st.lastPlayed = 0;
+                if (what == PlayReset::TimesPlayed) st.times = 0;
                 lines[i] = QString("%1=%2;%3;%4").arg(n).arg(st.times).arg(st.lastPlayed).arg(st.playtime);
             }
             changed = true;
             break;
         }
     if (!changed) return true;
-    if (!writeLines(file, lines, error)) return false;
+    if (!writeLines(file, lines, error, utf8)) return false;
     load(file);
     return true;
 }

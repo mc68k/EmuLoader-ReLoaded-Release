@@ -39,7 +39,7 @@ public:
 
 signals:
     void iconsFolderChanged(); // MAMu_ icons: read the folder again
-    void lightModeChanged(const eld::LightMode& lm); // live preview, as the original
+    void lightModeChanged(const eld::LightMode& light); // live preview, as the original
     void gameFontsRequested(); // Colors > Games List Text: Customize Game Fonts, over this window
 
 protected:
@@ -61,7 +61,7 @@ private:
     void setupPage2();
     void fillPage2();
     void updateHintLabels();
-    LightMode lm_;
+    LightMode light_;
     void saveSettings();
     void setupGameDocs();
     QStandardItemModel* docsModel_ = nullptr;

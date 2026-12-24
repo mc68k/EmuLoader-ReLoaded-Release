@@ -21,6 +21,8 @@ QStringList japanese() { return {"Yu Gothic UI", "Meiryo UI", "Hiragino Sans", "
 QStringList korean() { return {"Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR", "Noto Sans KR"}; }
 QStringList chineseSimplified() { return {"Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Noto Sans SC"}; }
 QStringList chineseTraditional() { return {"Microsoft JhengHei UI", "Microsoft JhengHei", "PingFang TC", "Noto Sans CJK TC", "Noto Sans TC"}; }
+// Georgian and Armenian: Segoe UI since Windows 8 and Sylfaen before it
+QStringList caucasian() { return {"Segoe UI", "Sylfaen", "Helvetica Neue", "Mshtakan", "Noto Sans Georgian", "Noto Sans Armenian"}; }
 QStringList others() {
     return {"Nirmala UI", "Noto Sans Devanagari", "Noto Sans Bengali", "Noto Sans Tamil", // India's scripts
             "Leelawadee UI", "Noto Sans Lao", "Noto Sans Khmer",                         // Lao, Khmer
@@ -42,8 +44,10 @@ void setup(const QString& language, const QString& font, int sizeDelta) {
     else if (lang == "zh_tw" || lang == "zh_hk" || lang == "zh_mo" || lang.startsWith("zh_hant"))
         order = {chineseTraditional(), chineseSimplified(), japanese(), korean(), thai()};
     else if (lang.startsWith("zh")) order = {chineseSimplified(), chineseTraditional(), japanese(), korean(), thai()};
+    else if (lang.startsWith("ka") || lang.startsWith("hy"))
+        order = {caucasian(), japanese(), chineseSimplified(), chineseTraditional(), korean(), thai()};
     else order = {japanese(), chineseSimplified(), chineseTraditional(), korean(), thai()};
-    order << others();
+    order << caucasian() << others(); // (in twice for Georgian and Armenian: a font is listed once)
 
     const QStringList installed = QFontDatabase::families();
     QSet<QString> have;

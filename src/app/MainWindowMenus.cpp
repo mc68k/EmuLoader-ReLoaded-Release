@@ -53,13 +53,13 @@ void MainWindow::setupMenus() {
     menus_.load(":/forms/FormMain.menus.json", this);
     setupIconView(); // the view modes and the thumbnails' menus
     // Have/Miss and Parent/Clone filters: item order = filter value.
-    const char* hm[] = {"PopupShowHaveMiss", "PopupShowHave", "PopupShowMiss", "PopupShowMissROMs",
+    const char* haveMissMenus[] = {"PopupShowHaveMiss", "PopupShowHave", "PopupShowMiss", "PopupShowMissROMs",
                         "PopupShowHaveAndMissROMs", "PopupShowMissAndMissROMs"};
     for (int i = 0; i < 6; ++i)
-        menus_.on(hm[i], [this, i] { rememberSelection(); filter_->clearSearch(); filter_->setHaveMiss(i); updateFilterIcons(); afterFilterChange(); });
-    const char* pc[] = {"PopupShowParentClone", "PopupShowParent", "PopupShowClone"};
+        menus_.on(haveMissMenus[i], [this, i] { rememberSelection(); filter_->clearSearch(); filter_->setHaveMiss(i); updateFilterIcons(); afterFilterChange(); });
+    const char* parentCloneMenus[] = {"PopupShowParentClone", "PopupShowParent", "PopupShowClone"};
     for (int i = 0; i < 3; ++i)
-        menus_.on(pc[i], [this, i] { rememberSelection(); filter_->clearSearch(); filter_->setParentClone(i); updateFilterIcons(); afterFilterChange(); });
+        menus_.on(parentCloneMenus[i], [this, i] { rememberSelection(); filter_->clearSearch(); filter_->setParentClone(i); updateFilterIcons(); afterFilterChange(); });
     menus_.on("PopupEnableFavorites", [this] {
         rememberSelection();
         filter_->clearSearch();
@@ -70,7 +70,7 @@ void MainWindow::setupMenus() {
     });
     menus_.on("PopupFavoritesManager", [this] { openFavoritesManager(); });
     // Games list menu > Delete Selected Games Files, Copy/Move > ... (PopupDeleteSelectedGamesClick, tag 0/1/2)
-    menus_.on("PopupDeleteSelectedGames", [this] { gameFiles(FileAction::Delete); });
+    menus_.on("PopupDeleteSelectedGames", [this] { openGameFiles(FileAction::Delete); });
     menus_.on("PopupPlayGameExtraParametersMAME", [this] { runGameExtra(); });
     menus_.on("PopupEditGameCustomParameters", [this] { customParameters(ParamsGame, false); });
     menus_.on("PopupDeleteGameCustomParameters", [this] { customParameters(ParamsGame, true); });
@@ -82,12 +82,12 @@ void MainWindow::setupMenus() {
     menus_.on("PopupDeleteMAMEMachineCustomParameters", [this] { customParameters(ParamsMachine, true); });
     // MAME software list games
     menus_.on("PopupMachineToRunGame", [this] {
-        if (const MameGame* g = current(); g && g->isSoftware()) selectMachine(*g, true);
+        if (const MameGame* g = currentGame(); g && g->isSoftware()) selectMachine(*g, true);
     });
     menus_.on("MenuCreateMAMESoftwareListGames", [this] { createSoftwareListGames(); });
     menus_.on("MenuCreateHBMAMESoftwareListGames", [this] { createSoftwareListGames(); });
-    menus_.on("PopupCopySelectedGames", [this] { gameFiles(FileAction::Copy); });
-    menus_.on("PopupMoveSelectedGames", [this] { gameFiles(FileAction::Move); });
+    menus_.on("PopupCopySelectedGames", [this] { openGameFiles(FileAction::Copy); });
+    menus_.on("PopupMoveSelectedGames", [this] { openGameFiles(FileAction::Move); });
     menus_.on("MenuExit", [this] { close(); });
     menus_.on("MenuPreferences", [this] { openSettings(); });
     if (QAction* a = menus_.action("MenuPreferences")) a->setMenuRole(QAction::PreferencesRole); // macOS: the app menu, Cmd+,
@@ -103,28 +103,28 @@ void MainWindow::setupMenus() {
     // Either can change the image folders (MAME's folder, snapshot_directory).
     // Games list menu > Game Details (PopupGameDetailsClick)
     menus_.on("PopupGameDetails", [this] {
-        const MameGame* g = current();
+        const MameGame* g = currentGame();
         if (!g) return;
         GameDetailsDialog::Input in;
         in.game = *g;
-        in.nameLine = gameNameLine(current());
+        in.nameLine = gameNameLine(currentGame());
         in.gameIcon = model_->icon(*g);
         in.players = model_->playersText(*g);
-        in.emuIcon = fe_.mainIcon(sys_ == SystemId::HBMAME ? "emu_hbmame.ico" : "emu_mame.ico");
+        in.emuIcon = fe_.mainIcon(emulator_ == SystemId::HBMAME ? "emu_hbmame.ico" : "emu_mame.ico");
         // FillGameDetails: "Nx  01:02:03"
         in.game.driver = g->driverText(model_->options().driverPath);
         in.lastPlayed = PlayedGames::dateText(g->lastPlayed, model_->options().hideSecondsPlayed);
         if (g->played > 0 || g->playtime > 0)
             in.playtime = QString("%1x  ").arg(g->played) +
                           PlayedGames::playtimeText(g->playtime, model_->options().hideSecondsPlaytime);
-        GameDetailsDialog dlg(fe_, sys_, in, this);
+        GameDetailsDialog dlg(fe_, emulator_, in, this);
         dlg.exec();
     });
     // Games list menu > Reset Selected Games Info (PopupResetSelectedGamesInfo_AllClick: the tag)
-    menus_.on("PopupResetSelectedGamesInfo_Playtime", [this] { resetPlayInfo(1); });
-    menus_.on("PopupResetSelectedGamesInfo_LastPlayed", [this] { resetPlayInfo(2); });
-    menus_.on("PopupResetSelectedGamesInfo_TimesPlayed", [this] { resetPlayInfo(3); });
-    menus_.on("PopupResetSelectedGamesInfo_All", [this] { resetPlayInfo(0); });
+    menus_.on("PopupResetSelectedGamesInfo_Playtime", [this] { resetPlayInfo(PlayReset::Playtime); });
+    menus_.on("PopupResetSelectedGamesInfo_LastPlayed", [this] { resetPlayInfo(PlayReset::LastPlayed); });
+    menus_.on("PopupResetSelectedGamesInfo_TimesPlayed", [this] { resetPlayInfo(PlayReset::TimesPlayed); });
+    menus_.on("PopupResetSelectedGamesInfo_All", [this] { resetPlayInfo(PlayReset::All); });
     // Tool Bar Buttons > Customize, or a right-click on the tool bar (ToolBarButtonsMouseDown)
     menus_.on("MenuCustomizeToolBar", [this] { openSettings("Tool Bar"); });
     ui_->ToolBarButtons->setContextMenuPolicy(Qt::CustomContextMenu);
@@ -134,18 +134,14 @@ void MainWindow::setupMenus() {
     menus_.on("MenuCreateArcadeGamesList", [this] { createGamesList(); });
     menus_.on("MenuEmulatorReloadROMsFolders", [this] { rescanRoms(); });
     // Help: web links. The URL is the item's hint in the original; sites that have moved get their
-    // current address here, and sites that are gone (checked November 2026) are left out.
+    // current address here, and sites that are gone (checked December 2026) are left out.
     static const std::pair<const char*, const char*> links[] = {
         {"MenuVisitEmuLoaderHomepage", nullptr}, {"MenuVisitEmuLoaderForum", nullptr},
         {"MenuVisitMAMEHomepage", "https://www.mamedev.org/"},
         {"MenuVisitHBMAMEHomepage", nullptr},
-        {"MenuVisitSupermodelHomepage", nullptr},
-        {"MenuVisitDICEHomepage", "https://sourceforge.net/projects/dice/"},
-        {"MenuVisitMrDoArcadeHomepage", "https://mameworld.info/mrdo/"},
         {"MenuVisitClrMAMEProHomepage", nullptr},
         {"MenuVisitXArcadeHomepage", nullptr},
         {"MenuVisitMashMameInfo", "https://mashinfo.github.io/mameinfo/"},
-        {"MenuVisitEasyEmu", "https://easyemu.mameworld.info/"},
         {"MenuHelpMAMEDocsWiki", "https://wiki.mamedev.org/"},
         {"HelpMAMEDocumentation", "https://docs.mamedev.org/"},
     };
@@ -155,20 +151,53 @@ void MainWindow::setupMenus() {
             a->setToolTip(u);
             menus_.on(name, [u] { QDesktopServices::openUrl(QUrl(u)); });
         }
-    // Left out: sites that are gone (ZiNc's emuhype.com, Daphne, Progetto EMMA and its Catlist, MAWS,
+    // Left out: Supermodel and DICE (this version runs MAME and HBMAME), and sites that are gone (Mr.
+    // Do's Arcade: progetto-SNAPS, below, has the artwork now; EasyEmu, ZiNc's emuhype.com, Daphne, Progetto EMMA and its Catlist, MAWS,
     // Hanaho's Hot Rod and SlikStik shops), Catlist (not updated since 2007), and the ones that
     // couldn't be confirmed (Treyonics' Devastator II, MAMu_ icons, Demul, Model 2).
     for (const char* n : {"MenuVisitZiNcHomepage", "MenuVisitDaphneHomepage", "MenuVisitDemulHomepage",
                           "MenuVisitSEGAModel2Homepage", "MenuVisitProgettoEMMAHomepage", "MenuVisitCatlistEMMA",
                           "MenuVisitMAWSHomepage", "MenuVisitHotRodHomepage", "MenuVisitSlikStikHomepage",
-                          "MenuVisitDevastator2Homepage", "MenuVisitMAMu_Homepage", "MenuVisitCatlistHomepage"})
+                          "MenuVisitDevastator2Homepage", "MenuVisitMAMu_Homepage", "MenuVisitCatlistHomepage",
+                          "MenuVisitSupermodelHomepage", "MenuVisitDICEHomepage", "MenuVisitMrDoArcadeHomepage",
+                          "MenuVisitEasyEmu"})
         if (QAction* a = menus_.action(n)) a->setVisible(false);
+    // AntoPISA's progetto-SNAPS: the files to go with MAME (in Mr. Do's place)
+    if (QAction* before = menus_.action("MenuVisitMrDoArcadeHomepage"))
+        if (auto* m = qobject_cast<QMenu*>(before->parent())) {
+            auto* sub = new QMenu("progetto-SNAPS", m);
+            sub->setObjectName("MenuVisitProgettoSnaps");
+            sub->setToolTipsVisible(true);
+            const std::pair<QString, const char*> pages[] = {
+                {tr("Artwork"), "https://www.progettosnaps.net/artworks/"},
+                {tr("Audio Samples"), "https://www.progettosnaps.net/samples/"},
+                {tr("Catver.ini and Genre.ini"), "https://www.progettosnaps.net/catver/"},
+                {tr("Snapshots, Titles and More"), "https://www.progettosnaps.net/index.php"}};
+            for (const auto& [text, url] : pages) {
+                const QString u = QString::fromLatin1(url);
+                sub->addAction(text, this, [u] { QDesktopServices::openUrl(QUrl(u)); })->setToolTip(u);
+            }
+            m->insertMenu(before, sub);
+            // Extras and Arcade Controllers have one site left each: with the others instead
+            QAction* extras = menus_.action("Extras1");
+            for (const char* n : {"MenuVisitMashMameInfo", "MenuVisitXArcadeHomepage"})
+                if (QAction* a = menus_.action(n)) {
+                    if (auto* from = qobject_cast<QMenu*>(a->parent())) {
+                        from->removeAction(a);
+                        from->menuAction()->setVisible(false);
+                    }
+                    m->insertAction(extras, a);
+                }
+        }
     auto openDoc = [this](const QString& file) {
-        QString path = QDir(fe_.dataDir()).filePath("docs/" + file);
+        // the program's own copy first: the data folder's was made at the first start, and an update
+        // doesn't change it
+        QString path = QDir(programFolder()).filePath("data_template/docs/" + file);
+        if (!QFileInfo::exists(path)) path = QDir(fe_.dataDir()).filePath("docs/" + file);
         if (QFileInfo::exists(path)) QDesktopServices::openUrl(QUrl::fromLocalFile(path));
         else QMessageBox::information(this, tr("Help"), tr("File not found:\n%1").arg(QDir::toNativeSeparators(path)));
     };
-    menus_.on("MenuHelpViewQuickSetupGuide", [openDoc] { openDoc("el-quick-setup-quide.txt"); });
+    menus_.on("MenuHelpViewQuickSetupGuide", [openDoc] { openDoc("el-quick-setup-guide.txt"); });
     menus_.on("MenuHelpViewReadme", [openDoc] { openDoc("el-readme.txt"); });
     menus_.on("MenuHelpViewFAQ", [openDoc] { openDoc("el-faq.txt"); });
     if (QAction* before = menus_.action("MenuHelpViewQuickSetupGuide")) {
@@ -177,12 +206,7 @@ void MainWindow::setupMenus() {
         guide->setShortcut(QKeySequence::HelpContents);
         guide->setShortcutContext(Qt::ApplicationShortcut);
         addAction(guide); // F1 works anywhere in the window
-        connect(guide, &QAction::triggered, this, [openDoc] {
-            // next to the program, else in the data folder's docs
-            QString path = QDir(programFolder()).filePath("EmuLoader-ReLoaded-Guide.html");
-            if (QFileInfo::exists(path)) QDesktopServices::openUrl(QUrl::fromLocalFile(path));
-            else openDoc("EmuLoader-ReLoaded-Guide.html");
-        });
+        connect(guide, &QAction::triggered, this, [this] { openGuide(); });
         if (auto* m = qobject_cast<QMenu*>(before->parent())) m->insertAction(before, guide);
     }
     setupUpdateCheck(); // Help > Check for Updates, and the weekly check
@@ -218,21 +242,21 @@ void MainWindow::setupMenus() {
     menus_.on("PopupDeleteFromFavorites", [this] { changeFavorite(false); });
     // Select Game at Startup: the game selected when EmuLoader starts, instead of the last one
     menus_.on("PopupStartupGameSelectionUseCurrentSelection", [this] {
-        const MameGame* g = current();
+        const MameGame* g = currentGame();
         if (!g) return;
         WinIni& ini = fe_.ini();
-        ini.writeInteger(kStartupSection, "SystemID", int(sys_));
+        ini.writeInteger(kStartupSection, "SystemID", int(emulator_));
         ini.writeInteger(kStartupSection, "ROMIdentification", -1); // the original's icon index: not used
         ini.writeInteger(kStartupSection, "MediaType", -1);
         ini.writeInteger(kStartupSection, "MachineType", g->isSoftware() ? 1 : 0); // 0 = MAME, 1 = a console/computer game
         ini.writeString(kStartupSection, "GameTitle", g->title);
         ini.writeString(kStartupSection, "GameName", g->name);
         ini.writeString(kStartupSection, "SoftwareName", g->softwareList);
-        ini.writeString(kStartupSection, "GameNameDetails", Frontend::section(sys_) + ": " + g->key());
+        ini.writeString(kStartupSection, "GameNameDetails", Frontend::section(emulator_) + ": " + g->key());
     });
     menus_.on("PopupStartupGameSelectionClear", [this] { fe_.ini().eraseSection(kStartupSection); });
     menus_.on("PopupStartupGameSelectionGameSelected", [this] {
-        if (fe_.ini().readInteger(kStartupSection, "SystemID", -1) == int(sys_))
+        if (fe_.ini().readInteger(kStartupSection, "SystemID", -1) == int(emulator_))
             selectGameByName(startupGame());
     });
     if (QMenu* m = menus_.menu("PopupMenuGamesList"))
@@ -246,9 +270,9 @@ void MainWindow::setupMenus() {
                     a->setEnabled(set);
                 }
                 if (QAction* a = menus_.action("PopupStartupGameSelectionUseCurrentSelection")) {
-                    const MameGame* g = current();
+                    const MameGame* g = currentGame();
                     a->setText(tr("Use Current: %1").arg(g ? QString(g->title).replace('&', "&&") : QString()));
-                    a->setToolTip(g ? Frontend::section(sys_) + ": " + g->key() : QString());
+                    a->setToolTip(g ? Frontend::section(emulator_) + ": " + g->key() : QString());
                     a->setEnabled(g);
                 }
                 if (QAction* a = menus_.action("PopupStartupGameSelectionClear")) a->setEnabled(set);
@@ -377,7 +401,7 @@ void MainWindow::setupMenus() {
     });
     // Arcade ROMs Folders (MenuROMsFoldersClick)
     menus_.on("MenuROMsFolders", [this] {
-        RomsFoldersDialog dlg(fe_, sys_, this);
+        RomsFoldersDialog dlg(fe_, emulator_, this);
         dlg.exec();
     });
     // Arcade Files Versions (MenuViewFilesVersionsClick)
@@ -387,7 +411,7 @@ void MainWindow::setupMenus() {
     });
     // Export MAME and Arcade Games List (MenuExportGamesListTextFileClick)
     menus_.on("MenuExportGamesListTextFile", [this] {
-        ExportGamesDialog dlg({model_, filter_, list_, sys_}, extrasIni(), this);
+        ExportGamesDialog dlg({model_, filter_, list_, emulator_}, extrasIni(), this);
         dlg.exec();
     });
     // Scan MAME/HBMAME Missing Audio Samples (MenuScanMAMEAudioSamplesClick)
@@ -395,7 +419,7 @@ void MainWindow::setupMenus() {
         ScanSamplesDialog::Input in;
         in.fe = &fe_;
         in.model = model_;
-        in.system = sys_;
+        in.system = emulator_;
         in.play = [this](const QString& name) { // PopupPlayGameClick
             if (!selectGameByName(name)) {
                 QMessageBox::warning(QApplication::activeWindow(), tr("Play"),
@@ -416,7 +440,7 @@ void MainWindow::setupMenus() {
     menus_.on("MenuUseAlternateFrontendIcons", [this] {
         QAction* a = menus_.action("MenuUseAlternateFrontendIcons");
         fe_.ini().writeInteger("Preferences", "UseAlternateFrontendIcons", a && a->isChecked() ? 1 : 0);
-        setToolBarIconSize(fe_.ini().readInteger("ToolBar", "GamesFilters_IconSize", 1)); // the tool bar's pictures again
+        setToolBarIconSize(fe_.ini().readInteger("ToolBar", "GamesFilters_IconSize", MediumToolBarIcons)); // the tool bar's pictures again
         listDelegate_->setFavoriteIcon(QIcon(fe_.mainIcon("favorite_game.ico")));
         list_->viewport()->update();
         iconView_->setFavoriteIcon(QIcon(fe_.mainIcon("favorite_game.ico")));
@@ -439,7 +463,7 @@ void MainWindow::setupMenus() {
         connect(framedAct, &QAction::toggled, this, [this](bool on) {
             fe_.ini().writeInteger("ToolBar", "FramedIcons", on ? 1 : 0);
             ToolBarIcons::setFramed(on);
-            setToolBarIconSize(fe_.ini().readInteger("ToolBar", "GamesFilters_IconSize", 1)); // the pictures again
+            setToolBarIconSize(fe_.ini().readInteger("ToolBar", "GamesFilters_IconSize", MediumToolBarIcons)); // the pictures again
         });
     }
     // MAMu_ icons (PopupEnableMAMu_IconsClick and the options under it), EmuLoaderRL.ini [MAMu_]
@@ -487,7 +511,7 @@ void MainWindow::setupMenus() {
     // Night Mode (MenuEnableNightModeClick) and its colors
     if (QAction* a = menus_.action("MenuEnableNightMode")) {
         a->setCheckable(true);
-        a->setChecked(night_);
+        a->setChecked(nightOn_);
     }
     menus_.on("MenuEnableNightMode", [this] {
         QAction* a = menus_.action("MenuEnableNightMode");
@@ -611,7 +635,7 @@ QList<MainWindow::MenuPlace> MainWindow::menuPlaces() const {
         auto* m = qobject_cast<QMenu*>(b->property("elMenu").value<QObject*>());
         if (!m || m->objectName().isEmpty() || !menus_.menu(m->objectName())) continue;
         if (std::any_of(out.begin(), out.end(), [m](const MenuPlace& p) { return p.name == m->objectName(); })) continue;
-        QWidget* at = b->property("elOverflow").toBool() || b->isHidden() ? static_cast<QWidget*>(overflow_) : b;
+        QWidget* at = b->property("elOverflow").toBool() || b->isHidden() ? static_cast<QWidget*>(toolBarOverflowButton_) : b;
         out.append({m->objectName(), tr("%1 button menu").arg(b->caption()), at ? below(at) : QCursor::pos()});
     }
     return out;
@@ -632,7 +656,7 @@ QByteArray MainWindow::settingsFingerprint() const {
     const WinIni& ini = fe_.ini();
     for (const QString& sect : ini.sections())
         for (const QString& key : ini.keys(sect)) h.addData((sect + '\x1f' + key + '=' + ini.readString(sect, key) + '\n').toUtf8());
-    h.addData(QByteArray::number(int(sys_)) + fe_.emulatorFile(sys_).toUtf8() + fe_.emulatorVersion(sys_).toUtf8());
+    h.addData(QByteArray::number(int(emulator_)) + fe_.emulatorFile(emulator_).toUtf8() + fe_.emulatorVersion(emulator_).toUtf8());
     auto files = [&](const QString& folder) {
         const QFileInfoList list = QDir(folder).entryInfoList({"*.ini", "*.txt"}, QDir::Files, QDir::Name);
         for (const QFileInfo& f : list)
@@ -640,9 +664,9 @@ QByteArray MainWindow::settingsFingerprint() const {
     };
     files(fe_.userFile({}));
     files(fe_.iniFilesFolder());
-    const QFileInfo mameIni(fe_.mameIniPath(sys_));
+    const QFileInfo mameIni(fe_.mameIniPath(emulator_));
     files(mameIni.absolutePath());
-    files(QDir(fe_.mameFolder(sys_)).filePath("ini"));
+    files(QDir(fe_.mameFolder(emulator_)).filePath("ini"));
     return h.result();
 }
 
@@ -660,8 +684,8 @@ void MainWindow::findSetting(const QString& query, int row) {
             prefs.takePages();
             prefs.addSettingsTo(kept->entries);
         }
-        if (QFileInfo::exists(fe_.mameIniPath(sys_))) {
-            MameSettingsDialog mame(fe_, sys_, this);
+        if (QFileInfo::exists(fe_.mameIniPath(emulator_))) {
+            MameSettingsDialog mame(fe_, emulator_, this);
             mame.addSettingsTo(kept->entries);
         }
         keptSettings_ = kept;

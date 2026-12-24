@@ -52,7 +52,8 @@ struct ThumbnailSettings {
 class GamesIconView : public QListView {
     Q_OBJECT
 public:
-    enum Mode { SmallIcons = 2, LargeIcons = 3, Tiles = 4, Thumbnails = 5 };
+    // The games list's view modes ([Configuration] ViewMode); this view shows the last four
+    enum Mode { Details = 0, Grouped = 1, SmallIcons = 2, LargeIcons = 3, Tiles = 4, Thumbnails = 5 };
     GamesIconView(GamesModel* model, GamesFilter* filter, QWidget* parent = nullptr);
 
     void setMode(int mode);
@@ -61,7 +62,7 @@ public:
     int tileSize() const { return tileSize_; }
     void setThumbnails(const ThumbnailSettings& s);
     const ThumbnailSettings& thumbnails() const { return thumbs_; }
-    void setLook(const LightMode& lm);
+    void setLook(const LightMode& light);
     void setFavoriteIcon(const QIcon& i) { favIcon_ = i; viewport()->update(); }
     void setSpecialIcon(const QIcon& i) { specialIcon_ = i; viewport()->update(); }
     // where a game's snapshot is (ImageFinder, on this thread); it's read and shrunk on another
@@ -90,7 +91,7 @@ private:
     int mode_ = LargeIcons;
     int tileSize_ = 3;
     ThumbnailSettings thumbs_;
-    LightMode lm_;
+    LightMode light_;
     QIcon favIcon_, specialIcon_;
     QCache<QString, QImage> cache_{800};
     QSet<QString> pending_, none_;

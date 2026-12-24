@@ -8,6 +8,7 @@
 #include <QFileInfo>
 #include <QSaveFile>
 #include <QStringDecoder>
+#include <QThread>
 #include <algorithm>
 
 namespace eld {
@@ -41,31 +42,53 @@ static QByteArray encodeCp1252(const QString& s) {
 bool readTextFile(const QString& path, QString& out, bool* wasUtf8) {
     if (path.isEmpty()) return false; // e.g. the mame.ini of an emulator that isn't set up
     QFile f(path);
-    if (!f.open(QFile::ReadOnly)) return false;
-    QByteArray b = f.readAll();
+    // a file that's there but in use at this moment (a backup or sync program reading it): a few
+    // more tries, half a second in all, before it's given up as unread
+    for (int tries = 0; !f.open(QFile::ReadOnly); ++tries) {
+        if (tries >= 5 || !QFileInfo(path).isFile()) return false;
+        QThread::msleep(100);
+    }
+    out = decodeText(f.readAll(), wasUtf8);
+    return true;
+}
+
+QString decodeText(const QByteArray& b, bool* wasUtf8) {
     if (b.startsWith("\xEF\xBB\xBF")) {
-        out = QString::fromUtf8(b.mid(3));
         if (wasUtf8) *wasUtf8 = true;
-        return true;
+        return QString::fromUtf8(b.mid(3));
     }
     if (b.startsWith("\xFF\xFE")) { // UTF-16 LE (Delphi TEncoding.Unicode)
-        out = QString::fromUtf16(reinterpret_cast<const char16_t*>(b.constData() + 2), (b.size() - 2) / 2);
         if (wasUtf8) *wasUtf8 = true;
-        return true;
+        return QString::fromUtf16(reinterpret_cast<const char16_t*>(b.constData() + 2), (b.size() - 2) / 2);
     }
     QStringDecoder dec(QStringDecoder::Utf8, QStringDecoder::Flag::Stateless);
     QString s = dec.decode(b);
-    if (!dec.hasError()) {
-        out = s;
-        // Plain ASCII counts as ANSI: that's what Delphi's TMemIniFile/TStringList write
-        // when no encoding is given, and what the original EmuLoader expects to read.
-        bool nonAscii = std::any_of(b.cbegin(), b.cend(), [](char c) { return (unsigned char)c >= 0x80; });
-        if (wasUtf8) *wasUtf8 = nonAscii;
-    } else {
-        out = decodeCp1252(b);
+    if (dec.hasError()) {
         if (wasUtf8) *wasUtf8 = false;
+        return decodeCp1252(b);
     }
-    return true;
+    // Plain ASCII counts as ANSI: that's what Delphi's TMemIniFile/TStringList write
+    // when no encoding is given, and what the original EmuLoader expects to read.
+    if (wasUtf8) *wasUtf8 = std::any_of(b.cbegin(), b.cend(), [](char c) { return (unsigned char)c >= 0x80; });
+    return s;
+}
+
+QString decodeUtf8OrAnsi(const QByteArray& b) {
+    QStringDecoder dec(QStringDecoder::Utf8, QStringDecoder::Flag::Stateless);
+    QString s = dec.decode(b);
+    return dec.hasError() ? decodeCp1252(b) : s;
+}
+
+QString decodeUtf8OrLocal(const QByteArray& b) {
+    QStringDecoder dec(QStringDecoder::Utf8, QStringDecoder::Flag::Stateless);
+    QString s = dec.decode(b);
+    return dec.hasError() ? QString::fromLocal8Bit(b) : s;
+}
+
+bool thereButUnread(const QString& path) { return !path.isEmpty() && QFileInfo::exists(path); }
+
+bool samePathText(const QString& a, const QString& b) {
+    return QDir::cleanPath(toNative(a)).compare(QDir::cleanPath(toNative(b)), Qt::CaseInsensitive) == 0;
 }
 
 // Whether Windows-1252 has every character of the text
@@ -81,16 +104,20 @@ static bool fitsCp1252(const QString& s) {
 }
 
 bool writeTextFile(const QString& path, const QString& text, bool utf8, bool bom) {
+    QDir().mkpath(QFileInfo(path).absolutePath());
+    QSaveFile f(path);
+    if (!f.open(QFile::WriteOnly)) return false;
+    f.write(encodeText(text, utf8, bom));
+    return f.commit();
+}
+
+QByteArray encodeText(const QString& text, bool utf8, bool bom) {
     // An ANSI file can't hold every character (a folder named in Japanese, a Hungarian "\u0151"):
     // rather than a "?" in its place, the file is written as UTF-8 with its mark, which this
     // program, the original EmuLoader and MAME all read as UTF-8.
     if (!utf8 && !fitsCp1252(text)) utf8 = bom = true;
-    QDir().mkpath(QFileInfo(path).absolutePath());
-    QSaveFile f(path);
-    if (!f.open(QFile::WriteOnly)) return false;
-    if (utf8 && bom) f.write("\xEF\xBB\xBF");
-    f.write(utf8 ? text.toUtf8() : encodeCp1252(text));
-    return f.commit();
+    if (!utf8) return encodeCp1252(text);
+    return (bom ? QByteArray("\xEF\xBB\xBF") : QByteArray()) + text.toUtf8();
 }
 
 bool writeMameTextFile(const QString& path, const QString& text) {

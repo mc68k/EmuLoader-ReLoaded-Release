@@ -1,0 +1,152 @@
+# EmuLoader ReLoaded for Windows with plain make and clang, with no CMake: for the MSYS2 CLANG64
+# shell (pacman -S make git), the llvm-mingw compiler and a Qt built with it.
+# (The file named Makefile is the other MSYS2 build: MSYS2's own GCC and Qt, through CMake.)
+#
+#   make -f Makefile.clang64            builds build-make/EmuLoader-ReLoaded.exe (-j8: eight at a time)
+#   make -f Makefile.clang64 deploy     also puts Qt's and the compiler's DLLs beside it, so it runs from anywhere
+#   make -f Makefile.clang64 run        builds, deploys and starts it
+#   make -f Makefile.clang64 clean      deletes build-make, for a build from nothing
+#
+# Where things are (make QT=... LLVM=... to say otherwise):
+QT    ?= F:/msys64/EmuLoader/qt6-clang
+LLVM  ?= F:/msys64/EmuLoader/llvm-mingw
+BUILD ?= build-make
+#
+# CMakeLists.txt stays the build the releases are made with. This file takes its list
+# of sources from the folders themselves (every .cpp in src/core, src/ui and src/app, every
+# .ui in forms), so a new file needs nothing added here; the version is read from CMakeLists.txt.
+
+CXX     := $(LLVM)/bin/clang++
+CC      := $(LLVM)/bin/clang
+WINDRES := $(LLVM)/bin/windres
+QTTOOLS ?= $(QT)/bin
+MOC     := $(QTTOOLS)/moc
+UIC     := $(QTTOOLS)/uic
+RCC     := $(QTTOOLS)/rcc
+RUNTIME ?= $(LLVM)/x86_64-w64-mingw32/bin
+
+PRODUCT := $(shell sed -n 's/^set(EL_PRODUCT_NAME "\(.*\)")/\1/p' CMakeLists.txt)
+VERSION := $(shell sed -n 's/^set(EL_VERSION_LABEL "\(.*\)")/\1/p' CMakeLists.txt)
+VNUMS   := $(subst ., ,$(VERSION))
+# The build's name, as the CMake build makes it: git's short revision, "-modified" with changes
+# not committed, "dev" without git
+REV := $(shell r=$$(git rev-parse --short HEAD 2>/dev/null); if [ -z "$$r" ]; then echo dev; \
+         elif [ -n "$$(git status --porcelain --untracked-files=no 2>/dev/null)" ]; then echo "$$r-modified"; else echo "$$r"; fi)
+# The source folder as Windows writes it (for the icon's path in the resource file)
+SRCDIR := $(shell cygpath -m "$(CURDIR)" 2>/dev/null || echo "$(CURDIR)")
+
+GEN := $(BUILD)/gen
+OBJ := $(BUILD)/obj
+EXE := $(BUILD)/EmuLoader-ReLoaded.exe
+
+DEFS := -DEL_PRODUCT_NAME='"$(PRODUCT)"' -DEL_VERSION_LABEL='"$(VERSION)"' -DEL_TITLE_BUILD=1 \
+        -DMINGW_HAS_SECURE_API=1 -DQT_CORE_LIB -DQT_GUI_LIB -DQT_WIDGETS_LIB -DQT_NO_DEBUG \
+        -DUNICODE -D_UNICODE -DWIN32 -DWIN64 -D_WIN64 -DWINVER=0x0A00 -D_WIN32_WINNT=0x0A00 \
+        -D_ENABLE_EXTENDED_ALIGNED_STORAGE -DZ7_PPMD_SUPPORT -DZ7_EXTRACT_ONLY
+INCS := -I$(GEN) -Isrc/app -Isrc/forms -Isrc/core -Isrc/ui -Ithird_party/lzma -Ithird_party/miniz \
+        -isystem $(QT)/include -isystem $(QT)/include/QtCore -isystem $(QT)/include/QtGui \
+        -isystem $(QT)/include/QtWidgets -isystem $(QT)/mkspecs/win32-clang-g++
+# (-include ...: Qt 6.4's headers count on the C++ library to bring these in with other headers,
+# and this one no longer does; Qt itself was built with the same five named)
+FORCED   := -include iterator -include algorithm -include functional -include utility -include memory
+OPT      ?= -O2 -DNDEBUG -g1
+CXXFLAGS := $(FORCED) $(OPT) -std=gnu++17 -Wall -Wextra -pthread $(DEFS) $(INCS)
+CFLAGS   := $(OPT) -DZ7_PPMD_SUPPORT -DZ7_EXTRACT_ONLY -Ithird_party/lzma -Ithird_party/miniz
+LIBS     := -L$(QT)/lib -lQt6Widgets -lQt6Gui -ld3d11 -ldxgi -ldxguid -lQt6Core -lmpr -luserenv \
+            -lmingw32 -lQt6EntryPoint -pthread -lshlwapi -lshell32 -lwinhttp -lkernel32 -luser32 \
+            -lgdi32 -lwinspool -lole32 -loleaut32 -luuid -lcomdlg32 -ladvapi32
+
+CPP  := $(wildcard src/core/*.cpp src/ui/*.cpp src/app/*.cpp)
+C    := $(wildcard third_party/lzma/*.c) third_party/miniz/miniz.c
+UI   := $(wildcard forms/*.ui)
+# Qt's generated code: one moc_<Name>.cpp for each header with Q_OBJECT in it, one ui_<Form>.h
+# for each window, and the two resource files (the splash screen's font, the main menus)
+MOCH := $(shell grep -l Q_OBJECT src/app/*.h src/ui/*.h)
+MOCS := $(patsubst %.h,$(GEN)/moc_%.cpp,$(notdir $(MOCH)))
+UIH  := $(patsubst forms/%.ui,$(GEN)/ui_%.h,$(UI))
+QRCS := $(GEN)/qrc_fonts.cpp $(GEN)/qrc_menus.cpp
+OBJS := $(patsubst %.cpp,$(OBJ)/%.o,$(CPP)) $(patsubst %.c,$(OBJ)/%.o,$(C)) \
+        $(patsubst $(GEN)/%.cpp,$(OBJ)/gen/%.o,$(MOCS) $(QRCS)) $(OBJ)/emuloader_rc.o
+vpath %.h src/app src/ui
+
+.PHONY: all deploy run clean FORCE
+# (the generated sources are kept: make would delete them as leftovers and make them again)
+.SECONDARY:
+all: $(EXE) $(BUILD)/.data
+
+$(EXE): $(OBJS)
+	@echo "Linking $@ ($(VERSION), build $(REV))"
+	@$(CXX) $(OPT) -mwindows -o $@ $(OBJS) $(LIBS)
+
+# The data the program takes with it (as the CMake build copies it)
+$(BUILD)/.data: $(EXE) $(wildcard lang/*) docs/EmuLoader-ReLoaded-Guide.html
+	@cp -r data_template lang $(BUILD)/
+	@cp docs/EmuLoader-ReLoaded-Guide.html $(BUILD)/
+	@cp -r docs/guide-images $(BUILD)/
+	@touch $@
+
+# Everything Qt generates is made before anything is compiled; after that the compiler's own
+# lists (-MMD) say which source uses which header
+$(OBJS): | $(UIH) $(GEN)/BuildRev.h
+
+$(OBJ)/%.o: %.cpp
+	@mkdir -p $(dir $@)
+	@echo "$<"
+	@$(CXX) $(CXXFLAGS) -MMD -MP -c $< -o $@
+$(OBJ)/gen/%.o: $(GEN)/%.cpp
+	@mkdir -p $(dir $@)
+	@echo "$<"
+	@$(CXX) $(CXXFLAGS) -MMD -MP -c $< -o $@
+# (the third-party C code keeps its own warnings; miniz says, on purpose, which file functions it uses)
+$(OBJ)/%.o: %.c
+	@mkdir -p $(dir $@)
+	@echo "$<"
+	@$(CC) $(CFLAGS) -w -MMD -MP -c $< -o $@
+
+$(GEN)/moc_%.cpp: %.h
+	@mkdir -p $(GEN)
+	@$(MOC) $(DEFS) -Isrc/app -Isrc/ui -Isrc/core $< -o $@
+$(GEN)/ui_%.h: forms/%.ui
+	@mkdir -p $(GEN)
+	@$(UIC) $< -o $@
+$(GEN)/qrc_fonts.cpp: resources/fonts/fonts.qrc resources/fonts/PressStart2P-Regular.ttf
+	@mkdir -p $(GEN)
+	@$(RCC) --no-zstd -name fonts $< -o $@
+$(GEN)/qrc_menus.cpp: forms/menus.qrc forms/FormMain.menus.json
+	@mkdir -p $(GEN)
+	@$(RCC) --no-zstd -name menus $< -o $@
+
+# The build's name and the file properties: looked at on every make, rewritten only when they
+# say something new (so a make that changed nothing compiles nothing)
+$(GEN)/BuildRev.h: FORCE
+	@mkdir -p $(GEN)
+	@printf '// Made at each build by the Makefile\n#pragma once\n#define EL_BUILD_REV "%s"\n' "$(REV)" > $@.new
+	@if [ -f $@ ] && [ "$$(cat $@)" = "$$(cat $@.new)" ]; then rm $@.new; else mv $@.new $@; fi
+$(GEN)/emuloader.rc: src/app/emuloader.rc.in $(GEN)/BuildRev.h CMakeLists.txt
+	@sed -e 's|@CMAKE_SOURCE_DIR@|$(SRCDIR)|g' -e 's|@EL_PRODUCT_NAME@|$(PRODUCT)|g' \
+	     -e 's|@EL_VERSION_LABEL@|$(VERSION)|g' -e 's|@EL_BUILD_REV@|$(REV)|g' \
+	     -e 's|@PROJECT_VERSION_MAJOR@|$(word 1,$(VNUMS))|g' -e 's|@PROJECT_VERSION_MINOR@|$(word 2,$(VNUMS))|g' \
+	     -e 's|@PROJECT_VERSION_PATCH@|$(word 3,$(VNUMS))|g' $< > $@
+$(OBJ)/emuloader_rc.o: $(GEN)/emuloader.rc data_template/EmuLoader.ico
+	@mkdir -p $(dir $@)
+	@echo "$<"
+	@$(WINDRES) -O coff $< -o $@
+
+# Qt's and the compiler's DLLs beside the program: it then starts from anywhere (Explorer too),
+# whatever is on the path. mpv-2.dll (the video player) is not here: copy yours beside it.
+deploy: all
+	@mkdir -p $(BUILD)/platforms $(BUILD)/styles $(BUILD)/imageformats
+	@cp $(QT)/bin/Qt6Core.dll $(QT)/bin/Qt6Gui.dll $(QT)/bin/Qt6Widgets.dll $(BUILD)/
+	@cp $(RUNTIME)/libc++.dll $(RUNTIME)/libunwind.dll $(BUILD)/
+	@cp $(QT)/plugins/platforms/qwindows.dll $(BUILD)/platforms/
+	@cp $(QT)/plugins/styles/*.dll $(BUILD)/styles/
+	@cp $(QT)/plugins/imageformats/qgif.dll $(QT)/plugins/imageformats/qico.dll $(QT)/plugins/imageformats/qjpeg.dll $(BUILD)/imageformats/
+	@echo "Ready to run: $(EXE)"
+
+run: deploy
+	@$(EXE) &
+
+clean:
+	rm -rf $(BUILD)
+
+-include $(shell find $(OBJ) -name '*.d' 2>/dev/null)

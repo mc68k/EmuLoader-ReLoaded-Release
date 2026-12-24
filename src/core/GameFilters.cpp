@@ -33,7 +33,7 @@ const char* MiscFilters::categoryKey(int c) { return kCategoryKeys[c]; }
 
 bool MiscFilters::operator==(const MiscFilters& o) const {
     if (bios != o.bios || deviceRoms != o.deviceRoms || gameRoms != o.gameRoms || audio != o.audio ||
-        interface != o.interface || orientation != o.orientation || saveState != o.saveState ||
+        interfaceType != o.interfaceType || orientation != o.orientation || saveState != o.saveState ||
         specialList != o.specialList || cocktail != o.cocktail || artwork != o.artwork || control != o.control ||
         hideBiosSets != o.hideBiosSets || hideDeviceSets != o.hideDeviceSets || hideChd != o.hideChd ||
         hideNoDump != o.hideNoDump || neoGeoMvs != o.neoGeoMvs || stvMultiSlot != o.stvMultiSlot ||
@@ -54,7 +54,7 @@ MiscFilters MiscFilters::load(const QString& file) {
     if (!ini.load(file)) return f;
     f.bios = ini.readInteger(kSection, "BiosNoBios", 0);
     f.hideBiosSets = ini.readInteger(kSection, "HideBiosSets", 0) == 1;
-    f.interface = ini.readInteger(kSection, "InterfaceType", 0);
+    f.interfaceType = ini.readInteger(kSection, "InterfaceType", 0);
     f.audio = ini.readInteger(kSection, "AudioType", 0);
     f.deviceRoms = ini.readInteger(kSection, "DevicesNoDevices", 0);
     f.hideDeviceSets = ini.readInteger(kSection, "HideDeviceSets", 0) == 1;
@@ -83,7 +83,7 @@ bool MiscFilters::save(const QString& file) const {
     ini.load(file);
     ini.writeInteger(kSection, "BiosNoBios", bios);
     ini.writeInteger(kSection, "HideBiosSets", hideBiosSets);
-    ini.writeInteger(kSection, "InterfaceType", interface);
+    ini.writeInteger(kSection, "InterfaceType", interfaceType);
     ini.writeInteger(kSection, "AudioType", audio);
     ini.writeInteger(kSection, "DevicesNoDevices", deviceRoms);
     ini.writeInteger(kSection, "HideDeviceSets", hideDeviceSets);
@@ -155,7 +155,7 @@ bool MiscFilters::accept(const MameGame& g, const MultiSlot& multiSlot, bool hbm
     case 3: if (g.saveState != -1) return false; break;
     }
     const QString category = g.category.toLower();
-    switch (interface) {
+    switch (interfaceType) {
     case 1: if (g.mechanical || category.contains("mechanic")) return false; break;
     case 2: if (!g.mechanical) return false; break;
     }

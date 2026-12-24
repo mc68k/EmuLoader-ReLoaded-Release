@@ -117,8 +117,7 @@ bool Frontend::importFrom(const QString& folder) {
 }
 
 void Frontend::load() {
-    if (!ini_.load(iniPath())) ini_ = WinIni{};
-    emus_ = WinIni{};
+    ini_.load(iniPath()); // (missing: empty; there but unread: unreadSettingsFile())
     emus_.load(emulatorsPath()); // missing on a fresh install; created on first save
     emusLoaded_ = true;
     // Earlier builds of this port wrote the emulator to EmuLoader.ini; move it over.

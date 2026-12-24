@@ -1,3 +1,4 @@
+#include "FileOps.h"
 #include "SizeText.h"
 #include "RunGameExtraDialog.h"
 
@@ -56,7 +57,7 @@ bool iniBool(const QMap<QString, QString>& ini, const char* key, bool def = fals
 } // namespace
 
 RunGameExtraDialog::RunGameExtraDialog(Frontend& fe, SystemId sys, const Input& in, QWidget* parent)
-    : QDialog(parent), ui_(new Ui::FormArcadeRunGameExtraMAME), fe_(fe), sys_(sys), in_(in) {
+    : QDialog(parent), ui_(new Ui::FormArcadeRunGameExtraMAME), fe_(fe), emulator_(sys), in_(in) {
     ui_->setupUi(this);
     vcl::apply(this);
     setWindowTitle(tr("Run Game (Extra)"));
@@ -70,7 +71,7 @@ RunGameExtraDialog::RunGameExtraDialog(Frontend& fe, SystemId sys, const Input& 
     ui_->GameIcon->setAlignment(Qt::AlignCenter);
     ui_->SystemIcon->setPixmap(QIcon(in_.emuIcon).pixmap(24, 24));
     ui_->LabelGameTitle->setText(g.title);
-    QString version = fe_.emulatorVersion(sys_);
+    QString version = fe_.emulatorVersion(emulator_);
     ui_->LabelGameName->setText(tr("name: %1").arg(in_.nameLine) + (version.isEmpty() ? QString() : "\n" + version));
     ui_->LabelGameName->adjustSize();
 
@@ -115,10 +116,10 @@ RunGameExtraDialog::List& RunGameExtraDialog::list(Page page) { return lists_[pa
 // ParseMAMEIni / ReadMAMESettings: the folders from mame.ini; the options as MAME would see
 // them for this game (mame.ini, then the ini files up to <game>.ini).
 void RunGameExtraDialog::readMameSettings() {
-    const QString mameFolder = fe_.mameFolder(sys_);
+    const QString mameFolder = fe_.mameFolder(emulator_);
     ChainMachine m = fe_.chainMachine(in_.game);
-    auto base = MameIniChain::effective(m, fe_.mameIniPath(sys_), fe_.iniDir(sys_), fe_.mameBuild(sys_), 0);
-    auto all = MameIniChain::effective(m, fe_.mameIniPath(sys_), fe_.iniDir(sys_), fe_.mameBuild(sys_),
+    auto base = MameIniChain::effective(m, fe_.mameIniPath(emulator_), fe_.iniDir(emulator_), fe_.mameBuild(emulator_), 0);
+    auto all = MameIniChain::effective(m, fe_.mameIniPath(emulator_), fe_.iniDir(emulator_), fe_.mameBuild(emulator_),
                                        MameIniChain::kLevels - 1);
     folderInput_ = mameFolderOption(base, "input_directory", "inp", mameFolder);
     folderState_ = mameFolderOption(base, "state_directory", "sta", mameFolder);
@@ -334,8 +335,8 @@ void RunGameExtraDialog::setupPages() {
     auto labelEdit = [](QLabel* l, QWidget* edit) {
         l->adjustSize();
         QRect e = edit->geometry();
-        int x = l->x() + l->width() + 8;
-        vcl::place(edit, QRect(x, e.y(), e.right() - x + 1, e.height()));
+        int left = l->x() + l->width() + 8;
+        vcl::place(edit, QRect(left, e.y(), e.right() - left + 1, e.height()));
     };
     labelEdit(ui_->LabelRecordMovieFileName, ui_->RecordMovieFileName);
     QRect lf = ui_->LabelInputFileName->geometry();
@@ -587,7 +588,7 @@ void RunGameExtraDialog::reselectMovie() {
 // CheckMemoryCardSupport
 void RunGameExtraDialog::setupMemoryCards() {
     const MameGame& g = in_.game;
-    MemoryCardSlots s = MemoryCards::read(MemoryCards::supportFile(fe_.gamesFolder(), Frontend::fileBase(sys_)), g.name,
+    MemoryCardSlots s = MemoryCards::read(MemoryCards::supportFile(fe_.gamesFolder(), Frontend::fileBase(emulator_)), g.name,
                                           MemoryCards::isNeoGeo(g.bios, g.driver));
     cardSection_ = s.section;
     cardSlots_ = s.options;
@@ -607,7 +608,7 @@ void RunGameExtraDialog::setupMemoryCards() {
     QPushButton* clear[] = {ui_->ButtonInsertMemoryCard_Slot1_Clear, ui_->ButtonInsertMemoryCard_Slot2_Clear,
                             ui_->ButtonInsertMemoryCard_Slot3_Clear, ui_->ButtonInsertMemoryCard_Slot4_Clear};
     WinIni lastUsed;
-    lastUsed.load(MemoryCards::lastUsedFile(fe_.userDir(), Frontend::fileBase(sys_), cardSection_));
+    lastUsed.load(MemoryCards::lastUsedFile(fe_.userDir(), Frontend::fileBase(emulator_), cardSection_));
     // Memory card files can have a path, not the characters Windows doesn't allow.
     auto* v = new QRegularExpressionValidator(QRegularExpression(R"([^*?<>|;"]*)"), this);
     QString filter = cardExtensions_.isEmpty() ? QString()
@@ -715,7 +716,8 @@ void RunGameExtraDialog::onRenamed(Page page, int row) {
     if (!ext.isEmpty() && !name.endsWith(ext, Qt::CaseInsensitive)) name = QFileInfo(name).completeBaseName() + ext;
     if (name == oldFile) { restore(); return; }
     QString from = folder + oldFile, to = folder + name;
-    if (QFileInfo::exists(to) && name.compare(oldFile, Qt::CaseInsensitive) != 0) {
+    bool replace = false;
+    if (QFileInfo::exists(to) && !sameFile(from, to)) { // (the same file: only its capitals change)
         QFileInfo a(to), b(from);
         QString age = a.lastModified() > b.lastModified() ? tr("(newer)") : a.lastModified() < b.lastModified() ? tr("(older)") : tr("(same date)");
         if (QMessageBox::question(this, tr("Rename File"),
@@ -727,11 +729,10 @@ void RunGameExtraDialog::onRenamed(Page page, int row) {
             restore();
             return;
         }
-        QFile::remove(to);
+        replace = true;
     }
-    bool ok = name.compare(oldFile, Qt::CaseInsensitive) == 0
-                  ? (QFile::rename(from, from + ".tmp") && QFile::rename(from + ".tmp", to))
-                  : QFile::rename(from, to);
+    // the file there is replaced only when the rename works; a failure leaves both as they were
+    const bool ok = replace ? placeFile(from, to, true) : eld::renameFile(from, to);
     if (!ok) {
         QMessageBox::warning(this, tr("Rename File"), tr("Could not rename %1").arg(QDir::toNativeSeparators(from)));
         restore();
@@ -829,7 +830,7 @@ bool RunGameExtraDialog::buildArguments() {
             path = relative(full, folderInput_);
         }
         if (!path.isEmpty()) {
-            int build = fe_.mameBuild(sys_);
+            int build = fe_.mameBuild(emulator_);
             if (build > 0 && build < 59) path = path.left(path.size() - 4); // before 0.59 MAME adds ".inp"
             if (ui_->InputPlayback->isChecked()) {
                 args_ << "-playback" << QDir::toNativeSeparators(path);
@@ -901,7 +902,7 @@ void RunGameExtraDialog::saveLastUsedCards() {
     bool any = false;
     for (int s = 0; s < cardSlots_.size(); ++s) any |= !cardEdit_[s]->text().trimmed().isEmpty();
     if (!any) return;
-    QString file = MemoryCards::lastUsedFile(fe_.userDir(), Frontend::fileBase(sys_), cardSection_);
+    QString file = MemoryCards::lastUsedFile(fe_.userDir(), Frontend::fileBase(emulator_), cardSection_);
     QDir().mkpath(QFileInfo(file).absolutePath());
     WinIni ini;
     ini.load(file);

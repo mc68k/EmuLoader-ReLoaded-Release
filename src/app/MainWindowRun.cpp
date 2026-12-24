@@ -32,15 +32,15 @@ namespace eld {
 // with an error, a window says why (showGameFailed). (The original could then run it again with
 // AlterMAME, an older MAME build; that's gone: today's ROM sets no longer match an old build's.)
 void MainWindow::runGame(const QStringList& extra) {
-    const MameGame* g = current();
-    if (!g || running_) return;
+    const MameGame* g = currentGame();
+    if (!g || runningGame_) return;
     struct Emu { QString exe, title, folder; };
-    const QString exe = fe_.emulatorFile(sys_);
+    const QString exe = fe_.emulatorFile(emulator_);
     if (exe.isEmpty() || !QFileInfo::exists(exe)) {
-        QMessageBox::warning(this, tr("Run Game"), tr("%1 is not set up (Menu Options > MAME/Arcade > Emulators Setup).").arg(Frontend::section(sys_)));
+        QMessageBox::warning(this, tr("Run Game"), tr("%1 is not set up (Menu Options > MAME/Arcade > Emulators Setup).").arg(Frontend::section(emulator_)));
         return;
     }
-    const Emu emu{exe, Frontend::section(sys_), fe_.mameFolder(sys_)};
+    const Emu emu{exe, Frontend::section(emulator_), fe_.mameFolder(emulator_)};
     QString name = g->name;
     const QString key = g->key();
     // CustomParam_ReadFile (MAME only): the game's custom parameters, else its parent's.
@@ -54,8 +54,8 @@ void MainWindow::runGame(const QStringList& extra) {
         // several Neo-Geo (ST-V ...) games selected: one machine, a game per slot
         if (slotArgs.isEmpty()) return; // Cancel
         args = slotArgs;
-    } else if (sys_ == SystemId::MAME) {
-        QString f = CustomParams::fileFor(CustomParams::folder(fe_.userDir(), Frontend::fileBase(sys_)), name, g->cloneOf);
+    } else if (emulator_ == SystemId::MAME) {
+        QString f = CustomParams::fileFor(CustomParams::folder(fe_.userDir(), Frontend::fileBase(emulator_)), name, g->cloneOf);
         QString params = f.isEmpty() ? QString() : CustomParams::read(f);
         if (!params.isEmpty()) args = CustomParams::arguments(name, params);
     }
@@ -70,7 +70,7 @@ void MainWindow::runGame(const QStringList& extra) {
     const QString title = g->title;
     {
         auto* p = new QProcess(this);
-        running_ = p;
+        runningGame_ = p;
         hideGameNotice(); // (about the game played before)
         p->setWorkingDirectory(emu.folder);
         // MAME's error output is read (why it stopped: the missing ROM files ...), the rest goes on
@@ -91,17 +91,17 @@ void MainWindow::runGame(const QStringList& extra) {
             const bool ignore1 = code == 1 && st == QProcess::NormalExit &&
                                  fe_.ini().readBool("Preferences", "IgnoreExitCode1InvalidFunction", true);
             const bool failed = (st == QProcess::CrashExit || code != 0) && !ignore1;
-            const GameAttempt attempt{emu.title, code, st == QProcess::CrashExit, QString::fromLocal8Bit(*errors).trimmed()};
+            const GameAttempt attempt{emu.title, code, st == QProcess::CrashExit, decodeUtf8OrLocal(*errors).trimmed()};
             if (!attempt.message.isEmpty()) DiagnosticLog::write("process", emu.title + " said: " + attempt.message.right(2000));
-            running_ = nullptr;
+            runningGame_ = nullptr;
             // UpdatePlayedGameArcade: one more play, whatever the exit code.
             const qint64 elapsed = clock->isValid() ? clock->elapsed() : 0;
             QString notSaved;
-            PlayStat ps = played_.record(playedFile(sys_), key, elapsed, QDateTime::currentDateTime(), &notSaved);
+            PlayStat ps = playStats_.record(playedFile(emulator_), key, elapsed, QDateTime::currentDateTime(), &notSaved);
             if (!notSaved.isEmpty())
-                DiagnosticLog::write("error", "Play history not saved to " + QDir::toNativeSeparators(playedFile(sys_)) + ": " + notSaved);
+                DiagnosticLog::write("error", "Play history not saved to " + QDir::toNativeSeparators(playedFile(emulator_)) + ": " + notSaved);
             // after the window is back (and after the failed game message, if there's one)
-            auto playNotSaved = [this, title, elapsed, notSaved, file = playedFile(sys_)] {
+            auto playNotSaved = [this, title, elapsed, notSaved, file = playedFile(emulator_)] {
                 if (!notSaved.isEmpty()) showPlayNotSaved(title, elapsed, file, notSaved);
             };
             if (int r = db_.indexOf(key); r >= 0) {
@@ -129,7 +129,7 @@ void MainWindow::runGame(const QStringList& extra) {
             // resolution and the maximized window): do it again once that has settled.
             auto refocus = [this, key] {
                 QModelIndexList rows = list_->selectionModel()->selectedRows();
-                const MameGame* cur = current();
+                const MameGame* cur = currentGame();
                 if (rows.size() != 1 || !cur || cur->key() != key) selectGameByName(key);
                 else gamesView()->scrollTo(list_->currentIndex(), QAbstractItemView::EnsureVisible); // in view
                 gamesView()->setFocus();
@@ -158,7 +158,7 @@ void MainWindow::runGame(const QStringList& extra) {
         connect(p, &QProcess::errorOccurred, this, [this, p, emu](QProcess::ProcessError e) {
             DiagnosticLog::write("error", emu.title + " process error " + QString::number(int(e)) + ": " + p->errorString());
             if (e == QProcess::FailedToStart) {
-                running_ = nullptr;
+                runningGame_ = nullptr;
                 const QString reason = p->errorString();
                 p->deleteLater();
                 setWindowState(stateBeforeGame_ & ~Qt::WindowMinimized); // (no game is running)
@@ -169,7 +169,7 @@ void MainWindow::runGame(const QStringList& extra) {
         DiagnosticLog::write("process", "Launching: " + QDir::toNativeSeparators(emu.exe) + " " + args.join(' ') + "; game=" + key);
         p->start(emu.exe, args);
     }
-    if (running_ && !fe_.ini().readBool("Preferences", "DisableMinimize", false)) showMinimized();
+    if (runningGame_ && !fe_.ini().readBool("Preferences", "DisableMinimize", false)) showMinimized();
 }
 
 // The play history (arcade\played_games\mame.txt) couldn't be saved after a game: the play is
@@ -195,7 +195,7 @@ bool MainWindow::multiSlotArgs(const MameGame& g, QStringList* args) {
     if (rows.size() < 2) return false;
     const QString machine = MultiSlot::machineOf(g);
     if (machine.isEmpty()) return false;
-    const QString base = Frontend::fileBase(sys_);
+    const QString base = Frontend::fileBase(emulator_);
     QSet<QString> carts;
     if (MultiSlot::hasCartList(machine)) {
         const QString file = MultiSlot::cartFile(fe_.gamesFolder(), base, machine);
@@ -242,14 +242,14 @@ bool MainWindow::confirmRun(const MameGame& g, const QString& exe, const QString
     // the game and emulator lines centered, as the original, unless Preferences > Left Align
     // Emulator Game Text Message Box (GetAlignEmuGameText)
     const QString align = fe_.ini().readBool("Preferences", "LeftAlignEmulatorGameTextMessageBox", false) ? "left" : "center";
-    QString html = QString("<p align=\"%3\"><b>%1</b><br>%2</p>").arg(g.title.toHtmlEscaped(), Frontend::section(sys_) + ": " + g.key(), align);
-    const QString version = fe_.emulator(sys_).version;
+    QString html = QString("<p align=\"%3\"><b>%1</b><br>%2</p>").arg(g.title.toHtmlEscaped(), Frontend::section(emulator_) + ": " + g.key(), align);
+    const QString version = fe_.emulator(emulator_).version;
     html += QString("<p align=\"%3\"><b>%1</b>&nbsp;&nbsp;%2</p>").arg(tr("Emulator"), version.toHtmlEscaped(), align);
     html += QString("<p style=\"font-family:Consolas,monospace\">run&gt;%1</p>").arg(line.join(' ').toHtmlEscaped());
     if (g.setStatus > 0)
         html += QString("<p style=\"color:#c00000\"><i>%1</i></p>")
                     .arg(tr("WARNING: One or more ROMs/CHDs are missing, \"%1\" might not run properly!").arg(g.name).toHtmlEscaped());
-    QMessageBox box(QMessageBox::Question, tr("Run Game: %1").arg(Frontend::section(sys_)), html, QMessageBox::NoButton, this);
+    QMessageBox box(QMessageBox::Question, tr("Run Game: %1").arg(Frontend::section(emulator_)), html, QMessageBox::NoButton, this);
     box.setTextFormat(Qt::RichText);
     QPushButton* run = box.addButton(tr("Run"), QMessageBox::YesRole);
     box.addButton(tr("Cancel"), QMessageBox::NoRole);
@@ -269,19 +269,19 @@ bool MainWindow::confirmRun(const MameGame& g, const QString& exe, const QString
 // Games list menu > Run Game (Extra) (PopupPlayGameExtraParametersMAMEClick > RunMAMEExtraParameters):
 // the window first, then the game with what was picked there; Cancel runs nothing.
 void MainWindow::runGameExtra() {
-    const MameGame* g = current();
-    if (!g || running_) return;
-    QString exe = fe_.emulatorFile(sys_);
+    const MameGame* g = currentGame();
+    if (!g || runningGame_) return;
+    QString exe = fe_.emulatorFile(emulator_);
     if (exe.isEmpty() || !QFileInfo::exists(exe)) {
-        QMessageBox::warning(this, tr("Run Game"), tr("%1 is not set up (Menu Options > MAME/Arcade > Emulators Setup).").arg(Frontend::section(sys_)));
+        QMessageBox::warning(this, tr("Run Game"), tr("%1 is not set up (Menu Options > MAME/Arcade > Emulators Setup).").arg(Frontend::section(emulator_)));
         return;
     }
     RunGameExtraDialog::Input in;
     in.game = *g;
     in.gameIcon = model_->icon(*g);
-    in.emuIcon = fe_.mainIcon(sys_ == SystemId::HBMAME ? "emu_hbmame.ico" : "emu_mame.ico");
-    in.nameLine = gameNameLine(current());
-    RunGameExtraDialog dlg(fe_, sys_, in, this);
+    in.emuIcon = fe_.mainIcon(emulator_ == SystemId::HBMAME ? "emu_hbmame.ico" : "emu_mame.ico");
+    in.nameLine = gameNameLine(currentGame());
+    RunGameExtraDialog dlg(fe_, emulator_, in, this);
     if (dlg.exec() != QDialog::Accepted) return;
     runGame(dlg.arguments());
 }
@@ -292,14 +292,14 @@ void MainWindow::runGameExtra() {
 void MainWindow::prepareCustomParamsMenu(const MameGame& g) {
     bool single = list_->selectionModel()->selectedRows().size() <= 1;
     if (QAction* a = menus_.action("PopupCustomParameters"))
-        a->setVisible(single && sys_ == SystemId::MAME && g.kind != SetKind::Device);
+        a->setVisible(single && emulator_ == SystemId::MAME && g.kind != SetKind::Device);
     auto set = [&](const char* item, const QString& text, ParamsFor what, bool del) {
         QAction* a = menus_.action(item);
         if (!a) return;
         const QString file = customParamsFile(g, what);
         const QString name = QFileInfo(file).completeBaseName();
         a->setText(text.arg(name));
-        a->setToolTip(QDir::toNativeSeparators(QDir(CustomParams::folder(fe_.userDir(), Frontend::fileBase(sys_))).relativeFilePath(file)));
+        a->setToolTip(QDir::toNativeSeparators(QDir(CustomParams::folder(fe_.userDir(), Frontend::fileBase(emulator_))).relativeFilePath(file)));
         a->setVisible(!file.isEmpty() && (!del || QFileInfo::exists(file)));
     };
     set("PopupEditGameCustomParameters", tr("Set Game Parameters [%1]"), ParamsGame, false);
@@ -317,7 +317,7 @@ void MainWindow::prepareCustomParamsMenu(const MameGame& g) {
 // The parameters file: custom_params\mame\<name>.txt; a software list game's are in a folder
 // named after its list (<list>\<name>.txt, <list>\<list>.txt), except the machine's.
 QString MainWindow::customParamsFile(const MameGame& g, ParamsFor what) const {
-    const QDir d(CustomParams::folder(fe_.userDir(), Frontend::fileBase(sys_)));
+    const QDir d(CustomParams::folder(fe_.userDir(), Frontend::fileBase(emulator_)));
     const QString sub = g.isSoftware() ? g.softwareList + "/" : QString();
     switch (what) {
     case ParamsGame: return d.filePath(sub + g.name + ".txt");
@@ -334,9 +334,9 @@ QString MainWindow::customParamsFile(const MameGame& g, ParamsFor what) const {
 // The tool bar's Parameters button: the selected game's custom parameters. MAME only, one game,
 // not a device, as the games list's menu.
 void MainWindow::customParametersButton() {
-    const MameGame* g = current();
+    const MameGame* g = currentGame();
     const bool single = list_->selectionModel()->selectedRows().size() <= 1;
-    if (!g || !single || sys_ != SystemId::MAME || g->kind == SetKind::Device) {
+    if (!g || !single || emulator_ != SystemId::MAME || g->kind == SetKind::Device) {
         QMessageBox::information(this, tr("Custom Parameters"),
                                  tr("Custom parameters are for one MAME game: select a game in the MAME games list."));
         return;
@@ -347,7 +347,7 @@ void MainWindow::customParametersButton() {
 // PopupEditGameCustomParametersClick / PopupDeleteGameCustomParametersClick (and the parent's,
 // the software list's and the machine's)
 void MainWindow::customParameters(ParamsFor what, bool remove) {
-    const MameGame* g = current();
+    const MameGame* g = currentGame();
     if (!g) return;
     const QString file = customParamsFile(*g, what);
     if (file.isEmpty()) return;
@@ -380,7 +380,7 @@ void MainWindow::customParameters(ParamsFor what, bool remove) {
     in.game = target;
     in.parent = what == ParamsParent;
     in.gameIcon = model_->icon(target);
-    in.emuIcon = fe_.mainIcon(sys_ == SystemId::HBMAME ? "emu_hbmame.ico" : "emu_mame.ico");
+    in.emuIcon = fe_.mainIcon(emulator_ == SystemId::HBMAME ? "emu_hbmame.ico" : "emu_mame.ico");
     in.file = file;
     if (g->isSoftware()) {
         in.machines = machinesFor(g->softwareList);
@@ -392,7 +392,7 @@ void MainWindow::customParameters(ParamsFor what, bool remove) {
         }
         in.machineIcon = [this](const MameGame& m) { return model_->icon(m); };
     }
-    CustomParametersDialog dlg(fe_, sys_, in, this);
+    CustomParametersDialog dlg(fe_, emulator_, in, this);
     dlg.exec();
 }
 

@@ -98,3 +98,10 @@
 {"FormImageDeleteRename", "Rename or Delete a Picture"},
 {"eld::ImagesDeleteClonesDialog", "Delete Pictures of Clones"},
 {"FormImagesDeleteClones", "Delete Pictures of Clones"},
+// Qt's own texts
+{"QPlatformTheme", "Standard Buttons and Windows"},
+{"QProgressDialog", "Standard Buttons and Windows"},
+{"QLineEdit", "Standard Buttons and Windows"},
+{"QWidgetTextControl", "Standard Buttons and Windows"},
+{"QColorDialog", "Standard Buttons and Windows"},
+{"QFontDialog", "Standard Buttons and Windows"},

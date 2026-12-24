@@ -178,7 +178,7 @@ void GamesListDelegate::paintCell(QPainter* p, const QStyleOptionViewItem& optio
     const MameGame& g = model_->game(filter_->mapToSource(index).row());
     const bool active = view_->hasFocus() && view_->window()->isActiveWindow();
     const bool miss = g.setStatus == 1; // "Games With Missing ROMs/CHDs"
-    const int font = active ? (miss ? lm_.selMissFont : lm_.selFont) : lm_.selInactiveFont;
+    const int font = active ? (miss ? light_.selMissFont : light_.selFont) : light_.selInactiveFont;
 
     paintSelectionBar(p, o, index);
 
@@ -202,22 +202,22 @@ void GamesListDelegate::paintSelectionBar(QPainter* p, const QStyleOptionViewIte
     const MameGame& g = model_->game(src.row());
     bool active = view_->hasFocus() && view_->window()->isActiveWindow();
     bool miss = g.setStatus == 1; // "Games With Missing ROMs/CHDs"
-    int top = active ? (miss ? lm_.selMissTop : lm_.selTop) : lm_.selInactiveTop;
-    int bottom = active ? (miss ? lm_.selMissBottom : lm_.selBottom) : lm_.selInactiveBottom;
-    int frame = active ? (miss ? lm_.selMissFrame : lm_.selFrame) : lm_.selInactiveFrame;
+    int top = active ? (miss ? light_.selMissTop : light_.selTop) : light_.selInactiveTop;
+    int bottom = active ? (miss ? light_.selMissBottom : light_.selBottom) : light_.selInactiveBottom;
+    int frame = active ? (miss ? light_.selMissFrame : light_.selFrame) : light_.selInactiveFrame;
     const QRect span = rowSpan(o.rect.top(), o.rect.height());
     QRectF bar(span.left() + 0.5, o.rect.top() + 0.5, span.width() - 1.0, o.rect.height() - 1.0);
     QPainterPath path;
-    if (lm_.selRoundCorners) path.addRoundedRect(bar, 4, 4);
+    if (light_.selRoundCorners) path.addRoundedRect(bar, 4, 4);
     else path.addRect(bar);
-    int alpha = lm_.selAlphaBlend ? 200 : 255;
+    int alpha = light_.selAlphaBlend ? 200 : 255;
     QColor ct = LightMode::qc(top), cb = LightMode::qc(bottom);
     ct.setAlpha(alpha);
     cb.setAlpha(alpha);
     p->save();
     p->setClipRect(o.rect);
-    p->setRenderHint(QPainter::Antialiasing, lm_.selRoundCorners);
-    if (lm_.selGradient) {
+    p->setRenderHint(QPainter::Antialiasing, light_.selRoundCorners);
+    if (light_.selGradient) {
         QLinearGradient grad(bar.topLeft(), bar.bottomLeft());
         grad.setColorAt(0, ct);
         grad.setColorAt(1, cb);

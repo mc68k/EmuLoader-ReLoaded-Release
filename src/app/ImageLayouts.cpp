@@ -71,45 +71,45 @@ int defaultSize(const SizeKey& k, int w, int h) { return int((k.basis == 'W' ? w
 
 } // namespace
 
-QString ImageLayouts::section(int l) { return kSections[std::clamp(l, 0, Count - 1)]; }
-QString ImageLayouts::title(int l) { return QCoreApplication::translate("ImageLayout", kSections[std::clamp(l, 0, Count - 1)]); }
-QString ImageLayouts::iconFile(int l) { return kIcons[std::clamp(l, 0, Count - 1)]; }
-int ImageLayouts::imageCount(int l) { return l == 0 ? 1 : l <= 2 ? 2 : l <= 8 ? 3 : 4; }
-int ImageLayouts::defaultCategory(int l, int image) {
-    return kDefaults[std::clamp(l, 0, Count - 1)][std::clamp(image, 1, 4) - 1];
+QString ImageLayouts::section(int layout) { return kSections[std::clamp(layout, 0, Count - 1)]; }
+QString ImageLayouts::title(int layout) { return QCoreApplication::translate("ImageLayout", kSections[std::clamp(layout, 0, Count - 1)]); }
+QString ImageLayouts::iconFile(int layout) { return kIcons[std::clamp(layout, 0, Count - 1)]; }
+int ImageLayouts::imageCount(int layout) { return layout == 0 ? 1 : layout <= 2 ? 2 : layout <= 8 ? 3 : 4; }
+int ImageLayouts::defaultCategory(int layout, int image) {
+    return kDefaults[std::clamp(layout, 0, Count - 1)][std::clamp(image, 1, 4) - 1];
 }
 
-ImageLayouts::Settings ImageLayouts::read(const WinIni& ini, int l, int w, int h) {
+ImageLayouts::Settings ImageLayouts::read(const WinIni& ini, int layout, int w, int h) {
     Settings s;
-    QString sec = section(l);
+    QString sec = section(layout);
     for (int i = 0; i < 3; ++i)
-        if (const SizeKey& k = kSizes[l].k[i]; k.key) s.size[i] = ini.readInteger(sec, k.key, defaultSize(k, w, h));
+        if (const SizeKey& k = kSizes[layout].k[i]; k.key) s.size[i] = ini.readInteger(sec, k.key, defaultSize(k, w, h));
     // FixInvalidImageCategory: an undefined (-1) category is the game snapshot.
     auto fix = [](int c) { return c < 0 ? 1 : c; };
-    for (int i = 1; i <= imageCount(l); ++i) {
-        s.category[i - 1] = fix(ini.readInteger(sec, QString("image%1_category").arg(i), defaultCategory(l, i)));
-        s.consComp[i - 1] = fix(ini.readInteger(sec, QString("image%1conscomp_category").arg(i), defaultCategory(l, i)));
+    for (int i = 1; i <= imageCount(layout); ++i) {
+        s.category[i - 1] = fix(ini.readInteger(sec, QString("image%1_category").arg(i), defaultCategory(layout, i)));
+        s.consoleComputer[i - 1] = fix(ini.readInteger(sec, QString("image%1conscomp_category").arg(i), defaultCategory(layout, i)));
         s.video[i - 1] = ini.readBool(sec, QString("image%1_video").arg(i), false);
-        s.videoCC[i - 1] = ini.readBool(sec, QString("image%1conscomp_video").arg(i), false);
+        s.videoConsoleComputer[i - 1] = ini.readBool(sec, QString("image%1conscomp_video").arg(i), false);
         if (s.video[i - 1]) s.category[i - 1] = 1;
-        if (s.videoCC[i - 1]) s.consComp[i - 1] = 1;
+        if (s.videoConsoleComputer[i - 1]) s.consoleComputer[i - 1] = 1;
     }
-    if (l > 0 && l < 9) s.enabled[0] = ini.readBool(sec, "image2_enabled", true);  // no visibility for quad layouts
-    if (l > 2 && l < 9) s.enabled[1] = ini.readBool(sec, "image3_enabled", true);
+    if (layout > 0 && layout < 9) s.enabled[0] = ini.readBool(sec, "image2_enabled", true);  // no visibility for quad layouts
+    if (layout > 2 && layout < 9) s.enabled[1] = ini.readBool(sec, "image3_enabled", true);
     s.visible = ini.readBool(sec, "visible", true); // (in the < > layout buttons)
     return s;
 }
 
-void ImageLayouts::writeCategories(WinIni& ini, int l, const Settings& s) {
-    QString sec = section(l);
-    for (int i = 1; i <= imageCount(l); ++i) {
+void ImageLayouts::writeCategories(WinIni& ini, int layout, const Settings& s) {
+    QString sec = section(layout);
+    for (int i = 1; i <= imageCount(layout); ++i) {
         ini.writeInteger(sec, QString("image%1_category").arg(i), s.category[i - 1]);
-        ini.writeInteger(sec, QString("image%1conscomp_category").arg(i), s.consComp[i - 1]);
+        ini.writeInteger(sec, QString("image%1conscomp_category").arg(i), s.consoleComputer[i - 1]);
         ini.writeInteger(sec, QString("image%1_video").arg(i), s.video[i - 1] ? 1 : 0);
-        ini.writeInteger(sec, QString("image%1conscomp_video").arg(i), s.videoCC[i - 1] ? 1 : 0);
+        ini.writeInteger(sec, QString("image%1conscomp_video").arg(i), s.videoConsoleComputer[i - 1] ? 1 : 0);
     }
-    if (l > 0 && l < 9) ini.writeInteger(sec, "image2_enabled", s.enabled[0] ? 1 : 0);
-    if (l > 2 && l < 9) ini.writeInteger(sec, "image3_enabled", s.enabled[1] ? 1 : 0);
+    if (layout > 0 && layout < 9) ini.writeInteger(sec, "image2_enabled", s.enabled[0] ? 1 : 0);
+    if (layout > 2 && layout < 9) ini.writeInteger(sec, "image3_enabled", s.enabled[1] ? 1 : 0);
     ini.writeInteger(sec, "visible", s.visible ? 1 : 0);
 }
 
@@ -189,9 +189,9 @@ QWidget* ImageLayouts::panel(QWidget* parent, const char* align, int sizeIndex) 
     return p;
 }
 
-void ImageLayouts::build(int l, const Settings& s, const std::function<ImageView*()>& newView) {
+void ImageLayouts::build(int layout, const Settings& s, const std::function<ImageView*()>& newView) {
     clear();
-    layout_ = std::clamp(l, 0, Count - 1);
+    layout_ = std::clamp(layout, 0, Count - 1);
     settings_ = s;
     newView_ = newView;
     order_ = 0;

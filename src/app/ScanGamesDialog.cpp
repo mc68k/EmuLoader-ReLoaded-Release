@@ -5,6 +5,7 @@
 #include "ui_FormArcadeScanGamesMode.h"
 
 #include <QCheckBox>
+#include <QFontMetrics>
 #include <QGroupBox>
 #include <QHBoxLayout>
 #include <QIcon>
@@ -20,6 +21,16 @@ int ScanGamesDialog::setsMode(Frontend& fe) { return qBound(0, fe.ini().readInte
 bool ScanGamesDialog::chds(Frontend& fe) { return fe.ini().readBool("EmuLoaderRL", "AuditCHDs", true); }
 bool ScanGamesDialog::samples(Frontend& fe) { return fe.ini().readBool("EmuLoaderRL", "AuditSamples", false); }
 
+// A box's title, clear of the icon at its start: as many spaces as that takes in the font the text
+// is drawn in (a script's own font can have narrower ones).
+static void setTitleAfterIcon(QGroupBox* box, const QWidget* icon, const QString& text) {
+    const QFontMetrics fm(box->font());
+    const int room = icon->x() + icon->width() + 1, alone = fm.horizontalAdvance(text);
+    QString spaces(11, QLatin1Char(' '));
+    while (spaces.size() < 40 && fm.horizontalAdvance(spaces + text) - alone < room) spaces += QLatin1Char(' ');
+    box->setTitle(spaces + text);
+}
+
 ScanGamesDialog::ScanGamesDialog(const Input& in, QWidget* parent)
     : QDialog(parent), ui_(new Ui::FormArcadeScanGamesMode), in_(in) {
     ui_->setupUi(this);
@@ -30,7 +41,7 @@ ScanGamesDialog::ScanGamesDialog(const Input& in, QWidget* parent)
     const QLocale loc;
 
     // Which Games: the form's software list box (its icon), with the choices
-    u.MAMESoftwareListBox->setTitle(QStringLiteral("           ") + tr("Which Games"));
+    setTitleAfterIcon(u.MAMESoftwareListBox, u.ImageMAMESoftwareList, tr("Which Games"));
     u.ImageMAMESoftwareList->setPixmap(QIcon(fe.mainIcon("emu_mame.ico")).pixmap(16, 16));
     const QString texts[] = {tr("All Games"), tr("Available Games"), tr("Missing Games"), tr("Incomplete Games (Missing ROMs/CHDs)"),
                              tr("Selected Games")};
@@ -45,14 +56,14 @@ ScanGamesDialog::ScanGamesDialog(const Input& in, QWidget* parent)
     (in_.counts[Selected] > 1 ? which_[Selected] : which_[All])->setChecked(true);
 
     // How
-    u.ScanModeBox->setTitle(QStringLiteral("           ") + tr("How"));
+    setTitleAfterIcon(u.ScanModeBox, u.ScanModeIcon, tr("How"));
     u.ScanModeIcon->setPixmap(QIcon(fe.mainIcon("scanresult_ok.ico")).pixmap(16, 16));
     u.ImageScanMAME->setPixmap(QIcon(fe.mainIcon("media_cartridge.ico")).pixmap(16, 16));
     u.LabelFullScan->setText(tr("(MAME checks every ROM: CRC32/SHA-1)"));
     u.LabelQuickScan->setText(tr("(only looks for the sets' files: .zip, .7z, CHD folders)"));
     u.ForceAllAvailable->setText(tr("Mark Games Available"));
     u.LabelForceAllAvailable->setText(tr("(no checking: they're shown as available)"));
-    u.ScanMAMESetsBox->setTitle(QStringLiteral("           ") + tr("Scan MAME Sets"));
+    setTitleAfterIcon(u.ScanMAMESetsBox, u.ImageScanMAME, tr("Scan MAME Sets"));
     checksLabel_ = new ElLabel(u.ScanModeBox);
     checksLabel_->setText(tr("Full Scan also checks:"));
     checksLabel_->setFont(u.LabelFullScan->font());

@@ -427,14 +427,14 @@ bool ElDatabase::fromListXml(const std::function<bool(QString&)>& nextLine, cons
     samples.clear();
     MameGame g;
     QString sampleOf;
-    bool in = false, skip = false, haveDisplay = false, hasCoins = false;
+    bool in = false, skip = false, haveDisplay = false;
     // ParseMemCardDeviceTag: the extensions of the machine's first memory card, the slots' options.
     bool inMemcard = false;
     MemoryCardSlots cards;
     QList<QPair<MameGame, MemoryCardSlots>> withCards; // the section is known once the BIOS is
     QStringList softlists;
     QSet<QString> ctrls;
-    QSet<QString> biosSets;
+    QSet<QString> biosSetNames;
     // The machine's ROMs and devices, for MameGame::romFlags once the whole list is read.
     struct Rom { QString crc, sha1; };
     struct Roms { QVector<Rom> roms; QStringList devices; bool hashed = false; bool ownFiles = false;
@@ -444,36 +444,36 @@ bool ElDatabase::fromListXml(const std::function<bool(QString&)>& nextLine, cons
     QString line;
     while (nextLine(line)) {
         if (cancel && *cancel) return false;
-        QStringView l = QStringView(line).trimmed();
-        if (l.startsWith(u"<machine ") || l.startsWith(u"<game ")) {
+        QStringView trimmed = QStringView(line).trimmed();
+        if (trimmed.startsWith(u"<machine ") || trimmed.startsWith(u"<game ")) {
             g = MameGame{};
             in = true;
-            haveDisplay = hasCoins = false;
+            haveDisplay = false;
             softlists.clear();
             ctrls.clear();
             cards = MemoryCardSlots{};
             ram = RamSizes{};
             inMemcard = false;
             roms = Roms{};
-            g.name = attr(l, "name");
-            g.cloneOf = attr(l, "cloneof");
-            sampleOf = attr(l, "sampleof");
-            QString romof = attr(l, "romof");
+            g.name = attr(trimmed, "name");
+            g.cloneOf = attr(trimmed, "cloneof");
+            sampleOf = attr(trimmed, "sampleof");
+            QString romof = attr(trimmed, "romof");
             // As MAME gives it: "pacman/pacman.cpp" since 0.2xx (the original stores it the same way).
             // The games list can show it with or without the folder (Preferences); driver
             // custom settings use the file name only (source\pacman.ini), as MAME does.
-            g.driver = attr(l, "sourcefile");
-            if (attr(l, "isbios") == "yes") { g.kind = SetKind::Bios; biosSets.insert(g.name); }
-            else if (attr(l, "isdevice") == "yes") g.kind = SetKind::Device;
+            g.driver = attr(trimmed, "sourcefile");
+            if (attr(trimmed, "isbios") == "yes") { g.kind = SetKind::Bios; biosSetNames.insert(g.name); }
+            else if (attr(trimmed, "isdevice") == "yes") g.kind = SetKind::Device;
             else if (!g.cloneOf.isEmpty()) g.kind = SetKind::Clone;
             g.bios = romof; // resolved to the real BIOS after the whole list is read
-            g.mechanical = attr(l, "ismechanical") == "yes";
-            skip = attr(l, "runnable") == "no" && g.kind != SetKind::Device;
-            if (l.endsWith(u"/>")) in = false;
+            g.mechanical = attr(trimmed, "ismechanical") == "yes";
+            skip = attr(trimmed, "runnable") == "no" && g.kind != SetKind::Device;
+            if (trimmed.endsWith(u"/>")) in = false;
             continue;
         }
         if (!in) continue;
-        if (l.startsWith(u"</machine") || l.startsWith(u"</game")) {
+        if (trimmed.startsWith(u"</machine") || trimmed.startsWith(u"</game")) {
             in = false;
             if (skip || g.name.isEmpty()) continue;
             // Device sets without ROMs are left out (EmuLoader's default: they can't be run
@@ -499,119 +499,118 @@ bool ElDatabase::fromListXml(const std::function<bool(QString&)>& nextLine, cons
             continue;
         }
         if (inMemcard) {
-            if (l.startsWith(u"</device")) inMemcard = false;
-            else if (l.startsWith(u"<instance ")) {
-                QString n = attr(l, "name");
+            if (trimmed.startsWith(u"</device")) inMemcard = false;
+            else if (trimmed.startsWith(u"<instance ")) {
+                QString n = attr(trimmed, "name");
                 if (!n.isEmpty() && cards.options.size() < 4) cards.options << n;
-            } else if (l.startsWith(u"<extension ") && cards.options.size() <= 1) {
-                QString e = attr(l, "name"); // the first card's extensions only
+            } else if (trimmed.startsWith(u"<extension ") && cards.options.size() <= 1) {
+                QString e = attr(trimmed, "name"); // the first card's extensions only
                 if (!e.isEmpty() && !cards.extensions.contains(e)) cards.extensions << e;
             }
             continue;
         }
-        if (l.startsWith(u"<device ") && attr(l, "type") == "memcard" && !l.endsWith(u"/>")) {
+        if (trimmed.startsWith(u"<device ") && attr(trimmed, "type") == "memcard" && !trimmed.endsWith(u"/>")) {
             inMemcard = true;
             continue;
         }
-        if (l.startsWith(u"<ramoption ")) { // ParseRAMOption: <ramoption name="64K" default="yes">65536</ramoption>
-            const QString name = attr(l, "name");
-            const qsizetype gt = l.indexOf(u'>'), lt = gt < 0 ? -1 : l.indexOf(u'<', gt + 1);
-            const QString size = gt >= 0 && lt > gt ? l.mid(gt + 1, lt - gt - 1).toString() : QString();
-            if (attr(l, "default") == "yes") ram.defaultName = name;
+        if (trimmed.startsWith(u"<ramoption ")) { // ParseRAMOption: <ramoption name="64K" default="yes">65536</ramoption>
+            const QString name = attr(trimmed, "name");
+            const qsizetype gt = trimmed.indexOf(u'>'), lt = gt < 0 ? -1 : trimmed.indexOf(u'<', gt + 1);
+            const QString size = gt >= 0 && lt > gt ? trimmed.mid(gt + 1, lt - gt - 1).toString() : QString();
+            if (attr(trimmed, "default") == "yes") ram.defaultName = name;
             if (!name.isEmpty() && !size.isEmpty()) ram.options.append({name, size});
             continue;
         }
-        if (l.startsWith(u"<description")) g.title = text(l, "description");
-        else if (l.startsWith(u"<year")) g.year = text(l, "year");
-        else if (l.startsWith(u"<manufacturer")) g.manufacturer = text(l, "manufacturer");
-        else if (l.startsWith(u"<rom ")) {
-            g.size += attr(l, "size").toLongLong();
-            Rom r{attr(l, "crc"), attr(l, "sha1")};
+        if (trimmed.startsWith(u"<description")) g.title = text(trimmed, "description");
+        else if (trimmed.startsWith(u"<year")) g.year = text(trimmed, "year");
+        else if (trimmed.startsWith(u"<manufacturer")) g.manufacturer = text(trimmed, "manufacturer");
+        else if (trimmed.startsWith(u"<rom ")) {
+            g.size += attr(trimmed, "size").toLongLong();
+            Rom r{attr(trimmed, "crc"), attr(trimmed, "sha1")};
             // a file in the set's own zip (split sets): not its parent's, and dumped
-            if (attr(l, "merge").isEmpty() && attr(l, "status") != "nodump") {
+            if (attr(trimmed, "merge").isEmpty() && attr(trimmed, "status") != "nodump") {
                 roms.ownFiles = true;
                 roms.unmerged << (r.crc.isEmpty() ? "sha1:" + r.sha1 : r.crc);
             }
             roms.hashed |= !r.crc.isEmpty() || !r.sha1.isEmpty();
             roms.roms.push_back(r);
-        } else if (l.startsWith(u"<disk ")) {
+        } else if (trimmed.startsWith(u"<disk ")) {
             g.mediaType = 1;
-            Rom r{{}, attr(l, "sha1")};
-            if (attr(l, "merge").isEmpty() && attr(l, "status") != "nodump") {
+            Rom r{{}, attr(trimmed, "sha1")};
+            if (attr(trimmed, "merge").isEmpty() && attr(trimmed, "status") != "nodump") {
                 roms.ownFiles = true;
                 roms.unmerged << "sha1:" + r.sha1;
             }
             roms.hashed |= !r.sha1.isEmpty();
             roms.roms.push_back(r);
-        } else if (l.startsWith(u"<device_ref ")) {
-            roms.devices << attr(l, "name");
-        } else if (!haveDisplay && l.startsWith(u"<display ")) {
+        } else if (trimmed.startsWith(u"<device_ref ")) {
+            roms.devices << attr(trimmed, "name");
+        } else if (!haveDisplay && trimmed.startsWith(u"<display ")) {
             haveDisplay = true;
-            QString t = attr(l, "type");
+            QString t = attr(trimmed, "type");
             g.screenType = t == "raster" ? 0 : t == "vector" ? 1 : t == "lcd" ? 2 : t == "svg" ? 3 : -1;
-            int rot = attr(l, "rotate").toInt();
+            int rot = attr(trimmed, "rotate").toInt();
             g.orientation = (rot == 90 || rot == 270) ? 1 : 0;
-            QString w = attr(l, "width"), h = attr(l, "height");
+            QString w = attr(trimmed, "width"), h = attr(trimmed, "height");
             if (!w.isEmpty()) g.resolution = w + "x" + h;
-            g.refresh = attr(l, "refresh");
-        } else if (l.startsWith(u"<input ")) {
-            g.players = attr(l, "players").toShort();
-            hasCoins = !attr(l, "coins").isEmpty();
-        } else if (l.startsWith(u"<control ")) {
-            QString t = attr(l, "type"), ways = attr(l, "ways");
+            g.refresh = attr(trimmed, "refresh");
+        } else if (trimmed.startsWith(u"<input ")) {
+            g.players = attr(trimmed, "players").toShort();
+        } else if (trimmed.startsWith(u"<control ")) {
+            QString t = attr(trimmed, "type"), ways = attr(trimmed, "ways");
             if (t == "joy") // joy8way, joy4way, vjoy2way (ways="vertical2"), ...
                 t = ways.startsWith("vertical") ? "vjoy" + ways.mid(8) + "way" : "joy" + ways + "way";
             ctrls.insert(t);
-            int b = attr(l, "buttons").toInt();
+            int b = attr(trimmed, "buttons").toInt();
             if (b > g.buttons) g.buttons = qint16(b);
-        } else if (l.startsWith(u"<driver ")) {
-            g.driverStatus = status(attr(l, "status"));
-            g.emuStatus = status(attr(l, "emulation"));
-            g.colorStatus = status(attr(l, "color"));
-            g.soundStatus = status(attr(l, "sound"));
-            g.graphicStatus = status(attr(l, "graphic"));
-            g.protectionStatus = status(attr(l, "protection"));
-            g.cocktailStatus = status(attr(l, "cocktail"));
+        } else if (trimmed.startsWith(u"<driver ")) {
+            g.driverStatus = status(attr(trimmed, "status"));
+            g.emuStatus = status(attr(trimmed, "emulation"));
+            g.colorStatus = status(attr(trimmed, "color"));
+            g.soundStatus = status(attr(trimmed, "sound"));
+            g.graphicStatus = status(attr(trimmed, "graphic"));
+            g.protectionStatus = status(attr(trimmed, "protection"));
+            g.cocktailStatus = status(attr(trimmed, "cocktail"));
             if (g.cocktailStatus == -1) {
                 // ParseDriverStatusInfo: "cocktail" in the title's brackets: the driver's status
                 QString t = g.title.toLower();
                 if (t.contains("cocktail)") || t.contains("(cocktail") || t.contains("cocktail,") || t.contains(", cocktail"))
                     g.cocktailStatus = g.driverStatus;
             }
-            QString ss = attr(l, "savestate");
+            QString ss = attr(trimmed, "savestate");
             g.saveState = ss == "supported" ? 1 : ss == "unsupported" ? 0 : -1;
-        } else if (l.startsWith(u"<feature ")) {
+        } else if (trimmed.startsWith(u"<feature ")) {
             // ParseFeatureInfo: since MAME 0.190 color, sound and graphics are <feature> lines
             // (type="palette|sound|graphics", status or overall="imperfect|unemulated"), as are
             // protection and the local network (lan); the old <driver color=… sound=… graphic=…
             // protection=…> wins when it's there.
-            QString t = attr(l, "type");
+            QString t = attr(trimmed, "type");
             qint8* field = t == "sound" ? &g.soundStatus : t == "graphics" ? &g.graphicStatus
                          : t == "palette" ? &g.colorStatus : t == "protection" ? &g.protectionStatus
                          : t == "lan" ? &g.lanStatus : nullptr;
             if (field && *field == -1) {
-                QString st = attr(l, "status");
-                if (st.isEmpty()) st = attr(l, "overall");
+                QString st = attr(trimmed, "status");
+                if (st.isEmpty()) st = attr(trimmed, "overall");
                 if (st == "unemulated") st = "preliminary";
                 *field = status(st);
             }
-        } else if (l.startsWith(u"<biosset ") && g.kind == SetKind::Bios) {
-            if (this->biosSets.isEmpty() || this->biosSets.last().bios != g.name) this->biosSets.push_back({g.name, g.title, {}, {}});
-            QString set = attr(l, "name");
-            this->biosSets.last().sets.push_back({set, attr(l, "description")});
-            if (attr(l, "default") == "yes") this->biosSets.last().defaultSet = set;
-        } else if (l.startsWith(u"<sample ")) {
+        } else if (trimmed.startsWith(u"<biosset ") && g.kind == SetKind::Bios) {
+            if (biosSets.isEmpty() || biosSets.last().bios != g.name) biosSets.push_back({g.name, g.title, {}, {}});
+            QString set = attr(trimmed, "name");
+            biosSets.last().sets.push_back({set, attr(trimmed, "description")});
+            if (attr(trimmed, "default") == "yes") biosSets.last().defaultSet = set;
+        } else if (trimmed.startsWith(u"<sample ")) {
             g.audioType = 2;
-        } else if (l.startsWith(u"<softwarelist ")) {
+        } else if (trimmed.startsWith(u"<softwarelist ")) {
             // Arcade boards with cartridge lists (IsMultiSlotSoftwareList) stay arcade, except vectrex.
-            QString sl = attr(l, "name");
+            QString sl = attr(trimmed, "name");
             static const QStringList multiSlot = {"neogeo", "megatech", "stv", "vectrex"};
             if ((!multiSlot.contains(sl) || g.name == "vectrex") && !softlists.contains(sl)) softlists << sl;
-        } else if (l.startsWith(u"<chip ") && attr(l, "type") == "audio" && attr(l, "name").contains("Discrete")) {
+        } else if (trimmed.startsWith(u"<chip ") && attr(trimmed, "type") == "audio" && attr(trimmed, "name").contains("Discrete")) {
             if (g.audioType == 0) g.audioType = 1;
-        } else if (g.mainCpu.isEmpty() && l.startsWith(u"<chip ") && attr(l, "type") == "cpu") {
-            const QString tag = attr(l, "tag"); // ParseMainCPUInfo: "maincpu" (":maincpu" in older MAMEs)
-            if (tag == "maincpu" || tag == ":maincpu") g.mainCpu = attr(l, "name");
+        } else if (g.mainCpu.isEmpty() && trimmed.startsWith(u"<chip ") && attr(trimmed, "type") == "cpu") {
+            const QString tag = attr(trimmed, "tag"); // ParseMainCPUInfo: "maincpu" (":maincpu" in older MAMEs)
+            if (tag == "maincpu" || tag == ":maincpu") g.mainCpu = attr(trimmed, "name");
         }
     }
     if (list.isEmpty()) return false;
@@ -620,10 +619,10 @@ bool ElDatabase::fromListXml(const std::function<bool(QString&)>& nextLine, cons
     for (const auto& m : list) romof.insert(m.name, m.bios);
     for (auto& m : list) {
         QString b = m.bios;
-        if (!b.isEmpty() && b != m.cloneOf && !biosSets.contains(b)) m.romOf = b; // a device's ROMs from another's
+        if (!b.isEmpty() && b != m.cloneOf && !biosSetNames.contains(b)) m.romOf = b; // a device's ROMs from another's
         int guard = 0;
-        while (!b.isEmpty() && !biosSets.contains(b) && guard++ < 4) b = romof.value(b);
-        m.bios = biosSets.contains(b) ? b : QString();
+        while (!b.isEmpty() && !biosSetNames.contains(b) && guard++ < 4) b = romof.value(b);
+        m.bios = biosSetNames.contains(b) ? b : QString();
     }
     // ROM flags (the original's eROMInfo, eHaveGameROMs, eDeviceSets, eROMsAllNoDump and
     // eCRC32Duplicates, from its ROMs database): any ROM, the game's own ROMs (not its BIOS's),
@@ -635,7 +634,7 @@ bool ElDatabase::fromListXml(const std::function<bool(QString&)>& nextLine, cons
         QHash<QString, QSet<QString>> biosCrcs, shaOfCrc;
         for (auto it = romsOf.cbegin(); it != romsOf.cend(); ++it)
             for (const Rom& r : it->roms) {
-                if (biosSets.contains(it.key()) && !r.crc.isEmpty()) biosCrcs[it.key()].insert(r.crc);
+                if (biosSetNames.contains(it.key()) && !r.crc.isEmpty()) biosCrcs[it.key()].insert(r.crc);
                 if (!r.crc.isEmpty() && !r.sha1.isEmpty()) shaOfCrc[r.crc].insert(r.sha1);
             }
         for (auto& m : list) {
@@ -677,8 +676,8 @@ bool ElDatabase::fromListXml(const std::function<bool(QString&)>& nextLine, cons
     for (auto& [m, c] : withCards) {
         QString b = m.bios;
         int guard = 0;
-        while (!b.isEmpty() && !biosSets.contains(b) && guard++ < 4) b = romof.value(b);
-        bool neo = MemoryCards::isNeoGeo(biosSets.contains(b) ? b : QString(), m.driver);
+        while (!b.isEmpty() && !biosSetNames.contains(b) && guard++ < 4) b = romof.value(b);
+        bool neo = MemoryCards::isNeoGeo(biosSetNames.contains(b) ? b : QString(), m.driver);
         if (neo && neoGeoAdded) continue;
         neoGeoAdded |= neo;
         c.section = neo ? QStringLiteral("neogeo") : m.name;

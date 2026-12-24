@@ -73,6 +73,7 @@ public:
     void deleteListed(Scan scan, bool selectedOnly = false); // Delete Not Used / Invalid / Selected Images, no question
     void selectListed(const QList<int>& rows);  // files list rows (as listedFiles())
     bool renameListed(int row, const QString& name);
+    int moveFilesTo(const QString& folder);     // Move Selected to Folder, once the folder is chosen: the files moved
     struct Summary { int category; int images, valid, missing, ofMissing, invalid; bool folders; };
     void setSearchClones(bool on);            // the scan options
     void setScanSoftware(bool on);

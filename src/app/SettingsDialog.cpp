@@ -45,6 +45,9 @@ SettingsDialog::SettingsDialog(QWidget* parent) : QDialog(parent) {
 
 void SettingsDialog::embed(QDialog* d, const QStringList& hide) {
     d->setWindowFlags(Qt::Widget);
+    // the settings window's background on every tab (some of these windows are white on their own)
+    d->setProperty("vclColor", QVariant());
+    d->setPalette(QPalette());
     for (const QString& n : hide) {
         if (n == QLatin1String("QDialogButtonBox")) {
             for (QDialogButtonBox* b : d->findChildren<QDialogButtonBox*>()) b->hide();

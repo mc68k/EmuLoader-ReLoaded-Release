@@ -22,22 +22,27 @@ void MameIniFile::parse(const QString& text) {
     lines_.clear();
     for (QString raw : text.split('\n')) {
         if (raw.endsWith('\r')) raw.chop(1);
-        Line l;
-        l.raw = raw;
+        Line line;
+        line.raw = raw;
         QString t = raw.trimmed();
         if (!t.isEmpty() && t[0] != '#' && t[0] != ';' && t[0] != '<') {
             int sp = t.indexOf(QRegularExpression("\\s"));
-            l.key = sp < 0 ? t : t.left(sp);
-            l.value = sp < 0 ? QString() : unquote(t.mid(sp).trimmed());
+            line.key = sp < 0 ? t : t.left(sp);
+            line.value = sp < 0 ? QString() : unquote(t.mid(sp).trimmed());
         }
-        lines_.push_back(l);
+        lines_.push_back(line);
     }
     while (!lines_.isEmpty() && lines_.last().raw.isEmpty() && lines_.last().key.isEmpty()) lines_.removeLast();
 }
 
 bool MameIniFile::load(const QString& path) {
     QString text;
-    if (!readTextFile(path, text)) { lines_.clear(); return false; }
+    unread_.clear();
+    if (!readTextFile(path, text)) {
+        lines_.clear();
+        if (thereButUnread(path)) unread_ = path;
+        return false;
+    }
     crlf_ = text.contains("\r\n");
     parse(text);
     return true;
@@ -46,11 +51,14 @@ bool MameIniFile::load(const QString& path) {
 QString MameIniFile::toString() const {
     QString out;
     const char* eol = crlf_ ? "\r\n" : "\n";
-    for (const Line& l : lines_) out += (l.dirty ? formatLine(l.key, l.value) : l.raw) + eol;
+    for (const Line& line : lines_) out += (line.dirty ? formatLine(line.key, line.value) : line.raw) + eol;
     return out;
 }
 
-bool MameIniFile::save(const QString& path) const { return writeMameTextFile(path, toString()); }
+bool MameIniFile::save(const QString& path) const {
+    if (!unread_.isEmpty() && samePathText(path, unread_)) return false; // (in use when it was read: its settings would be lost)
+    return writeMameTextFile(path, toString());
+}
 
 int MameIniFile::find(const QString& key) const {
     for (int i = 0; i < lines_.size(); ++i)
@@ -71,9 +79,9 @@ bool MameIniFile::set(const QString& key, const QString& value) {
         lines_[i].dirty = true;
         return true;
     }
-    Line l;
-    l.key = key; l.value = value; l.dirty = true;
-    lines_.push_back(l);
+    Line line;
+    line.key = key; line.value = value; line.dirty = true;
+    lines_.push_back(line);
     return true;
 }
 
@@ -86,18 +94,18 @@ bool MameIniFile::remove(const QString& key) {
 
 QStringList MameIniFile::keys() const {
     QStringList k;
-    for (const Line& l : lines_) if (!l.key.isEmpty()) k << l.key;
+    for (const Line& line : lines_) if (!line.key.isEmpty()) k << line.key;
     return k;
 }
 
 bool MameIniFile::empty() const {
-    for (const Line& l : lines_) if (!l.key.isEmpty()) return false;
+    for (const Line& line : lines_) if (!line.key.isEmpty()) return false;
     return true;
 }
 
 void MameIniFile::addHeader(const QString& comment) {
     if (!lines_.isEmpty()) return;
-    for (const QString& s : comment.split('\n')) { Line l; l.raw = "# " + s; lines_.push_back(l); }
+    for (const QString& s : comment.split('\n')) { Line line; line.raw = "# " + s; lines_.push_back(line); }
     lines_.push_back(Line{});
 }
 

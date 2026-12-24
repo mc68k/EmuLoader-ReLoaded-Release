@@ -342,7 +342,7 @@ def plural_hint(lang):
         rule = {"ja": "one", "zh": "one", "ko": "one", "vi": "one", "th": "one", "id": "one", "ms": "one",
                 "lo": "one", "my": "one", "km": "one", "fr": "fr", "hy": "fr", "ru": "ru", "uk": "ru", "be": "ru",
                 "sr": "ru", "hr": "ru", "bs": "ru", "pl": "pl", "cs": "cs", "sk": "cs", "lt": "lt", "lv": "lv",
-                "ro": "ro", "mo": "ro", "sl": "sl", "ar": "ar"}.get(code, "en")
+                "ro": "ro", "mo": "ro", "sl": "sl", "ar": "ar", "is": "is", "mk": "is"}.get(code, "en")
     return {"one": "every number",
             "en": "1 | 0, 2, 3 ...",
             "fr": "0, 1 | 2, 3 ...",
@@ -353,6 +353,7 @@ def plural_hint(lang):
             "lv": "1, 21, 31 ... | 0, 10-20, 30 ... | 2-9, 22-29 ...",
             "ro": "1 | 0, 2-19, 101-119 ... | 20-100 ...",
             "sl": "1, 101 ... | 2, 102 ... | 3, 4, 103, 104 ... | 0, 5-100 ...",
+            "is": "1, 21, 31 ... | 0, 2-20, 22-30 ...",
             "ar": "0 | 1 | 2 | 3-10, 103-110 ... | 11-99, 111-199 ... | 100-102, 200-202 ..."}[rule]
 
 # ------------------------------------------------------------------------------------- menus
@@ -380,6 +381,29 @@ def menu_texts(texts):
         walk(items, [top])
     texts.add("Menus", "Not ported to the C++ version yet", "Any menu item that isn't ported yet, tooltip")
 
+# ------------------------------------------------------------------------------- Qt's own texts
+
+# The texts of Qt's own buttons, right-click menu of text boxes, and color and font windows that
+# EmuLoader shows (Qt has no translation of its own for many languages)
+QT_TEXTS = [
+    ("QPlatformTheme", "Button", ["OK", "Cancel", "Close", "&Yes", "&No"]),
+    ("QProgressDialog", "Button", ["Cancel"]),
+    ("QLineEdit", "Text box, right-click menu", ["&Undo", "&Redo", "Cu&t", "&Copy", "&Paste", "Delete", "Select All"]),
+    ("QWidgetTextControl", "Text, right-click menu", ["&Undo", "&Redo", "Cu&t", "&Copy", "Copy &Link Location", "&Paste",
+                                                      "Delete", "Select All"]),
+    ("QColorDialog", "Color window", ["Select Color", "Cursor at %1, %2\nPress ESC to cancel", "&Basic colors",
+                                      "&Custom colors", "&Add to Custom Colors", "&Pick Screen Color", "Hu&e:", "&Sat:",
+                                      "&Val:", "&Red:", "&Green:", "Bl&ue:", "A&lpha channel:", "&HTML:"]),
+    ("QFontDialog", "Font window", ["&Font", "Font st&yle", "&Size", "Effects", "Stri&keout", "&Underline", "Sample",
+                                    "Wr&iting System"]),
+]
+
+
+def qt_texts(texts):
+    for ctx, where, lst in QT_TEXTS:
+        for t in lst:
+            texts.add(ctx, t, where)
+
 # ------------------------------------------------------------------------------------ writing
 
 SECTION_NOTES = {
@@ -387,6 +411,8 @@ SECTION_NOTES = {
     "Menus": "Menu Options (the Menu button), the tool bar menus and the right-click menus",
     "Main Window": "The main window: tool bars, search box, status bar, messages and tooltips",
     "Tool Bar": "The captions under the tool bar pictures (the tool bar widens to fit them;\n; a long caption takes two lines)",
+    "Standard Buttons and Windows": "Buttons, the right-click menu of text boxes, and the color and font windows"
+                                    "\n; (& comes before the letter that Alt types)",
 }
 
 
@@ -411,7 +437,7 @@ def write_lang(path, texts, old, header):
              ";   Polish                                            1 | 2-4, 22-24 ... | 0, 5-21, 25-31 ...",
              ";   Czech, Slovak                                     1 | 2-4 | 0, 5 ...",
              ";   Japanese, Chinese, Korean ...                     one form for every number",
-             "; (Lithuanian, Latvian, Romanian, Slovenian and Arabic too: the comment above each counted",
+             "; (Lithuanian, Latvian, Romanian, Slovenian, Icelandic, Macedonian and Arabic too: the comment above each counted",
              "; line in a file for those languages gives the order.) For example, in ru.ini:",
              ";   %1 games=%1 игра|%1 игры|%1 игр",
              "; One form, with no |, is used for every number. \\| is a | that's part of the text.",
@@ -535,6 +561,7 @@ def main():
     menu_texts(texts)
     code_texts(texts)
     form_texts(texts)
+    qt_texts(texts)
     if len(sys.argv) > 1:
         path = sys.argv[1]
         old, header = read_lang(path) if os.path.exists(path) else ({}, {"Name": os.path.splitext(os.path.basename(path))[0]})

@@ -70,24 +70,26 @@ ImageView* MainWindow::newImageView(QWidget* parent) {
     connect(v, &ImageView::wheelStep, this, [this, v](int step, bool ctrl) {
         // Ctrl + wheel: this image's next / previous picture. The wheel alone: this image's next /
         // previous category (the layout stays: the < > buttons, F9 and Ctrl+F9 change it).
-        if (ctrl) stepImage(step, slotOf(v));
-        else cycleSlotCategory(slotOf(v), step > 0);
+        if (ctrl) stepImage(step, panelOf(v));
+        else cyclePanelCategory(panelOf(v), step > 0);
     });
     return v;
 }
 
-int MainWindow::slotOf(const ImageView* v) const {
+int MainWindow::panelOf(const ImageView* v) const {
     for (int i = 1; i <= 4; ++i)
         if (layouts_->view(i) == v) return i;
     return 0;
 }
 
-int MainWindow::slotCategory(int slot) const {
+int MainWindow::panelCategory(int panel) const {
     if (layouts_->layout() == 0) return imageCategory_;
     // SetImageCategoryToDisplay: console/computer machines can have their own categories.
-    const MameGame* g = current();
-    bool cc = useConsComp_ && g && g->systemType == 1;
-    return std::clamp((cc ? layoutSettings_.consComp : layoutSettings_.category)[slot - 1], 0, ImageFinder::Count - 1);
+    const MameGame* g = currentGame();
+    bool consoleComputer = useConsoleComputer_ && g && g->systemType == 1;
+    const auto& categories = consoleComputer ? layoutSettings_.consoleComputer : layoutSettings_.category;
+    const int index = std::clamp(panel, 1, int(categories.size())) - 1; // (panels 1 to 4, whatever is asked)
+    return std::clamp(categories[index], 0, ImageFinder::Count - 1);
 }
 
 void MainWindow::forEachView(const std::function<void(ImageView*)>& f) {
@@ -101,7 +103,7 @@ void MainWindow::setupImagePanel() {
     imageScale_.stretch = ini.readBool("Images", "Stretch", true);
     imageScale_.largerOnly = ini.readBool("Images", "StretchLargerImages", false);
     imageScale_.ignoreAspect = ini.readBool("Images", "DisableAspectRatio", false);
-    displayParent_ = ini.readBool("Images", "DisplayParent", true);
+    showParentPicture_ = ini.readBool("Images", "DisplayParent", true);
     snapWhenNoArtwork_ = ini.readBool("Images", "DisplayGameSnapWhenNoArtwork", false);
     showImages_ = ini.readBool("Images", "ShowImages", true);
     imageView_ = newImageView(ui_->PanelImage);
@@ -111,12 +113,12 @@ void MainWindow::setupImagePanel() {
     cat.load(fe_.iniFilesFolder() + "image_category.ini");
     for (int i = 0; i < ImageFinder::Count; ++i) {
         const char* sec = ImageFinder::category(i).section;
-        categoryBack_[i] = cat.readInteger("Category", QString(sec) + "_bkcolor", 0);
+        categoryBackground_[i] = cat.readInteger("Category", QString(sec) + "_bkcolor", 0);
         categoryEnabled_[i] = i == 1 || cat.readBool("Category", QString(sec) + "_enabled", true);
     }
     videoCategoryOn_ = cat.readBool("EmuLoaderRL", "Video_enabled", true);
-    singleBack_ = cat.readBool("SingleBackground", "Enabled", false);
-    singleBackColor_ = cat.readInteger("SingleBackground", "Color", 0);
+    oneBackground_ = cat.readBool("SingleBackground", "Enabled", false);
+    oneBackgroundColor_ = cat.readInteger("SingleBackground", "Color", 0);
     // ini_files\screenshot_layouts.ini [Single] image1_category (ReadSingleLayoutCategory)
     WinIni lay;
     lay.load(fe_.iniFilesFolder() + "screenshot_layouts.ini");
@@ -167,16 +169,16 @@ void MainWindow::setupImagePanel() {
     check("PopupImageStretch", imageScale_.stretch, [this, rescale](bool v) { imageScale_.stretch = v; rescale(); });
     check("PopupImageStretchLarger", imageScale_.largerOnly, [this, rescale](bool v) { imageScale_.largerOnly = v; rescale(); });
     check("PopupImagesDisableAspectRatio", imageScale_.ignoreAspect, [this, rescale](bool v) { imageScale_.ignoreAspect = v; rescale(); });
-    check("PopupImageDisplayParent", displayParent_, [this](bool v) { displayParent_ = v; updateImage(); });
-    check("PopupImageUseSingleBackgroundColor", singleBack_, [this](bool v) {
+    check("PopupImageDisplayParent", showParentPicture_, [this](bool v) { showParentPicture_ = v; updateImage(); });
+    check("PopupImageUseSingleBackgroundColor", oneBackground_, [this](bool v) {
         if (v) {
-            QColor c = QColorDialog::getColor(ElColorBox::toQColor(singleBackColor_), this, tr("Single Background Color"));
-            if (c.isValid()) singleBackColor_ = ElColorBox::fromQColor(c);
+            QColor c = QColorDialog::getColor(ElColorBox::toQColor(oneBackgroundColor_), this, tr("Single Background Color"));
+            if (c.isValid()) oneBackgroundColor_ = ElColorBox::fromQColor(c);
         }
-        singleBack_ = v;
+        oneBackground_ = v;
         updateImage();
     });
-    menus_.on("PopupShowFirstImage", [this] { slotIndex_.fill(1); updateImage(); });
+    menus_.on("PopupShowFirstImage", [this] { panelPictureNumber_.fill(1); updateImage(); });
     menus_.on("PopupRenameCurrentImage", [this] { deleteRenameImage(true); });
     menus_.on("PopupDeleteCurrentImage", [this] { deleteRenameImage(false); });
     menus_.on("MenuImagesDeleteCloneGameImages", [this] { deleteCloneImages(); });
@@ -230,9 +232,9 @@ void MainWindow::setupImagePanel() {
     ui_->PanelToolBarImages->setVisible(ini.readBool("ToolBar", "ImagesBar_Visible", true));
     // Layout splitters
     menus_.on("PopupImageCenterAllSplitters", [this] { layouts_->centerSplitters(); styleSplitters(); updateImage(); });
-    check("PopupImageShowSplitterGrip", lightMode_.imgSplitterGrip, [this](bool v) {
-        lightMode_.imgSplitterGrip = v;
-        saveLook([v](LightMode& l) { l.imgSplitterGrip = v; });
+    check("PopupImageShowSplitterGrip", lightSettings_.imgSplitterGrip, [this](bool v) {
+        lightSettings_.imgSplitterGrip = v;
+        saveLook([v](LightMode& look) { look.imgSplitterGrip = v; });
         styleSplitters();
     });
     menus_.on("PopupImageLayoutSettings", [this] { openSettings("Layouts"); });
@@ -299,7 +301,7 @@ static QString shortLayoutTitle(int layout) {
 
 void MainWindow::updateCategoryButton() {
     const bool video = imageVideo_ && videoInPanels();
-    QIcon ic = toolIcon(video ? QStringLiteral("video_preview.ico") : QString(ImageFinder::category(imageCategory_).icon) + ".ico", false);
+    QIcon ic = resourceIcon(video ? QStringLiteral("video_preview.ico") : QString(ImageFinder::category(imageCategory_).icon) + ".ico", false);
     for (const QSize& sz : ic.availableSizes()) ic.addPixmap(ic.pixmap(sz), QIcon::Disabled);
     ui_->ButtonImageCategory->setIcon(ic);
     // its name beside its picture, and ▾: it opens a list
@@ -315,7 +317,7 @@ void MainWindow::setImageCategory(int c) {
     if (video) c = 1;
     if (c == imageCategory_ && video == imageVideo_) return;
     stopVideo(); // another category: its picture, not the video
-    if (c != imageCategory_) slotIndex_[0] = 1;
+    if (c != imageCategory_) panelPictureNumber_[0] = 1;
     imageCategory_ = c;
     imageVideo_ = video;
     updateCategoryButton();
@@ -344,22 +346,22 @@ void MainWindow::cycleCategory(bool forward) {
 
 // The mouse wheel over a picture: that picture's next / previous category. In a multi-image layout
 // the panel's category is the layout's (Settings > Layouts), saved there.
-void MainWindow::cycleSlotCategory(int slot, bool forward) {
-    if (layouts_->layout() == 0 || slot < 1 || slot > 4) {
+void MainWindow::cyclePanelCategory(int panel, bool forward) {
+    if (layouts_->layout() == 0 || panel < 1 || panel > 4) {
         cycleCategory(forward);
         return;
     }
-    const MameGame* g = current();
-    const bool cc = useConsComp_ && g && g->systemType == 1;
-    auto& cats = cc ? layoutSettings_.consComp : layoutSettings_.category;
-    auto& videos = cc ? layoutSettings_.videoCC : layoutSettings_.video;
-    const int next = nextCategory(cats[slot - 1], videos[slot - 1], forward);
+    const MameGame* g = currentGame();
+    const bool consoleComputer = useConsoleComputer_ && g && g->systemType == 1;
+    auto& cats = consoleComputer ? layoutSettings_.consoleComputer : layoutSettings_.category;
+    auto& videos = consoleComputer ? layoutSettings_.videoConsoleComputer : layoutSettings_.video;
+    const int next = nextCategory(cats[panel - 1], videos[panel - 1], forward);
     const bool video = next == ImageLayouts::Video;
-    if ((video ? 1 : next) == cats[slot - 1] && video == videos[slot - 1]) return;
+    if ((video ? 1 : next) == cats[panel - 1] && video == videos[panel - 1]) return;
     stopVideo();
-    cats[slot - 1] = video ? 1 : next;
-    videos[slot - 1] = video;
-    slotIndex_[slot - 1] = 1;
+    cats[panel - 1] = video ? 1 : next;
+    videos[panel - 1] = video;
+    panelPictureNumber_[panel - 1] = 1;
     const QString file = fe_.iniFilesFolder() + "screenshot_layouts.ini";
     WinIni lay;
     lay.load(file);
@@ -381,11 +383,11 @@ int MainWindow::pickCategory(int current, QWidget* under) {
     auto* model = new QStandardItemModel(&dlg);
     for (int i = 0; i < ImageFinder::Count; ++i) {
         if (under && !categoryEnabled_[i]) continue;
-        auto* it = new QStandardItem(toolIcon(QString(ImageFinder::category(i).icon) + ".ico", false), ImageFinder::title(i));
+        auto* it = new QStandardItem(resourceIcon(QString(ImageFinder::category(i).icon) + ".ico", false), ImageFinder::title(i));
         it->setData(i);
         model->appendRow(it);
         if (i == 1 && ((videoInPanels() && (videoCategoryOn_ || !under)) || current == ImageLayouts::Video)) { // Video, after the Game Snapshot
-            auto* v = new QStandardItem(toolIcon("video_preview.ico", false), tr("Video"));
+            auto* v = new QStandardItem(resourceIcon("video_preview.ico", false), tr("Video"));
             v->setData(ImageLayouts::Video);
             model->appendRow(v);
         }
@@ -423,18 +425,18 @@ QPoint MainWindow::popupPos(QWidget* button, const QSize& size) const {
     return at;
 }
 
-void MainWindow::stepImage(int step, int onlySlot) {
+void MainWindow::stepImage(int step, int onlyPanel) {
     // ButtonViewImage: each image moves to its next / previous picture, if there is one.
-    const MameGame* g = current();
+    const MameGame* g = currentGame();
     if (!g) return;
-    QString parent = displayParent_ ? g->imageParent() : QString();
+    QString parent = showParentPicture_ ? g->imageParent() : QString();
     bool changed = false;
     for (int i = 1; i <= 4; ++i) {
-        if (!layouts_->view(i) || (onlySlot && i != onlySlot)) continue;
-        int n = slotIndex_[i - 1] + step;
+        if (!layouts_->view(i) || (onlyPanel && i != onlyPanel)) continue;
+        int n = panelPictureNumber_[i - 1] + step;
         if (n < 1 || n > ImageFinder::MaxImages) continue;
-        if (!imageFinder_.find(slotCategory(i), g->imageName(), parent, n).ok) continue;
-        slotIndex_[i - 1] = n;
+        if (!imageFinder_.find(panelCategory(i), g->imageName(), parent, n).ok) continue;
+        panelPictureNumber_[i - 1] = n;
         changed = true;
     }
     if (changed) updateImage();
@@ -442,19 +444,19 @@ void MainWindow::stepImage(int step, int onlySlot) {
 
 void MainWindow::updateImage() {
     if (!layouts_) return;
-    const MameGame* g = current();
+    const MameGame* g = currentGame();
     if (g && g->key() != imageGame_) { // a new game starts at its first images
         imageGame_ = g->key();
-        slotIndex_.fill(1);
+        panelPictureNumber_.fill(1);
     }
     for (int i = 1; i <= 4; ++i)
         if (ImageView* v = layouts_->view(i)) {
             // a Video panel, for a game without a video: says so, as the pictures do
-            if (g && slotVideo(i) && videoGame_ == g->key()) {
+            if (g && panelShowsVideo(i) && videoGame_ == g->key()) {
                 if (videoFile_.isEmpty()) showNoVideo(v);
                 else showVideoWaiting(v); // (the video goes over it)
             } else {
-                loadImage(v, slotCategory(i), slotIndex_[i - 1], g);
+                loadImage(v, panelCategory(i), panelPictureNumber_[i - 1], g);
             }
         }
     updateImageCounter();
@@ -494,10 +496,10 @@ QString MainWindow::notFoundReason(int category, const ImageFinder::Found& f, bo
 }
 
 void MainWindow::loadImage(ImageView* v, int category, int& index, const MameGame* g) {
-    int bg = singleBack_ ? singleBackColor_ : categoryBack_[category];
+    int bg = oneBackground_ ? oneBackgroundColor_ : categoryBackground_[category];
     v->setBackground(ElColorBox::toQColor(bg));
     const ImageCategory& cat = ImageFinder::category(category);
-    QIcon icon = toolIcon(QString(cat.icon) + ".ico", false);
+    QIcon icon = resourceIcon(QString(cat.icon) + ".ico", false);
     if (!showImages_) {
         v->setImage({}, false);
         v->setHintText({}, {}, {}, false);
@@ -510,7 +512,7 @@ void MainWindow::loadImage(ImageView* v, int category, int& index, const MameGam
     v->setProperty("noVideo", false);
     v->setProperty("videoWaiting", false);
     if (g) {
-        QString parent = displayParent_ ? g->imageParent() : QString();
+        QString parent = showParentPicture_ ? g->imageParent() : QString();
         f = imageFinder_.find(category, g->imageName(), parent, index);
         if (!f.ok && index > 1) { index = 1; f = imageFinder_.find(category, g->imageName(), parent, 1); }
         // Game Artwork: the in-game snapshot when there's none (DisplayGameSnapWhenNoArtwork)
@@ -523,9 +525,9 @@ void MainWindow::loadImage(ImageView* v, int category, int& index, const MameGam
     v->setProperty("imageGen", gen);
     // the panel's picture wanted now: an older one still being read (passing games quickly) is
     // skipped, or stopped part way through a .7z's big block, rather than read for nothing first
-    std::shared_ptr<std::atomic<int>>& wanted = imageWanted_[v];
-    if (!wanted) wanted = std::make_shared<std::atomic<int>>(0);
-    wanted->store(gen);
+    std::shared_ptr<std::atomic<int>>& generation = wantedPictureGeneration_[v];
+    if (!generation) generation = std::make_shared<std::atomic<int>>(0);
+    generation->store(gen);
     const bool hasGame = g != nullptr;
     auto show = [this, v, category, icon, index, f, hasGame](const QImage& loaded) {
         QImage img = loaded;
@@ -560,26 +562,26 @@ void MainWindow::loadImage(ImageView* v, int category, int& index, const MameGam
         v->setHintText(icon, ImageFinder::title(category), details, f.zipped());
     };
     if (!f.ok) {
-        imageShow_.remove(v);
+        pendingPictureShows_.remove(v);
         show({});
         return;
     }
     // show stays here (it holds the icon and the panel); the read gets the file and its number
-    imageShow_[v] = {gen, std::move(show)};
+    pendingPictureShows_[v] = {gen, std::move(show)};
     QPointer<MainWindow> self(this);
     QPointer<ImageView> view(v);
-    QThreadPool::globalInstance()->start([self, view, gen, f, wanted] {
-        auto stillWanted = [wanted, gen] { return wanted->load() == gen; };
+    QThreadPool::globalInstance()->start([self, view, gen, f, generation] {
+        auto stillWanted = [generation, gen] { return generation->load() == gen; };
         if (!stillWanted()) return;
         QImage img;
         img.loadFromData(ImageFinder::read(f, stillWanted));
         if (!self || !stillWanted()) return;
         QMetaObject::invokeMethod(self, [self, view, gen, img] {
             if (!self || !view) return;
-            auto it = self->imageShow_.find(view.data());
-            if (it == self->imageShow_.end() || it->first != gen) return; // another game was selected since
+            auto it = self->pendingPictureShows_.find(view.data());
+            if (it == self->pendingPictureShows_.end() || it->first != gen) return; // another game was selected since
             const auto showIt = std::move(it->second);
-            self->imageShow_.erase(it);
+            self->pendingPictureShows_.erase(it);
             if (view->property("imageGen").toInt() == gen) showIt(img);
         }, Qt::QueuedConnection);
     });
@@ -587,17 +589,17 @@ void MainWindow::loadImage(ImageView* v, int category, int& index, const MameGam
 
 // DeleteRenameCurrentImage: the picture the menu was opened on.
 void MainWindow::deleteRenameImage(bool rename) {
-    const MameGame* g = current();
+    const MameGame* g = currentGame();
     if (!g || !popupView_) return;
     ImageDeleteRenameDialog::Input in;
     in.file = popupView_->property("imageFile").toString();
     if (in.file.isEmpty()) return;
     in.game = *g;
     in.gameIcon = model_->icon(*g);
-    in.nameLine = gameNameLine(current());
-    in.system = sys_ == SystemId::HBMAME ? QStringLiteral("HBMAME") : QStringLiteral("MAME");
+    in.nameLine = gameNameLine(currentGame());
+    in.system = emulator_ == SystemId::HBMAME ? QStringLiteral("HBMAME") : QStringLiteral("MAME");
     int category = popupView_->property("imageCategory").toInt();
-    in.categoryIcon = toolIcon(QString(ImageFinder::category(category).icon) + ".ico", false);
+    in.categoryIcon = resourceIcon(QString(ImageFinder::category(category).icon) + ".ico", false);
     in.rename = rename;
     if (ImageDeleteRenameDialog::run(in, this)) {
         forgetImageCount();
@@ -612,10 +614,10 @@ void MainWindow::deleteCloneImages() {
     for (int r = 0; r < filter_->rowCount(); ++r) st.games << model_->game(filter_->mapToSource(filter_->index(r, 0)).row());
     st.finder = &imageFinder_;
     st.category = layouts_ && layouts_->layout() == 0 ? imageCategory_ : 1;
-    st.system = sys_ == SystemId::HBMAME ? QStringLiteral("HBMAME") : QStringLiteral("MAME");
-    st.systemIcon = QIcon(fe_.mainIcon(sys_ == SystemId::HBMAME ? "emu_hbmame.ico" : "emu_mame.ico"));
-    st.categoryIcon = [this](int c) { return toolIcon(QString(ImageFinder::category(c).icon) + ".ico", false); };
-    st.background = [this](int c) { return ElColorBox::toQColor(singleBack_ ? singleBackColor_ : categoryBack_[c]); };
+    st.system = emulator_ == SystemId::HBMAME ? QStringLiteral("HBMAME") : QStringLiteral("MAME");
+    st.systemIcon = QIcon(fe_.mainIcon(emulator_ == SystemId::HBMAME ? "emu_hbmame.ico" : "emu_mame.ico"));
+    st.categoryIcon = [this](int c) { return resourceIcon(QString(ImageFinder::category(c).icon) + ".ico", false); };
+    st.background = [this](int c) { return ElColorBox::toQColor(oneBackground_ ? oneBackgroundColor_ : categoryBackground_[c]); };
     st.gameIcon = [this](const MameGame& g) { return model_->icon(g); };
     st.extrasIni = fe_.userFile("el_extras.ini");
     ImagesDeleteClonesDialog dlg(st, this);
@@ -630,7 +632,7 @@ void MainWindow::deleteCloneImages() {
 // The image folders (and the MAMu_ icons folders: the Images Manager's Icons category)
 void MainWindow::setupImageFinder() {
     imageCountStale_ = true; // (other folders: count again)
-    imageFinder_.setup(fe_.dataDir(), fe_.userDir(), fe_.mameFolder(sys_), fe_.mameIniPath(sys_), sys_ == SystemId::HBMAME ? "HBMAME" : "MAME");
+    imageFinder_.setup(fe_.dataDir(), fe_.userDir(), fe_.mameFolder(emulator_), fe_.mameIniPath(emulator_), emulator_ == SystemId::HBMAME ? "HBMAME" : "MAME");
     imageFinder_.setIconFolders(fe_.iconFolders());
     imageFinder_.setSoftwareLists(SoftwareLists::made(softwareFolder())); // where their games' pictures may be
 }
@@ -643,9 +645,9 @@ void MainWindow::openImagesManager(int category) {
     st.all = QList<MameGame>(db_.games().cbegin(), db_.games().cend());
     st.finder = &imageFinder_;
     st.category = category >= 0 ? category : layouts_ && layouts_->layout() == 0 ? imageCategory_ : 1;
-    st.system = sys_ == SystemId::HBMAME ? QStringLiteral("HBMAME") : QStringLiteral("MAME");
+    st.system = emulator_ == SystemId::HBMAME ? QStringLiteral("HBMAME") : QStringLiteral("MAME");
     st.categoryIcon = [this](int c) {
-        return c == ImageFinder::Icons ? ui_->ButtonMAMu_Icons->icon() : toolIcon(QString(ImageFinder::category(c).icon) + ".ico", false);
+        return c == ImageFinder::Icons ? ui_->ButtonMAMu_Icons->icon() : resourceIcon(QString(ImageFinder::category(c).icon) + ".ico", false);
     };
     st.gameIcon = [this](const MameGame& g) { return model_->icon(g); };
     st.play = [this](const QString& name) {
@@ -672,7 +674,7 @@ void MainWindow::openImagesManager(int category) {
 // The selected game's manual (OpenGameManualPDF's search): the button and the menu item are
 // enabled when there's one; the tooltip says where it is, or where it was looked for.
 void MainWindow::findManual() {
-    const MameGame* g = current();
+    const MameGame* g = currentGame();
     manualFile_ = g ? fe_.gameManual(g->imageName(), g->imageParent()) : QString();
     const bool has = !manualFile_.isEmpty();
     ui_->ButtonOpenManualPDF->setEnabled(has);
@@ -695,48 +697,48 @@ void MainWindow::openManual() {
 void MainWindow::addPicturesPage(SettingsDialog& s, QVector<std::function<void()>>& after) {
     CategorySettingsDialog::Values v;
     for (int c = 0; c < ImageFinder::Count; ++c) {
-        v.background[c] = categoryBack_[c];
+        v.background[c] = categoryBackground_[c];
         v.enabled[c] = categoryEnabled_[c];
     }
     v.video = videoCategoryOn_;
-    if (!video_.enabled)
+    if (!videoSettings_.enabled)
         v.videoOff = tr("Video previews are turned off in Settings > Video, so the Video category is left out.");
     else if (!internalVideo())
         v.videoOff = VideoPanel::available()
                          ? tr("Videos play in another media player (Settings > Video), so the Video category is left out.")
                          : tr("EmuLoader's player (%1) isn't next to EmuLoader, so the Video category is left out.")
                                .arg(VideoPanel::libraryName());
-    v.single = singleBack_;
-    v.singleColor = singleBackColor_;
+    v.single = oneBackground_;
+    v.singleColor = oneBackgroundColor_;
     int category = layouts_ && layouts_->layout() == 0 ? imageCategory_ : 1;
-    auto* dlg = new CategorySettingsDialog(fe_, sys_, category, v, [this](int c) {
-        return toolIcon(c == CategorySettingsDialog::kVideo ? QStringLiteral("video_preview.ico")
+    auto* dlg = new CategorySettingsDialog(fe_, emulator_, category, v, [this](int c) {
+        return resourceIcon(c == CategorySettingsDialog::kVideo ? QStringLiteral("video_preview.ico")
                                                             : QString(ImageFinder::category(c).icon) + ".ico", false);
     }, &s);
     dlg->settingsLayout();
     s.addDialog(tr("Pictures"), dlg, QString(), QString());
     after << [this, dlg] {
     if (dlg->result() != QDialog::Accepted) return;
-    CategorySettingsDialog::Values v = dlg->values();
+    CategorySettingsDialog::Values values = dlg->values();
     for (int c = 0; c < ImageFinder::Count; ++c) {
-        categoryBack_[c] = v.background[c];
-        categoryEnabled_[c] = c == 1 || v.enabled[c];
+        categoryBackground_[c] = values.background[c];
+        categoryEnabled_[c] = c == 1 || values.enabled[c];
     }
-    videoCategoryOn_ = v.video;
+    videoCategoryOn_ = values.video;
     if (!videoCategoryOn_ && imageVideo_) { // (Video isn't one of them any more)
         stopVideo();
         imageVideo_ = false;
     }
-    singleBack_ = v.single;
-    singleBackColor_ = v.singleColor;
-    CategorySettingsDialog::save(fe_.iniFilesFolder() + "image_category.ini", v);
+    oneBackground_ = values.single;
+    oneBackgroundColor_ = values.singleColor;
+    CategorySettingsDialog::save(fe_.iniFilesFolder() + "image_category.ini", values);
     if (QAction* a = menus_.action("PopupImageUseSingleBackgroundColor")) {
         QSignalBlocker b(a);
-        a->setChecked(singleBack_);
+        a->setChecked(oneBackground_);
     }
     if (QAction* a = menus_.action("MenuImageUseSingleBackgroundColor")) {
         QSignalBlocker b(a);
-        a->setChecked(singleBack_);
+        a->setChecked(oneBackground_);
     }
     // A hidden category can't stay the one shown (the single layout's)
     if (!categoryEnabled_[imageCategory_]) imageCategory_ = 1;
@@ -750,11 +752,11 @@ void MainWindow::addPicturesPage(SettingsDialog& s, QVector<std::function<void()
 // the layout's picture, the images panel's size and each picture's.
 void MainWindow::showLayoutDimensions(bool on) {
     if (!on) {
-        delete dimensions_;
-        dimensions_ = nullptr;
+        delete dimensionsPanel_;
+        dimensionsPanel_ = nullptr;
         return;
     }
-    if (!dimensions_) {
+    if (!dimensionsPanel_) {
         // The form's panel goes over the games list (its Parent is GamesListView in the original).
         QWidget form;
         Ui::FormImageLayoutDimensions ui;
@@ -770,7 +772,7 @@ void MainWindow::showLayoutDimensions(bool on) {
         ui.PanelImageLayoutDimensButtonClose->installEventFilter(this);
         ui.LabelImagesPanel->setText(tr("Images Panel:"));
         for (QLabel* l : {ui.LabelImagesPanel, ui.LabelImagesPanelDimensions}) l->setStyleSheet("color: #FF7070;"); // clrLightRed
-        dimensions_ = panel;
+        dimensionsPanel_ = panel;
         panel->show();
     }
     updateLayoutDimensions();
@@ -778,8 +780,8 @@ void MainWindow::showLayoutDimensions(bool on) {
 
 // UpdateImageDimensionsInfo + ImageLayoutDimensionsUpdatePos
 void MainWindow::updateLayoutDimensions() {
-    if (!dimensions_ || !layouts_) return;
-    auto label = [this](const char* name) { return dimensions_->findChild<QLabel*>(name); };
+    if (!dimensionsPanel_ || !layouts_) return;
+    auto label = [this](const char* name) { return dimensionsPanel_->findChild<QLabel*>(name); };
     int layout = layouts_->layout();
     if (QLabel* p = label("ImageScrLayout")) {
         QPixmap pm(fe_.resourcesFolder() + "images/img_layouts/" + ImageLayouts::iconFile(layout) + ".png");
@@ -803,7 +805,7 @@ void MainWindow::updateLayoutDimensions() {
         fit(pt, tr("Images Panel:"));
         fit(pv, tr("%1x%2 pixels").arg(panel.width()).arg(panel.height()));
         int w = pt->width() + 6 + pv->width();
-        int x = (dimensions_->width() - w) / 2;
+        int x = (dimensionsPanel_->width() - w) / 2;
         vcl::place(pt, QRect(x, pt->y(), pt->width(), pt->height()));
         vcl::place(pv, QRect(x + pt->width() + 6, pt->y(), pv->width(), pt->height()));
     }
@@ -821,8 +823,8 @@ void MainWindow::updateLayoutDimensions() {
     }
     // Over the games list's top right corner, under its header (ImageLayoutDimensionsUpdatePos)
     int sb = list_->verticalScrollBar()->isVisible() ? list_->verticalScrollBar()->width() : 0;
-    vcl::put(dimensions_, QRect(QPoint(list_->width() - dimensions_->width() - 15 - sb, list_->header()->height() + 15), dimensions_->size()));
-    dimensions_->raise();
+    vcl::put(dimensionsPanel_, QRect(QPoint(list_->width() - dimensionsPanel_->width() - 15 - sb, list_->header()->height() + 15), dimensionsPanel_->size()));
+    dimensionsPanel_->raise();
 }
 
 // ------------------------------------------------------------ image layouts
@@ -830,10 +832,10 @@ void MainWindow::updateLayoutDimensions() {
 void MainWindow::loadLayoutSettings() {
     WinIni lay;
     lay.load(fe_.iniFilesFolder() + "screenshot_layouts.ini");
-    useConsComp_ = ImageLayouts::useConsComp(lay);
+    useConsoleComputer_ = ImageLayouts::useConsComp(lay);
     bool any = false;
-    for (int l = 0; l < ImageLayouts::Count; ++l) any |= layoutVisible_[l] = lay.readBool(ImageLayouts::section(l), "visible", true);
-    if (!any) layoutVisible_[0] = true; // (Settings > Layouts keeps one: Single, if a file has none)
+    for (int layout = 0; layout < ImageLayouts::Count; ++layout) any |= layoutEnabled_[layout] = lay.readBool(ImageLayouts::section(layout), "visible", true);
+    if (!any) layoutEnabled_[0] = true; // (Settings > Layouts keeps one: Single, if a file has none)
 }
 
 void MainWindow::setImageLayout(int layout, bool saveOld) {
@@ -850,7 +852,7 @@ void MainWindow::setImageLayout(int layout, bool saveOld) {
     layouts_->build(layout, layoutSettings_, [this] { return newImageView(ui_->PanelImage); });
     QTimer::singleShot(0, this, [this] { updateLayoutDimensions(); });
     styleSplitters();
-    slotIndex_.fill(1);
+    panelPictureNumber_.fill(1);
     // Category buttons only in the single image layout (SetImageCategoryButtonsVisible).
     bool single = layout == 0;
     for (QWidget* b : {(QWidget*)ui_->ButtonPreviousCategory, (QWidget*)ui_->ButtonImageCategory, (QWidget*)ui_->ButtonNextCategory})
@@ -858,7 +860,7 @@ void MainWindow::setImageLayout(int layout, bool saveOld) {
     for (const char* n : {"PopupImageCenterAllSplitters", "PopupImageShowSplitterGrip", "PopupImageCustomizeSplitters"})
         if (QAction* a = menus_.action(n)) a->setVisible(!single);
     layoutImageToolBar();
-    QIcon ic = toolIcon(ImageLayouts::iconFile(layout) + ".ico", false);
+    QIcon ic = resourceIcon(ImageLayouts::iconFile(layout) + ".ico", false);
     for (const QSize& sz : ic.availableSizes()) ic.addPixmap(ic.pixmap(sz), QIcon::Disabled);
     ui_->ButtonScreenshotLayouts->setIcon(ic);
     ui_->ButtonScreenshotLayouts->setToolTip(tr("Layout -> %1 <-\nClick to select another").arg(ImageLayouts::title(layout)));
@@ -870,12 +872,12 @@ void MainWindow::setImageLayout(int layout, bool saveOld) {
 
 void MainWindow::cycleLayout(bool forward) {
     // CycleImageLayout: the next layout that's shown (Layout Settings > visible)
-    int l = layouts_->layout();
+    int layout = layouts_->layout();
     for (int n = 0; n < ImageLayouts::Count; ++n) {
-        l = (l + (forward ? 1 : ImageLayouts::Count - 1)) % ImageLayouts::Count;
-        if (layoutVisible_[l]) break;
+        layout = (layout + (forward ? 1 : ImageLayouts::Count - 1)) % ImageLayouts::Count;
+        if (layoutEnabled_[layout]) break;
     }
-    if (l != layouts_->layout()) setImageLayout(l, true);
+    if (layout != layouts_->layout()) setImageLayout(layout, true);
 }
 
 void MainWindow::selectImageLayout() {
@@ -888,10 +890,10 @@ void MainWindow::selectImageLayout() {
     dlg.setWindowTitle(tr("Image Layout"));
     auto* model = new QStandardItemModel(&dlg);
     QString dir = fe_.resourcesFolder() + "images/img_layouts/";
-    for (int l = 0; l < ImageLayouts::Count; ++l) {
-        if (!layoutVisible_[l]) continue;
-        auto* it = new QStandardItem(QIcon(dir + ImageLayouts::iconFile(l) + ".png"), ImageLayouts::title(l));
-        it->setData(l);
+    for (int layout = 0; layout < ImageLayouts::Count; ++layout) {
+        if (!layoutEnabled_[layout]) continue;
+        auto* it = new QStandardItem(QIcon(dir + ImageLayouts::iconFile(layout) + ".png"), ImageLayouts::title(layout));
+        it->setData(layout);
         model->appendRow(it);
     }
     auto* view = ui.LayoutsListView;
@@ -946,9 +948,9 @@ void MainWindow::addLayoutsPage(SettingsDialog& s, QVector<std::function<void()>
 // UpdateImageLayoutSplittersStyle: Preferences page 2 "Image Splitters".
 void MainWindow::styleSplitters() {
     for (ElSplitter* s : layouts_->splitters()) {
-        s->setTmsStyle(lightMode_.imgSplitterStyle, LightMode::qc(lightMode_.imgSplitterSingle),
-                       LightMode::qc(lightMode_.imgSplitterSingleHot));
-        s->setGrip(lightMode_.imgSplitterGrip);
+        s->setTmsStyle(lightSettings_.imgSplitterStyle, LightMode::qc(lightSettings_.imgSplitterSingle),
+                       LightMode::qc(lightSettings_.imgSplitterSingleHot));
+        s->setGrip(lightSettings_.imgSplitterGrip);
         // the splitter's own menu (PopupSplitters): Center This Splitter and the image menu's splitter items
         if (!s->property("elMenu").toBool()) {
             s->setProperty("elMenu", true);
@@ -957,12 +959,12 @@ void MainWindow::styleSplitters() {
                 QMenu* m = menus_.menu("PopupSplitters");
                 if (!m) return;
                 splitterForMenu_ = s;
-                if (QAction* a = menus_.action("PopupShowSplitterGrip")) a->setChecked(lightMode_.imgSplitterGrip);
+                if (QAction* a = menus_.action("PopupShowSplitterGrip")) a->setChecked(lightSettings_.imgSplitterGrip);
                 m->exec(s->mapToGlobal(p));
             });
         }
     }
-    if (QAction* a = menus_.action("PopupImageShowSplitterGrip")) a->setChecked(lightMode_.imgSplitterGrip);
+    if (QAction* a = menus_.action("PopupImageShowSplitterGrip")) a->setChecked(lightSettings_.imgSplitterGrip);
 }
 
 // The picture tool bar: three groups, each a pair of arrows around what it steps through (the
@@ -974,113 +976,113 @@ void MainWindow::styleSplitters() {
 // buttons (single layout, video previews, documents tabs) keeps working as it is.
 void MainWindow::layoutImageToolBar() {
     QWidget* bar = ui_->ImagesToolBarButtons;
-    if (!imageCounter_) {
-        imageCounter_ = new QLabel(bar);
-        imageCounter_->setObjectName("ImageCounter");
-        imageCounter_->setAlignment(Qt::AlignCenter);
-        for (QFrame*& g : imgGroups_) {
+    if (!pictureBarCounter_) {
+        pictureBarCounter_ = new QLabel(bar);
+        pictureBarCounter_->setObjectName("ImageCounter");
+        pictureBarCounter_->setAlignment(Qt::AlignCenter);
+        for (QFrame*& g : pictureBarGroups_) {
             g = new QFrame(bar);
             g->setAttribute(Qt::WA_TransparentForMouseEvents);
         }
-        for (QFrame*& d : imgDividers_) {
+        for (QFrame*& d : pictureBarDividers_) {
             d = new QFrame(bar);
             d->setAttribute(Qt::WA_TransparentForMouseEvents);
         }
-        imgOverflow_ = new ElButton(bar);
-        imgOverflow_->setObjectName("ImageToolBarOverflow");
-        imgOverflow_->setText(QString::fromUtf8("\u00BB"));
-        imgOverflow_->setFocusPolicy(Qt::NoFocus);
-        imgOverflow_->setToolTip(tr("More picture tools"));
-        connect(imgOverflow_, &QPushButton::clicked, this, &MainWindow::showImageToolBarOverflow);
+        pictureBarOverflowButton_ = new ElButton(bar);
+        pictureBarOverflowButton_->setObjectName("ImageToolBarOverflow");
+        pictureBarOverflowButton_->setText(QString::fromUtf8("\u00BB"));
+        pictureBarOverflowButton_->setFocusPolicy(Qt::NoFocus);
+        pictureBarOverflowButton_->setToolTip(tr("More picture tools"));
+        connect(pictureBarOverflowButton_, &QPushButton::clicked, this, &MainWindow::showImageToolBarOverflow);
         styleImageToolBar();
     }
     const QRect barRect = vcl::logical(bar);
     const int h = barRect.height(), boxH = 30, top = (h - boxH) / 2, arrowW = 24, toolW = 30, gap = 6;
     const QPoint away(-1000, -1000);
     const bool single = layouts_ && layouts_->layout() == 0;
-    struct Item { QWidget* w; int width; };
-    auto wanted = [](QWidget* w) { return w && !w->isHidden(); };
+    struct Item { QWidget* widget; int width; };
+    auto inUse = [](QWidget* widget) { return widget && !widget->isHidden(); };
     // The category and layout buttons are as wide as their longest name, and the counter as its
     // widest count, so cycling through them doesn't make the boxes grow and shrink.
     auto widest = [](QPushButton* b, const QStringList& names) {
         const QString was = b->text();
-        int w = 0;
+        int most = 0;
         for (const QString& n : names) {
             b->setText(n + QStringLiteral(" ") + QChar(0x25BE));
-            w = std::max(w, b->sizeHint().width());
+            most = std::max(most, b->sizeHint().width());
         }
         b->setText(was);
-        return w;
+        return most;
     };
-    if (!imgCategoryW_) {
+    if (!pictureBarCategoryWidth_) {
         QStringList cats{tr("Video")};
         for (int i = 0; i < ImageFinder::Count; ++i) cats << ImageFinder::shortTitle(i);
-        imgCategoryW_ = widest(ui_->ButtonImageCategory, cats);
+        pictureBarCategoryWidth_ = widest(ui_->ButtonImageCategory, cats);
         QStringList lays;
         for (int i = 0; i < ImageLayouts::Count; ++i) lays << shortLayoutTitle(i);
-        imgLayoutW_ = widest(ui_->ButtonScreenshotLayouts, lays);
-        imgCounterW_ = imageCounter_->fontMetrics().horizontalAdvance(tr("Image %1 / %2").arg(88).arg(88)) + 14;
+        pictureBarLayoutWidth_ = widest(ui_->ButtonScreenshotLayouts, lays);
+        pictureBarCounterWidth_ = pictureBarCounter_->fontMetrics().horizontalAdvance(tr("Image %1 / %2").arg(88).arg(88)) + 14;
     }
-    auto middleWidth = [this](QPushButton* b) { return b == ui_->ButtonImageCategory ? imgCategoryW_ : imgLayoutW_; };
+    auto middleWidth = [this](QPushButton* b) { return b == ui_->ButtonImageCategory ? pictureBarCategoryWidth_ : pictureBarLayoutWidth_; };
     // the groups, in tool bar order
     QList<QList<Item>> groups;
     {
         QList<Item> img;
-        if (wanted(ui_->ButtonPreviousImage)) img << Item{ui_->ButtonPreviousImage, arrowW};
-        imageCounter_->setVisible(single && (wanted(ui_->ButtonPreviousImage) || wanted(ui_->ButtonNextImage)));
-        if (!imageCounter_->isHidden()) img << Item{imageCounter_, imgCounterW_};
-        if (wanted(ui_->ButtonNextImage)) img << Item{ui_->ButtonNextImage, arrowW};
+        if (inUse(ui_->ButtonPreviousImage)) img << Item{ui_->ButtonPreviousImage, arrowW};
+        pictureBarCounter_->setVisible(single && (inUse(ui_->ButtonPreviousImage) || inUse(ui_->ButtonNextImage)));
+        if (!pictureBarCounter_->isHidden()) img << Item{pictureBarCounter_, pictureBarCounterWidth_};
+        if (inUse(ui_->ButtonNextImage)) img << Item{ui_->ButtonNextImage, arrowW};
         QList<Item> cat, lay;
-        if (wanted(ui_->ButtonPreviousCategory)) cat << Item{ui_->ButtonPreviousCategory, arrowW};
-        if (wanted(ui_->ButtonImageCategory)) cat << Item{ui_->ButtonImageCategory, middleWidth(ui_->ButtonImageCategory)};
-        if (wanted(ui_->ButtonNextCategory)) cat << Item{ui_->ButtonNextCategory, arrowW};
-        if (wanted(ui_->ButtonPreviousLayout)) lay << Item{ui_->ButtonPreviousLayout, arrowW};
-        if (wanted(ui_->ButtonScreenshotLayouts)) lay << Item{ui_->ButtonScreenshotLayouts, middleWidth(ui_->ButtonScreenshotLayouts)};
-        if (wanted(ui_->ButtonNextLayout)) lay << Item{ui_->ButtonNextLayout, arrowW};
+        if (inUse(ui_->ButtonPreviousCategory)) cat << Item{ui_->ButtonPreviousCategory, arrowW};
+        if (inUse(ui_->ButtonImageCategory)) cat << Item{ui_->ButtonImageCategory, middleWidth(ui_->ButtonImageCategory)};
+        if (inUse(ui_->ButtonNextCategory)) cat << Item{ui_->ButtonNextCategory, arrowW};
+        if (inUse(ui_->ButtonPreviousLayout)) lay << Item{ui_->ButtonPreviousLayout, arrowW};
+        if (inUse(ui_->ButtonScreenshotLayouts)) lay << Item{ui_->ButtonScreenshotLayouts, middleWidth(ui_->ButtonScreenshotLayouts)};
+        if (inUse(ui_->ButtonNextLayout)) lay << Item{ui_->ButtonNextLayout, arrowW};
         groups << img << cat << lay;
     }
     QList<Item> tools, toggles;
     for (ElButton* b : {ui_->ButtonVideoPreviewPlay, ui_->ButtonInternetGameInfo, ui_->ButtonOpenManualPDF})
-        if (wanted(b)) tools << Item{b, toolW};
+        if (inUse(b)) tools << Item{b, toolW};
     for (ElButton* b : {ui_->ButtonImagePanelToggle, ui_->ButtonDocsPanelToggle})
-        if (wanted(b)) toggles << Item{b, toolW};
+        if (inUse(b)) toggles << Item{b, toolW};
     vcl::place(ui_->TabbedImageGameDocSeparator, QRect(away, QSize(1, 1))); // (the dividers are drawn here)
-    auto width = [](const QList<Item>& items) { int w = 0; for (const Item& i : items) w += i.width; return w; };
+    auto width = [](const QList<Item>& items) { int total = 0; for (const Item& i : items) total += i.width; return total; };
     // what fits: whole groups, the last ones first into the » menu
     QList<QList<Item>*> order;
     for (QList<Item>& g : groups) if (!g.isEmpty()) order << &g;
     if (!tools.isEmpty()) order << &tools;
     if (!toggles.isEmpty()) order << &toggles;
     auto total = [&](int n, bool more) {
-        int w = 4;
-        for (int i = 0; i < n; ++i) w += width(*order[i]) + gap + (order[i] == &tools || order[i] == &toggles ? 9 : 0);
-        return w + (more ? toolW + gap : 0) + 4;
+        int sum = 4;
+        for (int i = 0; i < n; ++i) sum += width(*order[i]) + gap + (order[i] == &tools || order[i] == &toggles ? 9 : 0);
+        return sum + (more ? toolW + gap : 0) + 4;
     };
     int fit = order.size();
     while (fit > 0 && total(fit, fit < order.size()) > barRect.width()) --fit;
-    imgOverflowed_.clear();
+    pictureBarHiddenButtons_.clear();
     for (int i = fit; i < order.size(); ++i) {
-        if (!imgOverflowed_.isEmpty()) imgOverflowed_ << nullptr; // (a separator in the menu)
+        if (!pictureBarHiddenButtons_.isEmpty()) pictureBarHiddenButtons_ << nullptr; // (a separator in the menu)
         for (const Item& it : *order[i])
-            if (auto* b = qobject_cast<ElButton*>(it.w)) imgOverflowed_ << b;
-        for (const Item& it : *order[i]) vcl::place(it.w, QRect(away, it.w->size()));
+            if (auto* b = qobject_cast<ElButton*>(it.widget)) pictureBarHiddenButtons_ << b;
+        for (const Item& it : *order[i]) vcl::place(it.widget, QRect(away, it.widget->size()));
     }
-    for (QFrame* g : imgGroups_) g->hide();
-    for (QFrame* d : imgDividers_) d->hide();
+    for (QFrame* g : pictureBarGroups_) g->hide();
+    for (QFrame* d : pictureBarDividers_) d->hide();
     const QList<QList<Item>*> shown = order.mid(0, fit);
     // the groups from the left, each in its box
     int x = 4;
     for (int k = 0; k < groups.size(); ++k) {
         if (!shown.contains(&groups[k])) continue;
         const int gw = width(groups[k]);
-        QFrame* box = imgGroups_[k];
+        QFrame* box = pictureBarGroups_[k];
         vcl::place(box, QRect(x, top, gw + 2, boxH));
         box->show();
         box->lower();
         int ix = x + 1;
         for (const Item& it : groups[k]) {
-            vcl::place(it.w, QRect(ix, top + 1, it.width, boxH - 2));
-            it.w->raise();
+            vcl::place(it.widget, QRect(ix, top + 1, it.width, boxH - 2));
+            it.widget->raise();
             ix += it.width;
         }
         x += gw + 2 + gap;
@@ -1090,20 +1092,20 @@ void MainWindow::layoutImageToolBar() {
     int rx = barRect.width() - 4;
     if (fit < order.size()) {
         rx -= toolW;
-        vcl::place(imgOverflow_, QRect(rx, top, toolW, boxH));
-        imgOverflow_->show();
-        imgOverflow_->raise();
+        vcl::place(pictureBarOverflowButton_, QRect(rx, top, toolW, boxH));
+        pictureBarOverflowButton_->show();
+        pictureBarOverflowButton_->raise();
         rx -= gap;
     } else {
-        imgOverflow_->hide();
+        pictureBarOverflowButton_->hide();
     }
     const bool hasTools = shown.contains(&tools), hasToggles = shown.contains(&toggles);
     auto placeRight = [&](const QList<Item>& items) {
         rx -= width(items);
         int ix = rx;
         for (const Item& it : items) {
-            vcl::place(it.w, QRect(ix, top, it.width, boxH));
-            it.w->raise();
+            vcl::place(it.widget, QRect(ix, top, it.width, boxH));
+            it.widget->raise();
             ix += it.width;
         }
     };
@@ -1114,20 +1116,20 @@ void MainWindow::layoutImageToolBar() {
     };
     if (hasToggles) {
         placeRight(toggles);
-        if (hasTools || x > 4) divider(imgDividers_[1]);
+        if (hasTools || x > 4) divider(pictureBarDividers_[1]);
     }
     if (hasTools) {
         placeRight(tools);
-        if (x > 4) divider(imgDividers_[0]);
+        if (x > 4) divider(pictureBarDividers_[0]);
     }
 }
 
 // The colors of the groups, the dividers and the arrows: from the tool bar's own background, so
 // they suit the light colors, the night colors and the Windows theme alike.
 void MainWindow::styleImageToolBar() {
-    if (!imageCounter_) return; // (made by layoutImageToolBar)
-    const LightMode& lm = lightMode_;
-    const QColor back = lm.toolBarWindowsTheme ? QColor(Qt::white) : LightMode::qc(lm.toolBarBottom);
+    if (!pictureBarCounter_) return; // (made by layoutImageToolBar)
+    const LightMode& light = lightSettings_;
+    const QColor back = light.toolBarWindowsTheme ? QColor(Qt::white) : LightMode::qc(light.toolBarBottom);
     const bool dark = back.lightness() < 110;
     const QColor box = dark ? back.lighter(135) : QColor(Qt::white);
     const QColor edge = dark ? back.lighter(190) : QColor(196, 196, 196);
@@ -1135,11 +1137,11 @@ void MainWindow::styleImageToolBar() {
     const QColor text = dark ? QColor(232, 232, 232) : QColor(31, 31, 31);
     const QColor dim = dark ? QColor(176, 176, 176) : QColor(95, 95, 95);
     const QColor arrow = dark ? QColor(214, 214, 214) : QColor(61, 61, 61);
-    imgCategoryW_ = imgLayoutW_ = imgCounterW_ = 0; // (measured again in the new style)
-    for (QFrame* g : imgGroups_)
+    pictureBarCategoryWidth_ = pictureBarLayoutWidth_ = pictureBarCounterWidth_ = 0; // (measured again in the new style)
+    for (QFrame* g : pictureBarGroups_)
         g->setStyleSheet(QString("QFrame { background: %1; border: 1px solid %2; border-radius: 6px; }").arg(box.name(), edge.name()));
-    for (QFrame* d : imgDividers_) d->setStyleSheet(QString("QFrame { background: %1; border: none; }").arg(edge.name()));
-    imageCounter_->setStyleSheet(QString("QLabel { color: %1; background: transparent; font-size: 12px; }").arg(text.name()));
+    for (QFrame* d : pictureBarDividers_) d->setStyleSheet(QString("QFrame { background: %1; border: none; }").arg(edge.name()));
+    pictureBarCounter_->setStyleSheet(QString("QLabel { color: %1; background: transparent; font-size: 12px; }").arg(text.name()));
     const QString hover = dark ? "rgba(255, 255, 255, 30)" : "rgba(0, 90, 200, 28)";
     const QString flat = QString("QPushButton { border: none; background: transparent; color: %1; }"
                                  "QPushButton:hover { background: %2; border-radius: 4px; }"
@@ -1166,7 +1168,7 @@ void MainWindow::styleImageToolBar() {
         b->setIconSize(QSize(22, 22));
         b->setStyleSheet(flat);
     }
-    imgOverflow_->setStyleSheet(QString("QPushButton { border: 1px solid %1; border-radius: 6px; background: %2; color: %3; font-size: 16px; }"
+    pictureBarOverflowButton_->setStyleSheet(QString("QPushButton { border: 1px solid %1; border-radius: 6px; background: %2; color: %3; font-size: 16px; }"
                                         "QPushButton:hover { background: %4; }")
                                     .arg(edge.name(), box.name(), text.name(), hover));
     Q_UNUSED(dim);
@@ -1179,11 +1181,11 @@ void MainWindow::styleImageToolBar() {
 // for the selection to settle, so holding an arrow key down in the list counts nothing; until
 // then the counter says "Image". forgetImageCount where pictures may have changed.
 void MainWindow::updateImageCounter() {
-    if (!imageCounter_) return;
-    const MameGame* g = current();
+    if (!pictureBarCounter_) return;
+    const MameGame* g = currentGame();
     QString key;
     if (g && layouts_ && layouts_->layout() == 0 && !(imageVideo_ && videoInPanels()))
-        key = QString::number(slotCategory(1)) + '|' + g->imageName() + '|' + (displayParent_ ? g->imageParent() : QString());
+        key = QString::number(panelCategory(1)) + '|' + g->imageName() + '|' + (showParentPicture_ ? g->imageParent() : QString());
     if (key != imageCountKey_) {
         imageCountKey_ = key;
         imageCount_ = -1;
@@ -1198,49 +1200,49 @@ void MainWindow::updateImageCounter() {
     if (key.isEmpty()) imageCountTimer_->stop();
     else if (imageCount_ < 0 || imageCountStale_) imageCountTimer_->start(); // (again from the start while the selection moves)
     const int count = std::max(0, imageCount_);
-    const QString text = count ? tr("Image %1 / %2").arg(std::min(slotIndex_[0], count)).arg(count) : tr("Image");
-    if (imageCounter_->text() != text) {
-        imageCounter_->setText(text);
+    const QString text = count ? tr("Image %1 / %2").arg(std::min(panelPictureNumber_[0], count)).arg(count) : tr("Image");
+    if (pictureBarCounter_->text() != text) {
+        pictureBarCounter_->setText(text);
         layoutImageToolBar();
     }
 }
 
 void MainWindow::countImages() {
-    const MameGame* g = current();
+    const MameGame* g = currentGame();
     if (!g || imageCountKey_.isEmpty() || (imageCount_ >= 0 && !imageCountStale_)) return;
-    const QString parent = displayParent_ ? g->imageParent() : QString();
+    const QString parent = showParentPicture_ ? g->imageParent() : QString();
     int count = 0;
-    while (count < ImageFinder::MaxImages && imageFinder_.find(slotCategory(1), g->imageName(), parent, count + 1).ok) ++count;
+    while (count < ImageFinder::MaxImages && imageFinder_.find(panelCategory(1), g->imageName(), parent, count + 1).ok) ++count;
     imageCount_ = count;
     imageCountStale_ = false;
     ++imageCountLookups_;
-    if (imageCounter_) imageCounter_->setProperty("elCounted", imageCountLookups_); // (how many counts: a property of the counter)
+    if (pictureBarCounter_) pictureBarCounter_->setProperty("elCounted", imageCountLookups_); // (how many counts: a property of the counter)
     updateImageCounter();
 }
 
 // The count on show stays until it's counted again, so the counter doesn't blink.
 void MainWindow::forgetImageCount() {
     imageCountStale_ = true;
-    if (imageCounter_) updateImageCounter();
+    if (pictureBarCounter_) updateImageCounter();
 }
 
 // » : the buttons that don't fit, as a menu; each does what its button does. The category and
 // layout pickers open under the » button.
 void MainWindow::showImageToolBarOverflow() {
     QMenu menu(this);
-    for (ElButton* b : imgOverflowed_) {
+    for (ElButton* b : pictureBarHiddenButtons_) {
         if (!b) { menu.addSeparator(); continue; }
         QString text = b->toolTip().section('\n', 0, 0);
         if (b == ui_->ButtonImageCategory || b == ui_->ButtonScreenshotLayouts) text = b->text().remove(QChar(0x25BE)).trimmed();
         QAction* a = menu.addAction(b->icon(), text);
         a->setEnabled(b->isEnabled());
         connect(a, &QAction::triggered, this, [this, b] {
-            vcl::place(b, vcl::logical(imgOverflow_)); // (a picker opens where its button is)
+            vcl::place(b, vcl::logical(pictureBarOverflowButton_)); // (a picker opens where its button is)
             b->click();
             layoutImageToolBar();
         });
     }
-    menu.exec(imgOverflow_->mapToGlobal(QPoint(imgOverflow_->width() - menu.sizeHint().width(), imgOverflow_->height())));
+    menu.exec(pictureBarOverflowButton_->mapToGlobal(QPoint(pictureBarOverflowButton_->width() - menu.sizeHint().width(), pictureBarOverflowButton_->height())));
 }
 
 } // namespace eld

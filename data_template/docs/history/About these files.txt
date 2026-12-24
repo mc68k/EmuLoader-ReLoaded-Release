@@ -1,0 +1,14 @@
+Emu Loader's history
+--------------------
+
+These are the change logs of the original Emu Loader, as Ciro Alfredo Consentino wrote them, kept
+as a record of his work. They describe his program, not EmuLoader ReLoaded.
+
+  el-history_jurassic.txt    versions 3.0.3 to 4.4.3
+  el-history_old.txt         versions 4.7 to 5.1.5
+  history.htm                versions 5.1.6 to 8.6.6
+  el-history_jurassic.html   more on versions 5.9 to 7.0
+  changelog.htm              versions 8.6.7 to 8.9.4
+
+What's new in EmuLoader ReLoaded is on its GitHub page:
+https://github.com/mc68k/EmuLoader-ReLoaded-Release/releases

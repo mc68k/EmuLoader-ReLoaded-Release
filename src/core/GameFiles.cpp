@@ -1,4 +1,6 @@
 #include "GameFiles.h"
+
+#include "FileOps.h"
 #include "Trash.h"
 
 #include <QCoreApplication>
@@ -99,28 +101,19 @@ QStringList processGameFiles(const QList<GameFile>& files, FileAction action, co
             continue;
         }
         QString to = destinationFor(f, dest, systemFolder);
-        if (QFileInfo(to).absoluteFilePath() == QFileInfo(f.path).absoluteFilePath()) continue; // already there
+        // already there, however the folder is written (other capitals, a mapped drive, a junction)
+        if (sameFile(f.path, to)) continue;
         QDir().mkpath(QFileInfo(to).absolutePath());
-        if (QFileInfo::exists(to)) {
-            if (!overwrite) {
-                problems << QCoreApplication::translate("eld::GameFiles", "Already there (not overwritten): %1")
-                                .arg(QDir::toNativeSeparators(to));
-                continue;
-            }
-            QFile::remove(to);
+        if (QFileInfo::exists(to) && !overwrite) {
+            problems << QCoreApplication::translate("eld::GameFiles", "Already there (not overwritten): %1")
+                            .arg(QDir::toNativeSeparators(to));
+            continue;
         }
-        bool ok = false;
-        if (action == FileAction::Move) {
-            ok = QFile::rename(f.path, to); // same drive: instant
-            if (!ok && QFile::copy(f.path, to)) ok = QFile::remove(f.path) || (QFile::remove(to), false);
-        } else {
-            ok = QFile::copy(f.path, to);
-        }
-        if (!ok)
-            problems << QCoreApplication::translate("eld::GameFiles", "Could not %1 %2 to %3")
-                            .arg(action == FileAction::Move ? QCoreApplication::translate("eld::GameFiles", "move")
-                                                            : QCoreApplication::translate("eld::GameFiles", "copy"),
-                                 QDir::toNativeSeparators(f.path), QDir::toNativeSeparators(to));
+        // the file there is replaced only once the new one is whole (placeFile); a failure leaves both
+        if (!placeFile(f.path, to, action == FileAction::Move))
+            problems << (action == FileAction::Move ? QCoreApplication::translate("eld::GameFiles", "Could not move %1 to %2")
+                                                    : QCoreApplication::translate("eld::GameFiles", "Could not copy %1 to %2"))
+                            .arg(QDir::toNativeSeparators(f.path), QDir::toNativeSeparators(to));
     }
     if (progress) progress(n, {});
     return problems;

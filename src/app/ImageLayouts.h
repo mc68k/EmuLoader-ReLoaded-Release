@@ -36,8 +36,8 @@ public:
     // Settings of one layout (ReadScreenshotLayout).
     struct Settings {
         std::array<int, 4> category{1, 0, 0, 0};
-        std::array<int, 4> consComp{1, 0, 0, 0}; // for console/computer machines (image1conscomp_category ...)
-        std::array<bool, 4> video{}, videoCC{};  // Video: the snapshot, with the video playing over it
+        std::array<int, 4> consoleComputer{1, 0, 0, 0}; // for console/computer machines (image1conscomp_category ...)
+        std::array<bool, 4> video{}, videoConsoleComputer{};  // Video: the snapshot, with the video playing over it
         std::array<bool, 2> enabled{true, true};  // images 2 and 3 (dual and triple layouts only)
         std::array<int, 3> size{};                // ImgSize[0..2]
         bool visible = true;                      // shown by the prev/next layout buttons

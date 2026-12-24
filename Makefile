@@ -74,7 +74,7 @@ dist: build
 	    | awk '{print $$3}' | grep -i '^$(PREFIX)/bin/' | sort -u \
 	    | while read d; do [ -f "$(OUT)/$$(basename $$d)" ] || cp "$$d" $(OUT)/; done; \
 	done
-	cp -r $(BUILD)/data_template lang $(OUT)/
+	cp -r data_template lang $(OUT)/
 	sed 's|<p class="build">Build: dev</p>|<p class="build">Build: $(REV)</p>|' docs/EmuLoader-ReLoaded-Guide.html > $(OUT)/EmuLoader-ReLoaded-Guide.html
 	cp -r docs/guide-images $(OUT)/
 	cp $(if $(wildcard release/README.md),release/README.md,README.md) $(OUT)/README.md

@@ -25,6 +25,7 @@
 #include <QList>
 #include <QString>
 #include <QTranslator>
+#include <functional>
 
 class QWidget;
 
@@ -58,6 +59,9 @@ public:
     // folder's win when both have one), English first.
     static QList<Info> available(const QStringList& folders);
     static Info readInfo(const QString& file);
+    // Every translated text of a file, section by section: f(section, how many of the program's
+    // contexts it's for (and itself), English, translation). A text given twice counts once, its last.
+    static void forEachText(const QString& file, const std::function<void(const QString&, int, const QString&, const QString&)>& f);
 
     static QString escape(const QString& s, bool key);
     static QString unescape(const QString& s);
@@ -76,5 +80,12 @@ QString chooseLanguage(const QList<LanguageFile::Info>& langs, const QString& cu
 // (ScriptFonts: the stand-ins for other scripts, its Font= and FontSize=).
 // Returns the language in use; "English" when the file is missing.
 QString installLanguage(const QString& id, const QStringList& folders, const QString& qtTranslationsDir);
+
+// A heading in capitals, as the language writes them: Turkish i becomes İ, Greek capitals have no
+// accents, and Georgian stays as it is (its capitals are missing from many fonts).
+QString headingCase(const QString& text, const QString& locale);
+QString headingCase(const QString& text); // (in the language installed)
+// The language installed, by its locale ("de", "pt_BR"; "" for English)
+QString installedLanguage();
 
 } // namespace eld

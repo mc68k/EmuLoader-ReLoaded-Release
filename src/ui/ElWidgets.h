@@ -12,6 +12,8 @@
 #include <QLabel>
 #include <QPushButton>
 
+class QProgressDialog;
+
 namespace eld {
 
 // TPanel / TPanelEx: solid color, bevels, or one of TPanelEx's gradient styles.
@@ -129,6 +131,10 @@ private:
     void fill();
     int last_ = 0;
 };
+
+// A progress window as wide as the longest of the texts it will show, centered over its window:
+// it keeps its size and place while the text changes. Before it's shown.
+void steadyProgress(QProgressDialog* d, const QStringList& texts);
 
 } // namespace eld
 

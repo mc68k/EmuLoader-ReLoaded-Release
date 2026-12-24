@@ -31,7 +31,7 @@ public:
         std::function<void(QProcess*)> prepare;       // hides MAME's console window (Preferences)
         std::function<void(SystemId)> openSettings;   // Emulator Default Settings for the system
     };
-    EmulatorsSetupDialog(Frontend& fe, SystemId current, Hooks hooks, QWidget* parent = nullptr);
+    EmulatorsSetupDialog(Frontend& fe, SystemId selected, Hooks hooks, QWidget* parent = nullptr);
     ~EmulatorsSetupDialog() override;
 
     // Runs "<exe> -version" (GetArcadeEmulatorVersion) and describes the emulator.

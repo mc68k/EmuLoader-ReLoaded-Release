@@ -45,7 +45,7 @@ public:
     explicit ToolBarCustomizer(const Input& in, QWidget* parent = nullptr);
 
     QStringList order() const;
-    void setOrder(const QStringList& order); // shown here and on the tool bar
+    void setOrder(const QStringList& ids);   // shown here and on the tool bar
     void add(const QString& token, int at = -1);
     void remove(int index);
     void move(int index, int delta);

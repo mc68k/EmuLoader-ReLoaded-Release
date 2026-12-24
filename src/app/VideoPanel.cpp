@@ -55,7 +55,6 @@ struct Api {
     void (*free)(void*) = nullptr;
 };
 
-QLibrary* gLib = nullptr;
 Api gApi;
 bool gTried = false, gStandIn = false;
 QString gError, gFile, gVersion;
@@ -103,7 +102,7 @@ bool load() {
                 delete lib;
                 return false;
             }
-            gLib = lib;
+            // (lib stays loaded for as long as the program runs: gApi's functions are in it)
             gApi = a;
             gFile = lib->fileName();
             if (a.client_api_version) {
@@ -120,10 +119,17 @@ bool load() {
 } // namespace
 
 bool VideoPanel::available() { return gStandIn || load(); }
-QString VideoPanel::libraryFile() { return gStandIn ? QStringLiteral("(stand-in)") : (load(), gFile); }
+QString VideoPanel::libraryFile() {
+    if (gStandIn) return QStringLiteral("(stand-in)");
+    load();
+    return gFile;
+}
 QString VideoPanel::version() { return gVersion; }
 QString VideoPanel::libraryName() { return libraryNames().first(); }
-QString VideoPanel::loadError() { return (load(), gError); }
+QString VideoPanel::loadError() {
+    load();
+    return gError;
+}
 void VideoPanel::setStandIn(bool on) { gStandIn = on; }
 bool VideoPanel::standIn() { return gStandIn; }
 
@@ -256,9 +262,10 @@ bool VideoPanel::play(const QString& file, const Options& o) {
     file_ = file;
     playing_ = true;
     paused_ = o.paused;
-    DiagnosticLog::write("video", QString("%5 %1 (sound %2, volume %3, loop %4)")
-                                      .arg(QDir::toNativeSeparators(file)).arg(o.sound).arg(o.volume).arg(o.loop)
-                                      .arg(o.paused ? "cue" : "play"));
+    // (the file last: a "%2" in its name isn't taken for one of the places)
+    DiagnosticLog::write("video", QString("%1 %5 (sound %2, volume %3, loop %4)")
+                                      .arg(o.paused ? "cue" : "play").arg(o.sound).arg(o.volume).arg(o.loop)
+                                      .arg(QDir::toNativeSeparators(file)));
     if (gStandIn) {
         if (!standInLabel_) {
             standInLabel_ = new QLabel(this);

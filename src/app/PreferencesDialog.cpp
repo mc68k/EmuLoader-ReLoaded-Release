@@ -237,9 +237,9 @@ PreferencesDialog::PreferencesDialog(Frontend& fe, QWidget* parent)
 void PreferencesDialog::addSettingsTo(QList<SettingEntry>& out) {
     for (const auto& [title, page] : taken_)
         if (page)
-            SettingsSearch::addWindow(out, page, "preferences", tr("Settings"), [&title = title, page = page.data()](QWidget* w) {
-                QStringList where{title};
-                QString g = SettingsSearch::groupOf(w, page);
+            SettingsSearch::addWindow(out, page, "preferences", tr("Settings"), [&pageTitle = title, pageWidget = page.data()](QWidget* w) {
+                QStringList where{pageTitle};
+                QString g = SettingsSearch::groupOf(w, pageWidget);
                 if (!g.isEmpty()) where << g;
                 return where;
             });
@@ -269,14 +269,14 @@ PreferencesDialog::~PreferencesDialog() {
 
 // Page 2 - Light Mode (ini_files\lightmode.ini). Changes show in the main window at once.
 void PreferencesDialog::setupPage2() {
-    lm_.load(fe_.iniFilesFolder() + "lightmode.ini");
+    light_.load(fe_.iniFilesFolder() + "lightmode.ini");
     fillPage2();
-    auto changed = [this] { emit lightModeChanged(lm_); };
+    auto changed = [this] { emit lightModeChanged(light_); };
     for (const auto& f : LightMode::intFields())
         if (auto* cb = findChild<ElColorBox*>(f.control)) {
             auto member = f.member;
             connect(cb, &ElColorBox::colorChanged, this, [this, cb, member, changed] {
-                lm_.*member = cb->tcolor();
+                light_.*member = cb->tcolor();
                 changed();
             });
         }
@@ -284,27 +284,27 @@ void PreferencesDialog::setupPage2() {
         if (auto* c = findChild<QCheckBox*>(f.control)) {
             auto member = f.member;
             connect(c, &QCheckBox::toggled, this, [this, member, changed](bool on) {
-                lm_.*member = on;
+                light_.*member = on;
                 changed();
             });
         }
     connect(ui_->GamesListSplitterStyleSelector, QOverload<int>::of(&QComboBox::activated), this, [this, changed](int i) {
-        lm_.splitterStyle = i;
+        light_.splitterStyle = i;
         changed();
     });
-    connect(ui_->GamesBackgroundImage, &QLineEdit::editingFinished, this, [this] { lm_.listImage = ui_->GamesBackgroundImage->text(); });
+    connect(ui_->GamesBackgroundImage, &QLineEdit::editingFinished, this, [this] { light_.listImage = ui_->GamesBackgroundImage->text(); });
     connect(ui_->GamesBackgroundImageButtonUpdate, &QPushButton::clicked, this, [this, changed] {
-        lm_.listImage = ui_->GamesBackgroundImage->text();
+        light_.listImage = ui_->GamesBackgroundImage->text();
         changed();
     });
     connect(ui_->GamesBackgroundImageButtonSelect, &QPushButton::clicked, this, [this, changed] {
         QString f = QFileDialog::getOpenFileName(this, ui_->GamesBackgroundImageEnable->text(),
-                                                 QFileInfo(resolvePath(fe_.dataDir(), lm_.listImage)).absolutePath(),
+                                                 QFileInfo(resolvePath(fe_.dataDir(), light_.listImage)).absolutePath(),
                                                  tr("PNG images (*.png);;Images (*.png *.jpg *.bmp)"));
         if (f.isEmpty()) return;
         QString rel = QDir(fe_.dataDir()).relativeFilePath(f);
-        lm_.listImage = QDir::toNativeSeparators(rel.startsWith("..") ? f : rel);
-        ui_->GamesBackgroundImage->setText(lm_.listImage);
+        light_.listImage = QDir::toNativeSeparators(rel.startsWith("..") ? f : rel);
+        ui_->GamesBackgroundImage->setText(light_.listImage);
         changed();
     });
     // Default buttons (the *ButtonDefaultClick handlers): the form's DefaultColorColor values.
@@ -313,14 +313,14 @@ void PreferencesDialog::setupPage2() {
             if (auto* cb = findChild<ElColorBox*>(n)) {
                 cb->setToDefault();
                 for (const auto& f : LightMode::intFields())
-                    if (QString(f.control) == n) lm_.*(f.member) = cb->tcolor();
+                    if (QString(f.control) == n) light_.*(f.member) = cb->tcolor();
             }
         if (extra) extra();
         fillPage2();
         changed();
     };
     connect(ui_->ToolBarBkColorsDefaultButton, &QPushButton::clicked, this, [this, defaults] {
-        defaults({"ToolBarBkTopColor", "ToolBarBkBottomColor"}, [this] { lm_.toolBarWindowsTheme = lm_.toolBarGradient = true; });
+        defaults({"ToolBarBkTopColor", "ToolBarBkBottomColor"}, [this] { light_.toolBarWindowsTheme = light_.toolBarGradient = true; });
     });
     connect(ui_->SearchGamesPanelColorsButtonDefault, &QPushButton::clicked, this, [defaults] {
         defaults({"SearchGamesPanelFilterFontColor", "SearchGamesPanelFieldFontColor", "SearchGamesPanelEditBoxFontColor",
@@ -331,24 +331,24 @@ void PreferencesDialog::setupPage2() {
                   "GamesSelectionMissROMsTopColor", "GamesSelectionMissROMsBottomColor", "GamesSelectionMissROMsFrameColor",
                   "GamesSelectionMissROMsFontColor", "GamesSelectionInactiveTopColor", "GamesSelectionInactiveBottomColor",
                   "GamesSelectionInactiveFrameColor", "GamesSelectionInactiveFontColor"},
-                 [this] { lm_.selGradient = lm_.selAlphaBlend = lm_.selRoundCorners = true; });
+                 [this] { light_.selGradient = light_.selAlphaBlend = light_.selRoundCorners = true; });
     });
     connect(ui_->GamesBackgroundColorButtonDefault, &QPushButton::clicked, this, [defaults] { defaults({"GamesBackgroundColor"}); });
     connect(ui_->GamesListSplitterStyleSelectorButtonDefault, &QPushButton::clicked, this,
-            [this, defaults] { defaults({}, [this] { lm_.splitterStyle = 6; }); });
+            [this, defaults] { defaults({}, [this] { light_.splitterStyle = 6; }); });
     connect(ui_->GamesListSplitterSingleColorButtonDefault, &QPushButton::clicked, this, [defaults] {
         defaults({"GamesListSplitterSingleColor", "GamesListSplitterSingleColorHot"});
     });
     connect(ui_->GamesListStatusBarButtonDefault, &QPushButton::clicked, this, [this, defaults] {
         defaults({"GamesListStatusBarTopColor", "GamesListStatusBarBottomColor", "GamesListStatusBarFontColor"},
-                 [this] { lm_.statusGradient = true; });
+                 [this] { light_.statusGradient = true; });
     });
     connect(ui_->ImageBorderColorButtonDefault, &QPushButton::clicked, this, [defaults] { defaults({"ImageBorderColor"}); });
     // MAME Game Docs Colors: GameDocumentsButtonDefaultClick (font and background), border, font label
     connect(ui_->GameDocumentsButtonDefault, &QPushButton::clicked, this, [this, defaults] {
         defaults({"GameDocumentsBackgroundColor"}, [this] {
-            lm_.setDocsFont(QFont("Calibri", 9));
-            lm_.docsFontColor = 0x000000;
+            light_.setDocsFont(QFont("Calibri", 9));
+            light_.docsFontColor = 0x000000;
         });
     });
     connect(ui_->GameDocsBorderColorButtonDefault, &QPushButton::clicked, this, [defaults] { defaults({"GameDocsBorderColor"}); });
@@ -357,63 +357,63 @@ void PreferencesDialog::setupPage2() {
     ui_->GameDocsFont_Setting->installEventFilter(this);
     // Image layout splitters
     connect(ui_->ImageSplitterStyleSelector, QOverload<int>::of(&QComboBox::activated), this, [this, changed](int i) {
-        lm_.imgSplitterStyle = i;
+        light_.imgSplitterStyle = i;
         changed();
     });
     connect(ui_->ImageSplitterStyleSelectorButtonDefault, &QPushButton::clicked, this,
-            [this, defaults] { defaults({}, [this] { lm_.imgSplitterStyle = 1; }); });
+            [this, defaults] { defaults({}, [this] { light_.imgSplitterStyle = 1; }); });
     connect(ui_->ImageSplitterSingleColorButtonDefault, &QPushButton::clicked, this,
             [defaults] { defaults({"ImageSplitterSingleColor", "ImageSplitterSingleColorHot"}); });
     // Image hint box
     connect(ui_->HintBox_Opacity, &QSlider::valueChanged, this, [this, changed](int v) {
-        lm_.hintOpacity = v;
+        light_.hintOpacity = v;
         updateHintLabels();
         changed();
     });
     connect(ui_->HintBox_Position, &QSlider::valueChanged, this, [this, changed](int v) {
-        lm_.hintPosition = v;
+        light_.hintPosition = v;
         updateHintLabels();
         changed();
     });
     connect(ui_->HintBox_OpacityButtonDefault, &QPushButton::clicked, this,
-            [this, defaults] { defaults({}, [this] { lm_.hintOpacity = 200; }); });
+            [this, defaults] { defaults({}, [this] { light_.hintOpacity = 200; }); });
     connect(ui_->HintBoxtColorsButtonDefault, &QPushButton::clicked, this, [this, defaults] {
-        defaults({"HintBox_Color", "HintBox_FrameColor"}, [this] { lm_.hintPosition = 4; lm_.hintFrame = true; });
+        defaults({"HintBox_Color", "HintBox_FrameColor"}, [this] { light_.hintPosition = 4; light_.hintFrame = true; });
     });
     connect(ui_->HintTextDefaultColorsButtonDefault, &QPushButton::clicked, this, [this, defaults] {
-        defaults({"HintBox_TextColor", "HintBox_TextShadowColor"}, [this] { lm_.hintShadowOn = true; lm_.hintItalic = false; });
+        defaults({"HintBox_TextColor", "HintBox_TextShadowColor"}, [this] { light_.hintShadowOn = true; light_.hintItalic = false; });
     });
 }
 
 void PreferencesDialog::fillPage2() {
     // The game documents font (shown on the "Font" label, in the background color).
-    ui_->GameDocsFont_Setting->setFont(lm_.docsFont());
+    ui_->GameDocsFont_Setting->setFont(light_.docsFont());
     ui_->GameDocsFont_Setting->setStyleSheet(QString("QLabel { color: %1; background: %2; }")
-                                                 .arg(LightMode::qc(lm_.docsFontColor).name(), LightMode::qc(lm_.docsBack).name()));
+                                                 .arg(LightMode::qc(light_.docsFontColor).name(), LightMode::qc(light_.docsBack).name()));
     {
         QSignalBlocker b1(ui_->HintBox_Opacity), b2(ui_->HintBox_Position);
-        vcl::setSliderValue(ui_->HintBox_Opacity, lm_.hintOpacity);
-        vcl::setSliderValue(ui_->HintBox_Position, lm_.hintPosition);
+        vcl::setSliderValue(ui_->HintBox_Opacity, light_.hintOpacity);
+        vcl::setSliderValue(ui_->HintBox_Position, light_.hintPosition);
     }
     updateHintLabels();
     for (const auto& f : LightMode::intFields())
-        if (auto* cb = findChild<ElColorBox*>(f.control)) cb->setTColor(lm_.*(f.member));
+        if (auto* cb = findChild<ElColorBox*>(f.control)) cb->setTColor(light_.*(f.member));
     for (const auto& f : LightMode::boolFields())
         if (auto* c = findChild<QCheckBox*>(f.control)) {
             QSignalBlocker b(c);
-            c->setChecked(lm_.*(f.member));
+            c->setChecked(light_.*(f.member));
         }
-    ui_->GamesListSplitterStyleSelector->setCurrentIndex(std::clamp(lm_.splitterStyle, 0, ui_->GamesListSplitterStyleSelector->count() - 1));
-    ui_->ImageSplitterStyleSelector->setCurrentIndex(std::clamp(lm_.imgSplitterStyle, 0, ui_->ImageSplitterStyleSelector->count() - 1));
-    ui_->GamesBackgroundImage->setText(lm_.listImage);
+    ui_->GamesListSplitterStyleSelector->setCurrentIndex(std::clamp(light_.splitterStyle, 0, ui_->GamesListSplitterStyleSelector->count() - 1));
+    ui_->ImageSplitterStyleSelector->setCurrentIndex(std::clamp(light_.imgSplitterStyle, 0, ui_->ImageSplitterStyleSelector->count() - 1));
+    ui_->GamesBackgroundImage->setText(light_.listImage);
 }
 
 void PreferencesDialog::updateHintLabels() {
     static const char* pos[] = {QT_TR_NOOP("Top/Left"), QT_TR_NOOP("Top/Middle"), QT_TR_NOOP("Top/Right"),
                                 QT_TR_NOOP("Middle/Left"), QT_TR_NOOP("Middle/Right"), QT_TR_NOOP("Bottom/Left"),
                                 QT_TR_NOOP("Bottom/Middle"), QT_TR_NOOP("Bottom/Right")};
-    ui_->HintBox_OpacityLabel->setText(tr("Opacity [%1]").arg(lm_.hintOpacity));
-    ui_->HintBox_PositionLabel->setText(tr(pos[std::clamp(lm_.hintPosition, 1, 8) - 1]));
+    ui_->HintBox_OpacityLabel->setText(tr("Opacity [%1]").arg(light_.hintOpacity));
+    ui_->HintBox_PositionLabel->setText(tr(pos[std::clamp(light_.hintPosition, 1, 8) - 1]));
 }
 
 // MAME Game Docs (page 1): Display Mode, Display Order (with Up / Down / Reset) and the links to
@@ -507,11 +507,11 @@ bool PreferencesDialog::eventFilter(QObject* o, QEvent* e) {
         }
         if (o == ui_->GameDocsFont_Setting) { // GameDocsFont_SettingClick
             bool ok = false;
-            QFont f = QFontDialog::getFont(&ok, lm_.docsFont(), this, tr("Game Documents Font"));
+            QFont f = QFontDialog::getFont(&ok, light_.docsFont(), this, tr("Game Documents Font"));
             if (ok) {
-                lm_.setDocsFont(f);
+                light_.setDocsFont(f);
                 fillPage2();
-                emit lightModeChanged(lm_);
+                emit lightModeChanged(light_);
             }
             return true;
         }
@@ -553,8 +553,8 @@ void PreferencesDialog::saveSettings() {
         }
         ex.save(file);
     }
-    lm_.listImage = ui_->GamesBackgroundImage->text();
-    lm_.save(fe_.iniFilesFolder() + "lightmode.ini");
+    light_.listImage = ui_->GamesBackgroundImage->text();
+    light_.save(fe_.iniFilesFolder() + "lightmode.ini");
 }
 
 void PreferencesDialog::closeEvent(QCloseEvent* e) {

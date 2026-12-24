@@ -112,15 +112,15 @@ void LastPlayedDialog::showSystem(int row) {
         return QIcon(pm);
     };
     for (const Game& g : s.games) {
-        QList<QStandardItem*> row;
+        QList<QStandardItem*> cells;
         auto* title = new QStandardItem(withStar(g), g.title);
         title->setData(g.name, Qt::UserRole);
         title->setToolTip(g.title);
-        row << title << new QStandardItem(g.name.section('\\', -1)) << new QStandardItem(g.softwareTitle)
+        cells << title << new QStandardItem(g.name.section('\\', -1)) << new QStandardItem(g.softwareTitle)
             << new QStandardItem(g.lastPlayed)
             << new QStandardItem(g.playtime.isEmpty() ? QString("(%1x)").arg(g.played)
                                                       : QString("%1 (%2x)").arg(g.playtime).arg(g.played));
-        model_->appendRow(row);
+        model_->appendRow(cells);
     }
     if (model_->rowCount()) ui_->LastPlayedList->setCurrentIndex(model_->index(0, 0));
 }

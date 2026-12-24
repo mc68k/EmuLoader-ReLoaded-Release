@@ -81,7 +81,7 @@ private:
 
     std::unique_ptr<Ui::FormArcadeRunGameExtraMAME> ui_;
     Frontend& fe_;
-    SystemId sys_;
+    SystemId emulator_;
     Input in_;
     QList<List> lists_;
     QStringList args_;

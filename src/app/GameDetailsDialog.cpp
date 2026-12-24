@@ -74,11 +74,11 @@ int chdVersion(const QString& file) {
 } // namespace
 
 GameDetailsDialog::GameDetailsDialog(Frontend& fe, SystemId sys, const Input& in, QWidget* parent)
-    : QDialog(parent), ui_(new Ui::FormGameDetails), fe_(fe), sys_(sys), in_(in) {
+    : QDialog(parent), ui_(new Ui::FormGameDetails), fe_(fe), emulator_(sys), in_(in) {
     ui_->setupUi(this);
     vcl::apply(this);
     setWindowTitle(tr("Game Details"));
-    files_ = std::make_unique<SetFiles>(fe_.romFolders(sys_));
+    files_ = std::make_unique<SetFiles>(fe_.romFolders(emulator_));
     const MameGame& g = in_.game;
 
     // Top bar (FormShow): icons, title, name line and emulator version, scan mode; the color
@@ -90,7 +90,7 @@ GameDetailsDialog::GameDetailsDialog(Frontend& fe, SystemId sys, const Input& in
     ui_->SystemIcon->setAlignment(Qt::AlignCenter);
     ui_->GameIcon->setPixmap(QIcon(in_.emuIcon).pixmap(24, 24));
     ui_->LabelGameTitle->setText(g.title);
-    QString version = fe_.emulatorVersion(sys_);
+    QString version = fe_.emulatorVersion(emulator_);
     ui_->LabelEmulatorVersion->setText(tr("name: %1").arg(in_.nameLine) + (version.isEmpty() ? QString() : "\n" + version));
     static const char* scan[] = {QT_TR_NOOP("Full Scan"), QT_TR_NOOP("Quick Scan"), QT_TR_NOOP("Force Available")};
     ui_->LabelScanMode->setText(tr("Scan Mode") + "\n" + tr(scan[std::clamp<int>(g.scanMode, 0, 2)]));
@@ -110,7 +110,7 @@ GameDetailsDialog::~GameDetailsDialog() = default;
 
 // mame -listxml <name>: the machine and the devices it uses.
 void GameDetailsDialog::runMame() {
-    QString exe = fe_.emulatorFile(sys_);
+    QString exe = fe_.emulatorFile(emulator_);
     if (exe.isEmpty() || !QFileInfo::exists(exe)) {
         mameError_ = tr("MAME is not set up, so the ROM files can't be listed.");
         return;
@@ -118,7 +118,7 @@ void GameDetailsDialog::runMame() {
     ProgramCall call;
     call.program = exe;
     call.arguments = QStringList{"-listxml", in_.game.name};
-    call.workingDirectory = fe_.mameFolder(sys_);
+    call.workingDirectory = fe_.mameFolder(emulator_);
     const ProgramAnswer answer = waitForProgram(parentWidget(), tr("Asking MAME for %1's files...").arg(in_.game.name), call);
     if (!answer.finished) {
         mameError_ = tr("MAME didn't answer, so the ROM files can't be listed.");
@@ -137,7 +137,7 @@ void GameDetailsDialog::runMame() {
 // the list's .elrom).
 void GameDetailsDialog::readSoftware() {
     const MameGame& g = in_.game;
-    const QString xml = QDir(SoftwareLists::hashFolder(fe_.mameIniPath(sys_), fe_.mameFolder(sys_))).filePath(g.softwareList + ".xml");
+    const QString xml = QDir(SoftwareLists::hashFolder(fe_.mameIniPath(emulator_), fe_.mameFolder(emulator_))).filePath(g.softwareList + ".xml");
     if (!QFileInfo::exists(xml)) {
         mameError_ = tr("%1 was not found, so the files can't be listed.").arg(QDir::toNativeSeparators(xml));
         return;
@@ -256,10 +256,10 @@ void GameDetailsDialog::fillLeft() {
     if (!sampleSet.isEmpty() || g.audioType == 2) {
         if (sampleSet.isEmpty()) sampleSet = g.name;
         MameIniFile mi;
-        mi.load(fe_.mameIniPath(sys_));
+        mi.load(fe_.mameIniPath(emulator_));
         QString found;
         for (const QString& d : splitPathList(mi.get("samplepath", "samples"))) {
-            QDir dir(resolvePath(fe_.mameFolder(sys_), d));
+            QDir dir(resolvePath(fe_.mameFolder(emulator_), d));
             for (const char* ext : {".zip", ".7z"})
                 if (found.isEmpty() && dir.exists(sampleSet + ext)) found = dir.filePath(sampleSet + ext);
         }

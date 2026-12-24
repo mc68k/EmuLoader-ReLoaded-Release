@@ -173,7 +173,7 @@ bool LanguageFile::load(const QString& file) {
 
 // The section a text of the program's context is in (LanguageSections.inc): "Favorites Manager"
 // for both eld::FavoritesManagerDialog and FormFavoritesManager
-static QString sectionOf(const QString& ctx) {
+static const QHash<QString, QString>& contextSections() {
     static const QHash<QString, QString> map = [] {
         struct E { const char* ctx; const char* section; };
         static const E all[] = {
@@ -183,7 +183,36 @@ static QString sectionOf(const QString& ctx) {
         for (const E& e : all) m.insert(QString::fromLatin1(e.ctx), QString::fromLatin1(e.section));
         return m;
     }();
-    return map.value(ctx, ctx);
+    return map;
+}
+static QString sectionOf(const QString& ctx) { return contextSections().value(ctx, ctx); }
+
+void LanguageFile::forEachText(const QString& file,
+                               const std::function<void(const QString&, int, const QString&, const QString&)>& f) {
+    struct Section {
+        QString name;
+        QStringList keys; // (in the file's order)
+        QHash<QString, QString> texts;
+    };
+    QVector<Section> sections;
+    QHash<QString, int> index;
+    parse(file, [&](const QString& name, const QString& k, QString v) {
+        if (name == "Language") return;
+        if (!index.contains(name)) {
+            index.insert(name, int(sections.size()));
+            sections << Section{name, {}, {}};
+        }
+        Section& s = sections[index.value(name)];
+        const QString key = QString(k).replace(kBar, QLatin1Char('|'));
+        if (!s.texts.contains(key)) s.keys << key;
+        s.texts.insert(key, v.replace(kBar, QLatin1Char('|')));
+    });
+    QHash<QString, int> places;
+    for (auto it = contextSections().cbegin(); it != contextSections().cend(); ++it)
+        if (it.key() != it.value()) ++places[it.value()];
+    for (const Section& s : std::as_const(sections))
+        for (const QString& k : s.keys)
+            if (const QString v = s.texts.value(k); !v.isEmpty()) f(s.name, places.value(s.name) + 1, k, v);
 }
 
 // A counted text (trp: n >= 0): its forms are parted by |, one for each group of numbers the
@@ -250,6 +279,23 @@ static void installFonts(const QString& language, const QString& font, int sizeD
     QApplication::setFont(ScriptFonts::shown(f));
 }
 
+static QString installedLocale; // the language in use ("" for English)
+
+QString headingCase(const QString& text, const QString& locale) {
+    const QString code = locale.section(QRegularExpression("[_-]"), 0, 0).toLower();
+    if (code == "ka") return text;
+    QString t = text;
+    if (code == "tr") t.replace('i', QChar(0x130));
+    if (code != "el") return t.toUpper();
+    // without the accent (the diaeresis stays): "Φάκελοι" -> "ΦΑΚΕΛΟΙ"
+    t = t.normalized(QString::NormalizationForm_D);
+    t.remove(QChar(0x301));
+    return t.normalized(QString::NormalizationForm_C).toUpper();
+}
+
+QString headingCase(const QString& text) { return headingCase(text, installedLocale); }
+QString installedLanguage() { return installedLocale; }
+
 QString installLanguage(const QString& id, const QStringList& folders, const QString& qtTranslationsDir) {
     if (id.isEmpty() || id.compare("English", Qt::CaseInsensitive) == 0) {
         installFonts({}, {}, 0);
@@ -259,10 +305,11 @@ QString installLanguage(const QString& id, const QStringList& folders, const QSt
         if (i.file.isEmpty() || !i.matches(id)) continue;
         auto* lf = new LanguageFile;
         lf->load(i.file);
+        installedLocale = i.locale.isEmpty() ? i.id : i.locale;
         installFonts(i.locale.isEmpty() ? i.id : i.locale, i.font, i.fontSize);
-        QCoreApplication::installTranslator(lf);
         if (!i.locale.isEmpty()) {
-            // Qt's own texts (standard buttons, file and color dialogs).
+            // Qt's own texts, where Qt has the language (file dialogs and the like). The language
+            // file's own section for them ([Standard Buttons and Windows]) comes before these.
             auto* qt = new QTranslator;
             QStringList dirs{qtTranslationsDir, QLibraryInfo::path(QLibraryInfo::TranslationsPath)};
             bool installed = false;
@@ -273,6 +320,7 @@ QString installLanguage(const QString& id, const QStringList& folders, const QSt
                 }
             if (!installed) delete qt; // (none for this language)
         }
+        QCoreApplication::installTranslator(lf); // (last: it's asked first)
         // right to left for Hebrew, Arabic... (set, so Qt's own texts don't decide it)
         QGuiApplication::setLayoutDirection(i.rightToLeft ? Qt::RightToLeft : Qt::LeftToRight);
         return i.id;

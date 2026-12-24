@@ -128,8 +128,8 @@ void MainWindow::setToolOrder(const QStringList& order, bool save) {
     layoutToolBar();
 }
 
-// The Guide button: a click opens the guide, a right-click its sections (as the Favorites and
-// MAMu_ buttons' menus); F1 opens it too.
+// The Guide button: a click opens the guide, a right-click its sections and its language (as the
+// Favorites and MAMu_ buttons' menus); F1 opens it too.
 void MainWindow::setupGuideButton() {
     auto* b = new ElButton(ui_->ToolBarButtons);
     b->setObjectName("ButtonGuide");
@@ -156,6 +156,8 @@ void MainWindow::setupGuideButton() {
         const QString a = QString::fromLatin1(anchor);
         menu->addAction(tr(title), this, [this, a] { openGuide(a); });
     }
+    menu->addSeparator();
+    menu->addAction(tr("Guide Language") + "...", this, [this] { chooseGuideLanguage(); })->setObjectName("GuideLanguageItem");
     b->setProperty("elMenu", QVariant::fromValue<QObject*>(menu)); // (the » menu: the sections)
     b->setContextMenuPolicy(Qt::CustomContextMenu);
     connect(b, &QWidget::customContextMenuRequested, this, [b, menu] { menu->exec(b->mapToGlobal(QPoint(8, b->height()))); });
@@ -232,7 +234,7 @@ void MainWindow::setupCpuFilter() {
     ed->setToolTip(tr("The games whose main CPU has this in its name; press Enter"));
     for (auto [b, file, tip] : {std::tuple{ui_->ButtonFilterCPUApply, "search.ico", QT_TR_NOOP("Apply")},
                                 std::tuple{ui_->ButtonFilterCPUReset, "refresh.ico", QT_TR_NOOP("Reset: all CPUs again")}}) {
-        b->setIcon(toolIcon(file, false));
+        b->setIcon(resourceIcon(file, false));
         b->setIconSize(QSize(20, 20));
         b->setFixedSize(30, 28);
         b->setToolTip(tr(tip));
@@ -350,7 +352,7 @@ void MainWindow::addToolBarPage(SettingsDialog& s, AfterSettings&) {
     in.showBar = !show || show->isChecked();
     in.bound = bound && bound->isChecked();
     in.showSearch = ui_->PanelSearchGames_ToolBar->isVisibleTo(ui_->PanelToolBar);
-    in.iconSize = fe_.ini().readInteger("ToolBar", "GamesFilters_IconSize", 1);
+    in.iconSize = fe_.ini().readInteger("ToolBar", "GamesFilters_IconSize", MediumToolBarIcons);
     in.setOrder = [this](const QStringList& o) { setToolOrder(o); };
     in.setShowBar = [this, show](bool on) {
         if (show) show->setChecked(on);
@@ -381,14 +383,14 @@ void MainWindow::addToolBarPage(SettingsDialog& s, AfterSettings&) {
     });
 }
 
-QIcon MainWindow::toolIcon(const QString& file, bool filters) const {
+QIcon MainWindow::resourceIcon(const QString& file, bool filters) const {
     return QIcon(filters ? fe_.resourcesFolder() + "main_icons/toolbar_filters/" + file : fe_.mainIcon(file));
 }
 
 // Port of TFormMain.AddDefaultIcons for the main tool bar: the picture of the icon, with the
 // overlay (main_icons\overlay\toolbar_overlay[_multi]_light.ico) drawn on top. The caption that
 // the original draws into the picture is cut off; ElButton shows it as text (ToolBarIcons).
-QIcon MainWindow::toolbarIcon(const QString& file, bool filters, int overlay) const {
+QIcon MainWindow::toolBarIcon(const QString& file, bool filters, int overlay) const {
     QString path = filters ? fe_.resourcesFolder() + "main_icons/toolbar_filters/" + file : fe_.mainIcon(file);
     QString ov = overlay < 0 ? QString()
                              : fe_.resourcesFolder() + "main_icons/overlay/" +
@@ -432,7 +434,7 @@ void MainWindow::setToolBarIcon(ElButton* b, const QString& file, bool filters, 
     b->setProperty("elIconFile", file);
     b->setProperty("elIconFilters", filters);
     b->setProperty("elIconOverlay", overlay);
-    b->setIcon(toolbarIcon(file, filters, overlay));
+    b->setIcon(toolBarIcon(file, filters, overlay));
     b->setCaption(ToolBarIcons::caption(file));
 }
 
@@ -450,7 +452,7 @@ void MainWindow::layoutToolBar() {
     f.setPixelSize(ToolBarIcons::captionPixelSize(toolIconSize_));
     QFontMetrics fm(f);
     int limit = std::max(64, pic.width() * 3 / 2);
-    int lines = 1;
+    int lines = 1, lineHeight = fm.height(); // (taller when a caption's letters come from a stand-in font)
     QList<QPair<ElButton*, int>> widths;
     for (ElButton* btn : ui_->ToolBarButtons->findChildren<ElButton*>()) {
         if (!onToolBar(btn)) continue;
@@ -459,12 +461,14 @@ void MainWindow::layoutToolBar() {
         int w = pic.width(), n = cap.isEmpty() ? 0 : 1;
         if (!cap.isEmpty()) {
             int one = fm.horizontalAdvance(cap);
+            const int oneLine = std::max(1, fm.boundingRect(QRect(0, 0, 10000, 1000), Qt::AlignLeft, cap).height());
+            lineHeight = std::max(lineHeight, oneLine);
             if (one <= limit) {
                 w = std::max(w, one);
             } else {
                 QRect r = fm.boundingRect(QRect(0, 0, limit, 1000), Qt::TextWordWrap | Qt::AlignHCenter, cap);
                 w = std::max(w, r.width());
-                n = std::min(2, std::max(1, r.height() / fm.height()));
+                n = std::clamp((r.height() + oneLine / 2) / oneLine, 1, 2);
             }
         }
         btn->setProperty("elCaptionLines", n);
@@ -473,8 +477,11 @@ void MainWindow::layoutToolBar() {
         // 4 px each side; a two-line caption 8 px, so neighboring two-line captions don't run together
         widths.append({btn, w + (n >= 2 ? 16 : 8)});
     }
-    toolButtonHeight_ = 3 + pic.height() + 2 + fm.height() * lines + 5;
-    for (auto [btn, w] : widths) btn->resize(w, toolButtonHeight_);
+    toolButtonHeight_ = 3 + pic.height() + 2 + lineHeight * lines + 5;
+    for (auto [btn, w] : widths) {
+        btn->setProperty("elCaptionLineHeight", lineHeight);
+        btn->resize(w, toolButtonHeight_);
+    }
     // The tool bar is as tall as its buttons, and the CPU filter's row under them when it's shown.
     int h = std::max(toolButtonHeight_ + 4, 52);
     if (ui_->PanelFilterCPU->isVisibleTo(ui_->PanelToolBar)) h += ui_->PanelFilterCPU->height(); // the CPU filter's row
@@ -487,16 +494,16 @@ void MainWindow::layoutToolBar() {
 
 void MainWindow::placeToolBarButtons() {
     QWidget* bar = ui_->ToolBarButtons;
-    if (!overflow_) {
-        overflow_ = new ElButton(bar);
-        overflow_->setObjectName("ToolBarOverflow");
-        overflow_->setText(QString::fromUtf8("\u00BB"));
-        overflow_->setToolTip(tr("More tool bar buttons"));
-        overflow_->setFlat(true);
-        overflow_->setFocusPolicy(Qt::NoFocus);
-        overflow_->setStyleSheet("QPushButton { border: none; background: transparent; font-size: 16px; }"
+    if (!toolBarOverflowButton_) {
+        toolBarOverflowButton_ = new ElButton(bar);
+        toolBarOverflowButton_->setObjectName("ToolBarOverflow");
+        toolBarOverflowButton_->setText(QString::fromUtf8("\u00BB"));
+        toolBarOverflowButton_->setToolTip(tr("More tool bar buttons"));
+        toolBarOverflowButton_->setFlat(true);
+        toolBarOverflowButton_->setFocusPolicy(Qt::NoFocus);
+        toolBarOverflowButton_->setStyleSheet("QPushButton { border: none; background: transparent; font-size: 16px; }"
                                  "QPushButton:hover { background: rgba(0, 120, 215, 30); }");
-        connect(overflow_, &QPushButton::clicked, this, &MainWindow::showToolBarOverflow);
+        connect(toolBarOverflowButton_, &QPushButton::clicked, this, &MainWindow::showToolBarOverflow);
     }
     // in the tool bar's order: buttons, separators (a line) and spaces (the room left, shared)
     struct Item { ElButton* button = nullptr; QWidget* separator = nullptr; bool space = false; };
@@ -549,10 +556,10 @@ void MainWindow::placeToolBarButtons() {
         vcl::place(b, QRect(x, 0, b->width(), toolButtonHeight_));
         x += b->width();
     }
-    overflow_->setVisible(overflowing);
+    toolBarOverflowButton_->setVisible(overflowing);
     if (overflowing) {
-        vcl::place(overflow_, QRect(x, 0, more, toolButtonHeight_));
-        overflow_->raise();
+        vcl::place(toolBarOverflowButton_, QRect(x, 0, more, toolButtonHeight_));
+        toolBarOverflowButton_->raise();
     }
 }
 
@@ -580,18 +587,18 @@ void MainWindow::showToolBarOverflow() {
             else b->click();
         });
     }
-    menu.exec(overflow_->mapToGlobal(QPoint(0, overflow_->height())));
+    menu.exec(toolBarOverflowButton_->mapToGlobal(QPoint(0, toolBarOverflowButton_->height())));
 }
 
 // Menu Options > Games List > Tool Bar Buttons > Icon Size: [ToolBar] GamesFilters_IconSize.
-void MainWindow::setToolBarIconSize(int idx) {
-    fe_.ini().writeInteger("ToolBar", "GamesFilters_IconSize", idx);
-    toolIconSize_ = idx == 0 ? QSize(68, 68) : idx == 2 ? QSize(30, 24) : QSize(48, 48);
+void MainWindow::setToolBarIconSize(int size) {
+    fe_.ini().writeInteger("ToolBar", "GamesFilters_IconSize", size);
+    toolIconSize_ = size == LargeToolBarIcons ? QSize(68, 68) : size == SmallToolBarIcons ? QSize(30, 24) : QSize(48, 48);
     for (ElButton* b : ui_->ToolBarButtons->findChildren<ElButton*>())
         if (b->property("elIconFile").isValid())
             setToolBarIcon(b, b->property("elIconFile").toString(), b->property("elIconFilters").toBool(),
                            b->property("elIconOverlay").toInt());
-    problemsIcon(); // (gray once seen)
+    updateProblemsIcon(); // (gray once seen)
     setSearchBarIcons();
     layoutToolBar();
     layoutSearchPanel();
@@ -606,7 +613,7 @@ void MainWindow::setSearchBarIcons() {
                            std::pair{ui_->ButtonFilterTitleReset_ToolBar, "refresh.ico"},
                            std::pair{ui_->ButtonFilterTitleSettings_ToolBar, "settings.ico"}}) {
         QIcon ic = ToolBarIcons::framed() ? ToolBarIcons::make(fe_.mainIcon(file), {}, searchIconSize(small), false, true)
-                                          : toolIcon(file, false);
+                                          : resourceIcon(file, false);
         for (const QSize& sz : ic.availableSizes()) ic.addPixmap(ic.pixmap(sz), QIcon::Disabled);
         b->setIcon(ic);
     }
@@ -621,7 +628,7 @@ QSize MainWindow::searchIconSize(bool small) const {
 // small tool bar (30x24) the text box moves up beside its label, which shows only with "Show
 // Filter Labels in Small Tool Bar"; "Use Small Icons" makes its buttons 16x16.
 void MainWindow::layoutSearchPanel() {
-    const int sizeIdx = fe_.ini().readInteger("ToolBar", "GamesFilters_IconSize", 1);
+    const int sizeIdx = fe_.ini().readInteger("ToolBar", "GamesFilters_IconSize", MediumToolBarIcons);
     const bool smallIcons = fe_.ini().readBool("ListFilter", "SearchBarUseSmallIcons", false);
     const bool labels = fe_.ini().readBool("ListFilter", "SearchBarBarShowFilterLabels", true);
     QLabel* label = ui_->LabelSearchGamesBy_ToolBar;
@@ -666,7 +673,7 @@ void MainWindow::setupToolBar() {
     // [ToolBar] FramedIcons: the pictures in the shared frame (1, the default) or as the original (0)
     ToolBarIcons::setFramed(fe_.ini().readBool("ToolBar", "FramedIcons", true));
     // [ToolBar] GamesFilters_IconSize: 0 -> 68x68, 1 -> 48x48 (default, as in the original), 2 -> 30x24
-    int sizeIdx = fe_.ini().readInteger("ToolBar", "GamesFilters_IconSize", 1);
+    int sizeIdx = fe_.ini().readInteger("ToolBar", "GamesFilters_IconSize", MediumToolBarIcons);
     toolIconSize_ = sizeIdx == 0 ? QSize(68, 68) : sizeIdx == 2 ? QSize(30, 24) : QSize(48, 48);
     // [ToolBar] GamesFilters_Buttons: one 0/1 per button in tool bar order, then the search panel.
     QString vis = fe_.ini().readString("ToolBar", "GamesFilters_Buttons");
@@ -781,9 +788,9 @@ void MainWindow::setupToolBar() {
     connect(ui_->ButtonGameFilterDriverStatus, &QPushButton::clicked, this, [this] {
         const char* drvIcons[] = {"filter4_01_all.ico", "filter4_02_good-imperfect.ico", "filter4_03_good.ico",
                                   "filter4_04_imperfect.ico", "filter4_05_preliminary.ico"};
-        QList<QIcon> icons;
-        for (const char* f : drvIcons) icons << toolIcon(f);
-        DriverStatusDialog dlg(filter_->driver(), filter_->driverCategory(), icons, this);
+        QList<QIcon> statusIcons;
+        for (const char* f : drvIcons) statusIcons << resourceIcon(f);
+        DriverStatusDialog dlg(filter_->driver(), filter_->driverCategory(), statusIcons, this);
         dlg.move(popupPos(ui_->ButtonGameFilterDriverStatus, dlg.size()));
         if (dlg.exec() != QDialog::Accepted) return;
         if (dlg.status() == filter_->driver() && dlg.category() == filter_->driverCategory()) return;
@@ -826,9 +833,9 @@ void MainWindow::setupToolBar() {
             a->setCheckable(true);
             a->setChecked(fe_.ini().readBool("ListFilter", key, def));
         }
-        menus_.on(item, [this, item = QString(item), key = QString(key)] {
-            QAction* a = menus_.action(item);
-            fe_.ini().writeInteger("ListFilter", key, a && a->isChecked() ? 1 : 0);
+        menus_.on(item, [this, menuItem = QString(item), iniKey = QString(key)] {
+            QAction* a = menus_.action(menuItem);
+            fe_.ini().writeInteger("ListFilter", iniKey, a && a->isChecked() ? 1 : 0);
             setSearchBarIcons(); // (the framed pictures are drawn for their size)
             layoutSearchPanel();
         });
@@ -854,7 +861,7 @@ void MainWindow::setupToolBar() {
         b->setText({});
         b->setFlat(true);
         b->setIconSize(QSize(24, 24));
-        if (imgIcons.contains(b->objectName())) b->setIcon(toolIcon(imgIcons.value(b->objectName()), false));
+        if (imgIcons.contains(b->objectName())) b->setIcon(resourceIcon(imgIcons.value(b->objectName()), false));
         b->setEnabled(false); // enabled as they're hooked up (setupImagePanel)
         QIcon ic = b->icon();
         // right to left the arrows point the other way, as the buttons' order does (previous
@@ -883,18 +890,18 @@ void MainWindow::setupToolBar() {
 }
 
 void MainWindow::updateFilterIcons() {
-    static const char* hm[] = {"filter3_01_listall.ico", "filter3_02_have.ico", "filter3_03_miss.ico",
+    static const char* haveMissIcons[] = {"filter3_01_listall.ico", "filter3_02_have.ico", "filter3_03_miss.ico",
                                "filter3_04_missroms.ico", "filter3_05_have_and_missroms.ico", "filter3_06_miss_and_missroms.ico"};
-    static const char* pc[] = {"filter2_01_both.ico", "filter2_02_parent.ico", "filter2_03_clone.ico"};
-    static const char* dr[] = {"filter4_01_all.ico", "filter4_02_good-imperfect.ico", "filter4_03_good.ico",
+    static const char* parentCloneIcons[] = {"filter2_01_both.ico", "filter2_02_parent.ico", "filter2_03_clone.ico"};
+    static const char* driverIcons[] = {"filter4_01_all.ico", "filter4_02_good-imperfect.ico", "filter4_03_good.ico",
                                "filter4_04_imperfect.ico", "filter4_05_preliminary.ico"};
     // (one picture per value: the filter keeps its values inside these)
-    static_assert(std::size(hm) == GamesFilter::HaveMissCount && std::size(pc) == GamesFilter::ParentCloneCount &&
-                      std::size(dr) == GamesFilter::DriverCount,
+    static_assert(std::size(haveMissIcons) == GamesFilter::HaveMissCount && std::size(parentCloneIcons) == GamesFilter::ParentCloneCount &&
+                      std::size(driverIcons) == GamesFilter::DriverCount,
                   "a picture for each filter value");
-    setToolBarIcon(ui_->ButtonGameFilterHaveMiss, hm[filter_->haveMiss()], true, 0);
-    setToolBarIcon(ui_->ButtonGameFilterParentClone, pc[filter_->parentClone()], true, 0);
-    setToolBarIcon(ui_->ButtonGameFilterDriverStatus, dr[filter_->driver()], true, 0);
+    setToolBarIcon(ui_->ButtonGameFilterHaveMiss, haveMissIcons[filter_->haveMiss()], true, 0);
+    setToolBarIcon(ui_->ButtonGameFilterParentClone, parentCloneIcons[filter_->parentClone()], true, 0);
+    setToolBarIcon(ui_->ButtonGameFilterDriverStatus, driverIcons[filter_->driver()], true, 0);
     { // SetMainToolBarIcon(ButtonArcadeGamesFilters): the filter's picture (no_icon.ico if it has none)
         QString name = filter_->arcadeFilter();
         QString file = "arcade_filters/" + name + ".ico";

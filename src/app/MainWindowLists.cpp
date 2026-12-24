@@ -32,17 +32,17 @@ QString MainWindow::playedFile(SystemId s) const {
 
 // The games list's Played, Last Played and Playtime columns.
 void MainWindow::loadPlayStats() {
-    played_.load(playedFile(sys_));
+    playStats_.load(playedFile(emulator_));
     for (MameGame& g : db_.games()) {
-        PlayStat s = played_.value(g.key());
+        PlayStat s = playStats_.value(g.key());
         g.played = s.times;
         g.lastPlayed = s.lastPlayed;
         g.playtime = s.playtime;
     }
 }
 
-// ResetPlayGameInfo: what 0 = all, 1 = total playtime, 2 = last played, 3 = times played.
-void MainWindow::resetPlayInfo(int what) {
+// ResetPlayGameInfo: all, the total playtime, the last played date or the times played.
+void MainWindow::resetPlayInfo(PlayReset what) {
     QStringList names;
     QList<int> rows;
     for (const QModelIndex& i : list_->selectionModel()->selectedRows()) {
@@ -52,20 +52,20 @@ void MainWindow::resetPlayInfo(int what) {
     }
     if (names.isEmpty()) return;
     QString why;
-    if (!played_.reset(playedFile(sys_), names, what, &why)) {
-        DiagnosticLog::write("error", "Play history not changed in " + QDir::toNativeSeparators(playedFile(sys_)) + ": " + why);
+    if (!playStats_.reset(playedFile(emulator_), names, what, &why)) {
+        DiagnosticLog::write("error", "Play history not changed in " + QDir::toNativeSeparators(playedFile(emulator_)) + ": " + why);
         QMessageBox box(QMessageBox::Warning, tr("Play History"),
                         tr("The play history couldn't be changed, so nothing was reset."), QMessageBox::Ok, this);
         box.setObjectName("PlayResetFailedMessage");
-        box.setInformativeText(tr("The file: %1\nThe reason: %2").arg(QDir::toNativeSeparators(playedFile(sys_)), why));
+        box.setInformativeText(tr("The file: %1\nThe reason: %2").arg(QDir::toNativeSeparators(playedFile(emulator_)), why));
         box.exec();
         return;
     }
     for (int r : rows) {
         MameGame& g = db_.games()[r];
-        if (what == 0 || what == 1) g.playtime = 0;
-        if (what == 0 || what == 2) g.lastPlayed = 0;
-        if (what == 0 || what == 3) g.played = 0;
+        if (what == PlayReset::All || what == PlayReset::Playtime) g.playtime = 0;
+        if (what == PlayReset::All || what == PlayReset::LastPlayed) g.lastPlayed = 0;
+        if (what == PlayReset::All || what == PlayReset::TimesPlayed) g.played = 0;
         model_->refreshRow(r);
     }
     updateStatus();
@@ -108,7 +108,7 @@ void MainWindow::showLastPlayed() {
         s.icon = QIcon(fe_.mainIcon(id == SystemId::MAME ? "emu_mame.ico" : "emu_hbmame.ico"));
         s.star = QIcon(fe_.mainIcon("favorite_game.ico"));
         QHash<QString, const MameGame*> byName; // FillGameDataFromMainGamesList: titles of this system's list
-        if (id == sys_)
+        if (id == emulator_)
             for (const MameGame& g : db_.games()) byName.insert(g.key().toLower(), &g);
         for (const QString& n : pg.order().mid(0, LastPlayedDialog::kTop)) {
             PlayStat st = pg.value(n);
@@ -131,8 +131,8 @@ void MainWindow::showLastPlayed() {
         QMessageBox::information(this, tr("Last Played Games"), tr("There are no games to show on any available system."));
         return;
     }
-    LastPlayedDialog dlg(systems, sys_, [this](SystemId id, const QString& name) {
-        return id == sys_ && selectGameByName(name);
+    LastPlayedDialog dlg(systems, emulator_, [this](SystemId id, const QString& name) {
+        return id == emulator_ && selectGameByName(name);
     }, this);
     dlg.exec();
     gamesView()->setFocus(); // FocusGamesList
@@ -145,7 +145,7 @@ void MainWindow::showLastPlayed() {
 void MainWindow::loadFavorites() {
     WinIni& ini = fe_.ini();
     QString file = fe_.userFile("favorites/" + ini.readString("Preferences", "FavoriteFile", "favorites.txt"));
-    favorites_.load(file, Frontend::fileBase(sys_));
+    favorites_.load(file, Frontend::fileBase(emulator_));
     // Early builds of this port kept favorites in [EmuLoaderQt] (now [EmuLoaderRL]) Favorites: move them to the file.
     QString old = ini.readString(kSection, "Favorites");
     if (!old.isEmpty()) {
@@ -177,8 +177,8 @@ void MainWindow::openFavoritesManager() {
         if (sys != "mame" && sys != "hbmame") return true;
         SystemId id = sys == "mame" ? SystemId::MAME : SystemId::HBMAME;
         // software list entries ("nes\smb"): checked when this system's software list games are loaded
-        if (name.contains('\\')) return id != sys_ || db_.softwareCount() == 0 || db_.find(name) != nullptr;
-        if (id == sys_) return db_.find(name) != nullptr;
+        if (name.contains('\\')) return id != emulator_ || db_.softwareCount() == 0 || db_.find(name) != nullptr;
+        if (id == emulator_) return db_.find(name) != nullptr;
         auto& other = lists[sys];
         if (!other) {
             other = std::make_shared<ElDatabase>();
@@ -207,7 +207,7 @@ void MainWindow::openFavoritesManager() {
 }
 
 // Delete / copy / move the selected games' files (PopupDeleteSelectedGamesClick)
-void MainWindow::gameFiles(FileAction action) {
+void MainWindow::openGameFiles(FileAction action) {
     QList<const MameGame*> games;
     for (const QModelIndex& i : list_->selectionModel()->selectedRows())
         games << &model_->game(filter_->mapToSource(i).row());
@@ -224,17 +224,17 @@ void MainWindow::gameFiles(FileAction action) {
     QString caption = action == FileAction::Delete ? tr("Delete Selected Games Files")
                     : action == FileAction::Copy ? tr("Copy Selected Games Files to Folder")
                                                  : tr("Move Selected Games Files to Folder");
-    const QStringList roms = fe_.romFolders(sys_);
+    const QStringList roms = fe_.romFolders(emulator_);
     if (roms.isEmpty() && action != FileAction::Delete) {
         QMessageBox::information(this, caption, tr("There is nothing to do: no ROM folders are set for MAME."));
         return;
     }
     // LoadFolders_ConfigFiles: MAME's cfg and nvram folders
     MameIniFile mi;
-    mi.load(fe_.mameIniPath(sys_));
+    mi.load(fe_.mameIniPath(emulator_));
     auto folder = [&](const char* key, const char* def) {
         QStringList l = splitPathList(mi.get(key, def));
-        return l.isEmpty() || fe_.mameFolder(sys_).isEmpty() ? QString() : resolvePath(fe_.mameFolder(sys_), l.first());
+        return l.isEmpty() || fe_.mameFolder(emulator_).isEmpty() ? QString() : resolvePath(fe_.mameFolder(emulator_), l.first());
     };
     const QString cfgDir = folder("cfg_directory", "cfg"), nvramDir = folder("nvram_directory", "nvram");
     QApplication::setOverrideCursor(Qt::WaitCursor);
@@ -251,7 +251,7 @@ void MainWindow::gameFiles(FileAction action) {
         list.append({g->name, g->title, findGameFiles(*g, roms, cfgDir, nvramDir)});
     }
     QApplication::restoreOverrideCursor();
-    GameFilesDialog dlg(action, caption, list, extrasIni(), Frontend::section(sys_), this);
+    GameFilesDialog dlg(action, caption, list, extrasIni(), Frontend::section(emulator_), this);
     dlg.exec();
     if (dlg.changedFiles()) rescanRoms(); // the sets that are gone show as missing
     gamesView()->setFocus();
@@ -262,7 +262,7 @@ QList<const MameGame*> MainWindow::selectedGames() const {
     for (const QModelIndex& i : list_->selectionModel()->selectedRows())
         games << &model_->game(filter_->mapToSource(i).row());
     if (games.isEmpty())
-        if (const MameGame* g = current()) games << g;
+        if (const MameGame* g = currentGame()) games << g;
     return games;
 }
 
@@ -301,7 +301,7 @@ void MainWindow::changeFavorite(bool add) {
 // lines, shared with the original). Misc > Special List shows only these games, or hides them.
 
 void MainWindow::loadSpecial() {
-    special_.load(fe_.iniFilesFolder() + "special.txt", Frontend::fileBase(sys_));
+    special_.load(fe_.iniFilesFolder() + "special.txt", Frontend::fileBase(emulator_));
     model_->special() = special_.names();
 }
 

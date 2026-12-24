@@ -1,0 +1,29 @@
+EmuLoader ReLoaded - Your Own "No Picture" Images
+-------------------------------------------------
+
+When a game has no picture in a category, EmuLoader shows the category's icon and says why there is
+no picture. You can show a picture of your own instead, a different one for each category.
+
+Make a folder named "img_missing" in the "resources\images" folder of your EmuLoader folder, and
+put the pictures in it under these names:
+
+  Title Snapshot    title.png
+  Game Snapshot     ingame.png
+  Marquee           marquee.png
+  Flyer             flyer.png
+  Cabinet           cabinet.png
+  Control Panel     controlpanel.png
+  Software Cover    softwarecover.png
+  PCB               pcb.png
+  Game Artwork      ingameartwork.png
+  End               end.png
+  Boss              boss.png
+  Logo              logo.png
+  Score             score.png
+  Versus            versus.png
+  Game Over         gameover.png
+  How to Play       howtoplay.png
+  Select            select.png
+
+The files must be .png. They can be any size and can have transparent parts. A category without a
+file here shows its icon as usual.

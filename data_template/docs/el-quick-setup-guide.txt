@@ -1,0 +1,83 @@
+EmuLoader ReLoaded - Quick Setup Guide
+--------------------------------------
+
+The shortest way to a working games list. The user guide has the details: press F1 in EmuLoader.
+
+
+INSTALLING
+----------
+
+With the setup program: start it, check the MAME program it found, choose a folder, click Install.
+On its last page, start EmuLoader and go on at "The games list" below.
+
+With the zip file:
+
+01. Unzip it into any folder you can write to, such as D:\EmuLoader-ReLoaded. Don't use "Program
+    Files", and don't put it inside MAME's own folder.
+
+02. Start EmuLoader-ReLoaded.exe and choose your language.
+
+If you have the original Emu Loader, there are two ways to keep your settings, favorites and play
+history:
+
+  - unzip into Emu Loader's own folder. Nothing of the original is overwritten, and it goes on
+    working as before; or
+
+  - unzip into a new folder, and choose your Emu Loader folder when EmuLoader ReLoaded asks for it
+    at the first start.
+
+
+MAME
+----
+
+03. If the list says that no emulator is set up yet, click Set Up MAME... (or open Menu Options, the
+    round button at the top left, > MAME/Arcade > Emulators Setup).
+
+04. Click Select, choose your mame.exe, then click OK. EmuLoader asks MAME for its version.
+
+MAME's ROM folders are MAME's own setting. To set them, use Menu Options > MAME/Arcade > Emulators
+Default Settings.
+
+
+THE GAMES LIST
+--------------
+
+05. Click Create the Games List. EmuLoader asks MAME for its list of machines and looks for your
+    ROMs. It takes a minute or two.
+
+06. Double-click a game to play it. Games in color are there; gray ones weren't found.
+
+After a MAME update, make the list again: Menu Options > MAME/Arcade > Create Arcade Games List.
+After adding ROMs: Menu Options > MAME/Arcade > Reload Arcade ROMs Folders.
+
+
+PICTURES AND EXTRA FILES (OPTIONAL)
+-----------------------------------
+
+Menu Options > Help > Visit Homepage > progetto-SNAPS has the sites to get these from.
+
+07. Pictures: put them in the folders MAME uses for them (named in MAME's ui.ini, and in mame.ini
+    for snapshots), loose or zipped. In MAME's own folder these are usually:
+
+      snap        game snapshots          cpanel      control panels
+      titles      title snapshots         pcb         circuit boards
+      flyers      flyers                  covers      software covers
+      cabinets    cabinets                logo        logos
+      marquees    marquees                manuals     game manuals (PDF)
+
+08. Categories: put catver.ini in the "arcade\filters" folder of your EmuLoader folder, and restart
+    EmuLoader. nplayers.ini (number of players), languages.ini (languages) and mess.ini (consoles and
+    computers) go there too.
+
+09. Game documents: put history.xml, mameinfo.dat, messinfo.dat, gameinit.dat, story.dat and marp.dat
+    in MAME's "dats" folder, then press F3 to show them.
+
+
+CONSOLES AND COMPUTERS (OPTIONAL)
+---------------------------------
+
+10. MAME also runs consoles and computers. To list them, turn on Settings > General > Enable Console
+    and Computer Support, then use Menu Options > MAME/Arcade > Create MAME Software Games List.
+
+
+If something doesn't work, see Help > View F.A.Q.

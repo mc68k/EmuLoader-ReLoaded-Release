@@ -84,6 +84,44 @@ window shows what's new and offers two ways to get it:
 
 The weekly check can be turned off in **Settings > General**.
 
+## What's new in 1.3.1
+
+40 languages, 37 of them new, now for the guide too, and fixes; nothing else works differently unless one of these happened to you.
+
+- **37 new languages**: EmuLoader and its setup program now also come in Albanian, Armenian, Basque,
+  Belarusian, Bulgarian, Catalan, Chinese (simplified and traditional), Croatian, Czech, Danish, Dutch,
+  Estonian, Finnish, Galician, Georgian, German, Greek, Icelandic, Italian, Korean, Latvian, Lithuanian,
+  Macedonian, Norwegian, Polish, Portuguese, Portuguese (Brazil), Romanian, Russian, Serbian, Slovak,
+  Slovenian, Spanish, Swedish, Turkish and Ukrainian. Choose yours in Settings > General > Language. They are
+  new, so corrections from people who speak them are welcome on the Issues page.
+- **The guide in the same 40 languages** (the 37 new ones, French, Hungarian and Japanese), with pictures in
+  each. F1 opens it in EmuLoader's language; to choose another, right-click the Guide button > Guide Language.
+  Its text is in plain files anyone can correct (`lang\guide\de.txt` for German): save the file, open the
+  guide again and it shows the change.
+- **Help > Visit Homepage** has progetto-SNAPS's pages for artwork, audio samples, catver.ini and pictures, and no
+  longer lists sites that are gone or emulators EmuLoader ReLoaded doesn't run. The Readme, F.A.Q. and Quick Setup Guide are written anew.
+- **The docs folder** no longer has the original's documents about things EmuLoader ReLoaded doesn't do; its change
+  logs are kept in `docs\history`. The first time the new version starts, it moves the old ones to the
+  `previous-version` folder. It leaves any you changed, and the `docs` folder of an original EmuLoader.
+- **The update window** shows what's new in larger text and a larger window, in your language when it has been
+  translated, and the download's progress window stays in the middle, the same size, while it works (all from the
+  next update on).
+- **Images Manager > Move Selected Files To Folder** no longer deletes pictures moved to the folder they are
+  already in (it says they are already there), and asks before replacing files of the same name, which then go
+  to the Recycle Bin.
+- **Copy / Move Selected Games Files** with Overwrite Files can no longer delete the file it is copying when
+  the destination is the folder it is in, written another way (other capitals, a mapped drive). A file being
+  replaced is kept until the new one is complete.
+- **Settings and favorites** are not written over when their file couldn't be read at that moment (another
+  program had it open). If it is EmuLoader's own settings file, EmuLoader says so and closes; start it again.
+- **Rename Image** and the Images Manager's rename leave out characters that can't be in a file name, so a typed
+  name can't move the picture to another folder. A rename that fails leaves the file under its own name.
+- **Accents** stay whole in the play history (titles on lines the original EmuLoader wrote) and in the Images
+  Manager's list of excluded icons.
+- **Old history and info files** that aren't in UTF-8 show their curly quotes, dashes and "..." (they were blank).
+- **MAME's messages** (a game that didn't start, the ROM audit) show accented folder names correctly.
+- **A damaged play history file** with a count at its highest value no longer turns it negative.
+
 ## What's new in 1.3.0
 
 - **A fresh look for the tool bar**: each picture sits in the same rounded frame, the buttons are closer
@@ -179,8 +217,8 @@ The weekly check can be turned off in **Settings > General**.
 - **MAME's software lists** and **multi-slot machines**, such as the Neo-Geo's cartridges.
 - **Scan Games** in one window, with MAME's own full check of every ROM and CHD.
 - **When a game doesn't start**, a window explains why, with MAME's own message.
-- **Translations**: every text can be translated with a language file. English (US), English (UK), French,
-  Hungarian and Japanese are included.
+- **Translations**: every text can be translated with a language file. English (US), English (UK) and 40 other
+  languages are included.
 - **A diagnostic log** to help track down problems.
 
 The user guide, `EmuLoader-ReLoaded-Guide.html` (**Help > EmuLoader ReLoaded User Guide**, or **F1**), describes

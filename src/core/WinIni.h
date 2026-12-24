@@ -15,6 +15,9 @@ public:
     bool load(const QString& path);
     bool save(const QString& path = {}) const;
     const QString& path() const { return path_; }
+    // The file is there but couldn't be read (in use by another program): nothing of it is known
+    // here, so save() refuses to write over it.
+    bool unread() const { return unread_; }
 
     QString readString(const QString& section, const QString& key, const QString& def = {}) const;
     int readInteger(const QString& section, const QString& key, int def = 0) const;
@@ -34,6 +37,7 @@ private:
     int find(const QString& section, const QString& key) const;
     QVector<Line> lines_;
     QString path_;
+    bool unread_ = false;
     bool utf8_ = false; // ANSI (Windows-1252) unless the file was UTF-8, like TMemIniFile
 };
 

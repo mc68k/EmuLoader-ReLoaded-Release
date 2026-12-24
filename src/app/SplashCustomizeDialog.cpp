@@ -60,11 +60,11 @@ SplashCustomizeDialog::SplashCustomizeDialog(const QString& imagesFolder, const 
         const int across = width - m.left() - m.right();
         const int beside = across - top->spacing() - panel->minimumSize().width();
         const bool side = beside >= SplashView::ArtW * 0.55;
-        const double scale = std::clamp((side ? beside : across) / double(SplashView::ArtW), 0.3, most);
+        const double fitScale = std::clamp((side ? beside : across) / double(SplashView::ArtW), 0.3, most);
         const auto dir = side ? QBoxLayout::LeftToRight : QBoxLayout::TopToBottom;
-        if (top->direction() == dir && std::abs(scale - view_->scale()) < 0.005) return false;
+        if (top->direction() == dir && std::abs(fitScale - view_->scale()) < 0.005) return false;
         top->setDirection(dir);
-        view_->setScale(scale);
+        view_->setScale(fitScale);
         return true;
     });
     auto color = [this] {

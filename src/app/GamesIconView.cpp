@@ -160,27 +160,27 @@ private:
     GamesIconView* v_;
 
     int fontColor(const MameGame& g) const {
-        const LightMode& lm = v_->lm_;
+        const LightMode& light = v_->light_;
         const bool active = v_->hasFocus() && v_->window()->isActiveWindow();
-        return active ? (g.setStatus == 1 ? lm.selMissFont : lm.selFont) : lm.selInactiveFont;
+        return active ? (g.setStatus == 1 ? light.selMissFont : light.selFont) : light.selInactiveFont;
     }
 
     // the selection bar's colors, as the details list draws them
     void selection(QPainter* p, const QRect& r, const MameGame& g) const {
-        const LightMode& lm = v_->lm_;
+        const LightMode& light = v_->light_;
         const bool active = v_->hasFocus() && v_->window()->isActiveWindow();
         const bool miss = g.setStatus == 1;
-        QColor top = LightMode::qc(active ? (miss ? lm.selMissTop : lm.selTop) : lm.selInactiveTop);
-        QColor bottom = LightMode::qc(active ? (miss ? lm.selMissBottom : lm.selBottom) : lm.selInactiveBottom);
-        const QColor frame = LightMode::qc(active ? (miss ? lm.selMissFrame : lm.selFrame) : lm.selInactiveFrame);
-        const int alpha = lm.selAlphaBlend ? 200 : 255;
+        QColor top = LightMode::qc(active ? (miss ? light.selMissTop : light.selTop) : light.selInactiveTop);
+        QColor bottom = LightMode::qc(active ? (miss ? light.selMissBottom : light.selBottom) : light.selInactiveBottom);
+        const QColor frame = LightMode::qc(active ? (miss ? light.selMissFrame : light.selFrame) : light.selInactiveFrame);
+        const int alpha = light.selAlphaBlend ? 200 : 255;
         top.setAlpha(alpha);
         bottom.setAlpha(alpha);
         QPainterPath path;
         const QRectF b = QRectF(r).adjusted(0.5, 0.5, -0.5, -0.5);
-        if (lm.selRoundCorners) path.addRoundedRect(b, 4, 4);
+        if (light.selRoundCorners) path.addRoundedRect(b, 4, 4);
         else path.addRect(b);
-        if (lm.selGradient) {
+        if (light.selGradient) {
             QLinearGradient grad(b.topLeft(), b.bottomLeft());
             grad.setColorAt(0, top);
             grad.setColorAt(1, bottom);
@@ -240,9 +240,9 @@ private:
             }
         }
         if (t.showTitle) {
-            const QRect tr(cell.left() + 2, area.bottom() + 4, cell.width() - 4, cell.bottom() - area.bottom() - 4);
+            const QRect titleRect(cell.left() + 2, area.bottom() + 4, cell.width() - 4, cell.bottom() - area.bottom() - 4);
             // (the two lines as twoLines broke them: wrapping again could make a third, cut in half)
-            p->drawText(tr, Qt::AlignHCenter | Qt::AlignTop, ownDirection(twoLines(caption, font, tr.width())));
+            p->drawText(titleRect, Qt::AlignHCenter | Qt::AlignTop, ownDirection(twoLines(caption, font, titleRect.width())));
         }
     }
 };
@@ -333,8 +333,8 @@ void GamesIconView::setThumbnails(const ThumbnailSettings& s) {
     if (mode_ == Thumbnails) setMode(Thumbnails);
 }
 
-void GamesIconView::setLook(const LightMode& lm) {
-    lm_ = lm;
+void GamesIconView::setLook(const LightMode& light) {
+    light_ = light;
     viewport()->update();
 }
 

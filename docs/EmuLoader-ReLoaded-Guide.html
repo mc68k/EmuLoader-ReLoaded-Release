@@ -113,7 +113,7 @@ figcaption { color: var(--muted); font-size: 14px; margin-top: 4px; }
 </nav>
 <main>
 
-<h1>EmuLoader ReLoaded 1.3.0</h1>
+<h1>EmuLoader ReLoaded 1.3.1</h1>
 <p class="build">Build: dev</p>
 <p>User guide for EmuLoader ReLoaded, the C++/Qt continuation of EmuLoader, for MAME and HBMAME.</p>
 
@@ -144,8 +144,8 @@ listed in <a href="#differences">Differences from the original</a>.</p>
 <a href="#notyet">Left out on purpose</a>.</div>
 
 <h2 id="start">Getting started</h2>
-<p>EmuLoader comes as a zip file (<code>EmuLoader-ReLoaded-1.3.0-windows.zip</code>) and, for those who'd rather
-not unzip, as a setup program (<code>EmuLoader-ReLoaded-1.3.0-setup.exe</code>). Both hold the same program.</p>
+<p>EmuLoader comes as a zip file (<code>EmuLoader-ReLoaded-1.3.1-windows.zip</code>) and, for those who'd rather
+not unzip, as a setup program (<code>EmuLoader-ReLoaded-1.3.1-setup.exe</code>). Both hold the same program.</p>
 <h3><span class="tag new">New</span> With the setup program</h3>
 <ol>
   <li>Start the setup program. It looks for MAME on your drives and shows the MAME program it found; click
@@ -156,8 +156,8 @@ not unzip, as a setup program (<code>EmuLoader-ReLoaded-1.3.0-setup.exe</code>).
   EmuLoader folder, but not MAME's own folder or one inside it. When EmuLoader is installed already, it suggests
   that folder, and your settings stay as they are.</li>
   <li>Choose whether you want a desktop shortcut, then click <b>Install</b>. A Start menu shortcut is always added.
-  The setup doesn't need administrator rights. It's in English, French, Hungarian or Japanese, whichever
-  Windows uses (English for other languages).</li>
+  The setup doesn't need administrator rights. It's in the language Windows uses, when it is one of
+  <a href="#language">EmuLoader's languages</a>, and in English otherwise.</li>
   <li>Its last page can start EmuLoader. Installed in your EmuLoader folder, it takes your settings from the
   original, as below. Anywhere else, it first asks whether you have EmuLoader, or an earlier copy of
   EmuLoader ReLoaded, in a different folder (see above): select it to bring your data over, or click <b>Skip</b>.
@@ -171,7 +171,7 @@ EmuLoader's files are never deleted.</p>
 <h3>Using your existing EmuLoader folder</h3>
 <ol>
   <li>Make a backup copy of your EmuLoader folder.</li>
-  <li>Unzip <code>EmuLoader-ReLoaded-1.3.0-windows.zip</code>. Then either:
+  <li>Unzip <code>EmuLoader-ReLoaded-1.3.1-windows.zip</code>. Then either:
     <ul>
       <li>copy the <em>contents</em> of its <code>EmuLoader-ReLoaded</code> folder into your EmuLoader folder
       (nothing of the original is overwritten; the program is <code>EmuLoader-ReLoaded.exe</code>), or</li>
@@ -370,7 +370,8 @@ its caption; a long caption takes two lines.</p>
   Metadata File (.cue) and Select Default Emulators, aren't shown.</li>
   <li><span class="tag new">New</span> The <b>Guide</b> button opens this guide. <kbd>F1</kbd> opens it from any of EmuLoader's windows, at
   that window's section (in Settings, the section of the tab you're on);
-  right-click it for What's Different, Getting Started, Keyboard and Mouse, and Troubleshooting.</li>
+  right-click it for What's Different, Getting Started, Keyboard and Mouse, and Troubleshooting. To read it in another language, see
+  <a href="#language-guide">Guide Language</a>.</li>
 </ul>
 <h3>Tool bar filters</h3>
 <ul>
@@ -550,8 +551,10 @@ The boxes under the list check or uncheck one kind of file for every game.</p>
   shows which sets are now missing. A clone kept inside its parent's set (merged) shows the parent's file,
   unchecked: deleting it removes the parent and all its clones.</li>
   <li><b>Copy / Move</b>: pick the destination folder. <i>Add System Folder</i> puts the files in a
-  <code>MAME</code> folder inside it; <i>Overwrite Files</i> replaces files already there. CHDs go into a folder
-  named after their game, where MAME looks for them.</li>
+  <code>MAME</code> folder inside it; <i>Overwrite Files</i> replaces files already there (each one is kept until
+  the new file is complete, so a copy that fails loses nothing). A file that is already in the destination folder
+  is left alone, however the folder is written. CHDs go into a folder named after their game, where MAME looks
+  for them.</li>
 </ul>
 <p>The choices are kept in <code>el_extras.ini [DeleteFiles]</code> and <code>[CopyMoveFiles]</code>.</p>
 
@@ -934,7 +937,8 @@ position are on Settings &gt; Colors (Image Hint Box).</p>
 <tr><td>Center All Splitters, Show Splitter Grip Icon, Customize Splitters</td><td>Multi-image layouts only: see above.</td></tr>
 <tr><td>Show Tool Bar</td><td>Show or hide the image buttons.</td></tr>
 <tr><td>Layout Settings</td><td>Categories and visibility of the layouts: see above.</td></tr>
-<tr><td>Rename Image, Delete Image</td><td>Rename the picture under the mouse (the extension is kept) or delete it
+<tr><td>Rename Image, Delete Image</td><td>Rename the picture under the mouse (the extension is kept; characters
+  that can't be in a file name, such as <code>\ / : * ?</code>, are left out) or delete it
   (it goes to the Recycle Bin). The window shows the picture, its file, size, date, type and dimensions, and the game.
   Pictures in zip files can't be renamed or deleted.</td></tr>
 <tr><td>Show Layout Dimensions</td><td>A small panel over the games list with the size in pixels of the images
@@ -1000,6 +1004,10 @@ deleting (Remove Selected from List or <kbd>Delete</kbd> only takes them off the
 Delete Selected Images. Deleted files go to the Recycle Bin. If the Recycle Bin can't take a file (a USB or
 network drive, a Recycle Bin that is full or switched off), Windows asks before deleting it permanently; a file
 you keep that way stays where it is. Deleting many files shows a progress window (Cancel stops it).</p>
+<p><b>Move Selected Files To Folder</b> (right-click the list) moves the selected pictures to a folder you pick;
+a zipped picture is unpacked there and taken out of its zip. Pictures already in that folder stay where they are.
+When the folder has files of the same names, EmuLoader asks first: <b>Yes</b> replaces them (the ones there go to
+the Recycle Bin), <b>No</b> moves only the others, <b>Cancel</b> moves nothing.</p>
 <h4>Zip Images</h4>
 <p><b>Zip Images</b> puts images into a zip file in their folder, named after the category
 (<code>snap\snap.zip</code>, where MAME and EmuLoader look). Its menu has <b>This Category</b>, <b>Selected Games'
@@ -1405,6 +1413,13 @@ translated with a language file, a plain text file in the <code>lang</code> fold
   with the Windows display language already selected when there's a file for it.
   Change it later in Settings &gt; General &gt; Language; the new language is used from the next start.</li>
 </ul>
+<h3 id="language-guide">Guide Language</h3>
+<p>This guide opens in EmuLoader's language. To read it in another one, right-click the <b>Guide</b> button and choose
+<b>Guide Language...</b>.</p>
+<figure><a href="guide-images/guide-language.png"><img src="guide-images/guide-language.png" alt="Guide Language." loading="lazy"></a><figcaption>Guide Language.</figcaption></figure>
+<p>To correct a translation of the guide, open its text file in Notepad: <code>lang\guide\de.txt</code> for German. Under
+each English text is a line with <code>=</code> and the translation. Change that line, save the file and open the guide
+again. To have the correction in the next version, attach the file to an issue on the Issues page.</p>
 <h3>Making a translation</h3>
 <ul>
   <li><b>Making a translation</b>: copy <code>lang\English.ini</code> and name the copy
@@ -1412,12 +1427,14 @@ translated with a language file, a plain text file in the <code>lang</code> fold
   (Portuguese, Brazil), <code>zh_TW.ini</code> (Chinese, traditional) and so on. Set <code>Name=</code> to the name
   shown in the list, in the language itself (<code>Name=Deutsch</code>, <code>Name=Français</code>);
   <code>Locale=</code> can be left empty, as the file name gives the language. The code also picks Qt's own
-  translation of its standard buttons and file dialogs (<code>translations\qtbase_de.qm</code>). Then fill in the
+  translation of its own texts, where there is one (<code>translations\qtbase_de.qm</code>); the buttons (OK,
+  Cancel, Yes, No), the right-click menu of text boxes, and the color and font windows are in the language file
+  itself, under <code>[Standard Buttons and Windows]</code>. Then fill in the
   right side of each line:
   <pre><code>[Menus]
 Add To Favorites=Zu Favoriten hinzufügen</code></pre></li>
-  <li><b>Fonts</b>: letters that a font doesn't have (Thai, Japanese, Korean, Chinese and others) are shown in
-  the system's own font for them, such as Leelawadee UI for Thai or Yu Gothic UI for Japanese, with the
+  <li><b>Fonts</b>: letters that a font doesn't have (Thai, Japanese, Korean, Chinese, Georgian, Armenian and others)
+  are shown in the system's own font for them, such as Leelawadee UI for Thai or Yu Gothic UI for Japanese, with the
   language's script first. This works with every font, including the ones you choose for the games list and its
   column titles. Some scripts read better in a font of their own or a little larger, so under
   <code>[Language]</code> a translation can set:
@@ -1461,10 +1478,23 @@ Add To Favorites=Zu Favoriten hinzufügen</code></pre></li>
   (<code>[FormPreferences]</code>, <code>[eld::MainWindow]</code> ...) still work, and the tool rewrites them
   with the new names.</li>
   <li>Not translated, on purpose: MAME option values (they're written to <code>mame.ini</code>), game titles and
-  manufacturers (they come from MAME), and this guide and the original's text files.</li>
-  <li>Translations included: French (<code>lang\fr.ini</code>), Hungarian (<code>lang\hu.ini</code>) and Japanese
-  (<code>lang\ja.ini</code>). They're new, so corrections from people who speak these languages are welcome
-  (on the Issues page). Names, links and abbreviations stay in English.</li>
+  manufacturers (they come from MAME), and the original's text files.</li>
+  <li><span class="tag new">New</span> <b>Translations included</b> (each is a file in <code>lang</code>, such as
+  <code>lang\de.ini</code>):
+  Albanian (<code>sq</code>), Armenian (<code>hy</code>), Basque (<code>eu</code>),
+  Belarusian (<code>be</code>), Bulgarian (<code>bg</code>), Catalan (<code>ca</code>),
+  Chinese, simplified (<code>zh_CN</code>), Chinese, traditional (<code>zh_TW</code>),
+  Croatian (<code>hr</code>), Czech (<code>cs</code>), Danish (<code>da</code>), Dutch (<code>nl</code>),
+  Estonian (<code>et</code>), Finnish (<code>fi</code>), French (<code>fr</code>), Galician (<code>gl</code>),
+  Georgian (<code>ka</code>), German (<code>de</code>), Greek (<code>el</code>), Hungarian (<code>hu</code>),
+  Icelandic (<code>is</code>), Italian (<code>it</code>), Japanese (<code>ja</code>), Korean (<code>ko</code>),
+  Latvian (<code>lv</code>), Lithuanian (<code>lt</code>), Macedonian (<code>mk</code>),
+  Norwegian (<code>nb</code>), Polish (<code>pl</code>), Portuguese (<code>pt</code>),
+  Portuguese, Brazil (<code>pt_BR</code>), Romanian (<code>ro</code>), Russian (<code>ru</code>),
+  Serbian (<code>sr</code>), Slovak (<code>sk</code>), Slovenian (<code>sl</code>), Spanish (<code>es</code>),
+  Swedish (<code>sv</code>), Turkish (<code>tr</code>) and Ukrainian (<code>uk</code>).
+  Most are new, so corrections from people who speak these languages are welcome (on the Issues page). Names,
+  links and abbreviations stay in English.</li>
   <li><b>English (UK)</b>: EmuLoader's texts are in US English (color, gray, center, favorites, customize).
   <code>lang\en_GB.ini</code> gives them in British spelling (colour, grey, centre, favourites, customise). A clean
   install on a British English Windows picks it; others choose English (UK) in Settings &gt; General &gt;
@@ -1525,6 +1555,7 @@ where the English does, or when it's wider than an English text that already doe
 <tr><th>File (in the data folder: EmuLoader's)</th><th>Contents</th></tr>
 <tr><td><code>resources\</code>, <code>docs\</code>, <code>arcade\filters\</code></td><td>Icons and pictures, game documents, <code>catver.ini</code> and the other filter files. Only read.</td></tr>
 <tr><td><code>lang\&lt;language code&gt;.ini</code></td><td><span class="tag new">New</span> Language files (<code>fr.ini</code>, <code>de.ini</code>, ...); the one in use is <code>[EmuLoaderRL] Language</code>.</td></tr>
+<tr><td><code>lang\guide\*.txt</code>, <code>guide-pictures.7z</code></td><td><span class="tag new">New</span> The guide's text and pictures in other languages; the one chosen is <code>[EmuLoaderRL] GuideLanguage</code>.</td></tr>
 <tr><td><code>EmuLoaderRL.lock</code>, <code>EmuLoaderRL.activate</code></td><td><span class="tag new">New</span> Used by Allow Only One Instance. You can ignore or delete them while EmuLoader is closed.</td></tr>
 </table></div>
 <p><b>Characters in the files.</b> <span class="tag diff">Different</span> Folder names and other settings may
@@ -1591,7 +1622,7 @@ one line: a line break pasted into one is saved as a space.</p>
 <tr><td>Night Mode</td><td>Customize Night Mode Colors shows the colors in the program itself; the original's previews, its "blue" defaults, the tool bar overlay icons and the check box pictures aren't ported.</td></tr>
 <tr><td>Splash screen</td><td>Long jobs have a Cancel button (or <kbd>Esc</kbd>). The version is at the top right by default, a little larger, clear of both pictures' artwork.</td></tr>
 <tr><td>Language</td><td>Every text can be translated with a language file (<code>lang\*.ini</code>). The original is English only.</td></tr>
-<tr><td>Help menu</td><td>Has "EmuLoader ReLoaded User Guide" (this page, also <kbd>F1</kbd>) and "Check for Updates" (see <a href="#updates">Checking for updates</a>).</td></tr>
+<tr><td>Help menu</td><td>Has "EmuLoader ReLoaded User Guide" (this page, also <kbd>F1</kbd>) and "Check for Updates" (see <a href="#updates">Checking for updates</a>). Visit Homepage has progetto-SNAPS's pages (artwork, samples, catver.ini, pictures) and leaves out sites that are gone.</td></tr>
 <tr><td>About</td><td>Shows the version and build, your setup (Windows, Qt and MAME versions) with Copy Version Info for a problem report, the data and settings folders, links (GitHub Page, Report a Problem, User Guide, Check for Updates) and the credits, with Licenses... for the licenses folder.</td></tr>
 </table></div>
 <h3>Everything else</h3>
@@ -1638,6 +1669,8 @@ you or your games is sent.</p>
   <li><b>Turn Off</b> (the weekly check's message only) stops the weekly check. Settings &gt; General &gt; <b>Check for
   Updates Once a Week</b> turns it on or off.</li>
 </ul>
+<p>What's new is shown in EmuLoader's language when it has been translated. Old documents that an earlier version came
+with are moved to <code>previous-version</code> the first time the new version starts, unless you changed them.</p>
 <p>If the update can't be installed, EmuLoader says why, changes nothing and offers the release's page instead.
 That happens when EmuLoader isn't allowed to change the files in its folder (for example under Program Files), when
 the download fails or is damaged, or when a file can't be replaced because another program has it open. Cancel stops
@@ -1659,6 +1692,11 @@ Folders after adding ROMs.</p>
 <p>The program isn't signed, so Windows SmartScreen may warn about it. Click More info &gt; Run anyway.
 Keep the DLLs and the <code>platforms</code>, <code>styles</code> and <code>imageformats</code> folders next
 to <code>EmuLoader-ReLoaded.exe</code>.</p>
+<h3>EmuLoader says its settings file couldn't be read</h3>
+<p>The file is there, but another program had it open at that moment (a backup or sync program, usually).
+EmuLoader closes without changing anything, so that empty settings are never saved over yours: close the other
+program, or wait a moment, and start EmuLoader again. The same care is taken with the smaller settings files and
+the favorites while EmuLoader runs: a file that can't be read is left as it is.</p>
 <h3>EmuLoader closes unexpectedly</h3>
 <p>When EmuLoader closes because of an error, it writes what happened to <code>EmuLoaderRL\crash.log</code>: the
 build, the time, and where in the program it happened. Report it on the

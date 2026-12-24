@@ -15,6 +15,9 @@
 
 namespace eld {
 
+// What Reset Selected Games Info clears (ResetPlayGameInfo's 0 to 3)
+enum class PlayReset { All, Playtime, LastPlayed, TimesPlayed };
+
 struct PlayStat {
     int times = 0;
     qint32 lastPlayed = 0; // DOS file date, 0 = never
@@ -36,10 +39,10 @@ public:
     PlayStat record(const QString& file, const QString& name, qint64 elapsedMs, const QDateTime& now,
                     QString* error = nullptr);
 
-    // ResetPlayGameInfo: what 0 = all (the line goes), 1 = total playtime, 2 = last played,
-    // 3 = times played. The lines stay where they are. False (and *error says why) if the file
+    // ResetPlayGameInfo: All (the line goes), Playtime (the total), LastPlayed,
+    // TimesPlayed. The lines stay where they are. False (and *error says why) if the file
     // couldn't be read or written; nothing is changed then.
-    bool reset(const QString& file, const QStringList& names, int what, QString* error = nullptr);
+    bool reset(const QString& file, const QStringList& names, PlayReset what, QString* error = nullptr);
 
     static QDateTime fromDosDate(qint32 d);
     static qint32 toDosDate(const QDateTime& t);
@@ -51,8 +54,8 @@ public:
 private:
     static bool parseLine(const QString& line, QString* name, PlayStat* s);
     // The file's lines (none if it isn't there); false, and *error, if it's there but can't be read.
-    static bool readLines(const QString& file, QStringList* lines, QString* error);
-    static bool writeLines(const QString& file, const QStringList& lines, QString* error);
+    static bool readLines(const QString& file, QStringList* lines, QString* error, bool* utf8 = nullptr);
+    static bool writeLines(const QString& file, const QStringList& lines, QString* error, bool utf8 = false);
     QHash<QString, PlayStat> stats_;
     QStringList order_;
 };

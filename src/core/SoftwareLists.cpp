@@ -214,7 +214,7 @@ bool SoftwareLists::create(const QString& xmlFile, const QString& list, const QS
         }
     }
     if (x.hasError()) {
-        if (error) *error = QString("%1: line %2: %3").arg(QDir::toNativeSeparators(xmlFile)).arg(x.lineNumber()).arg(x.errorString());
+        if (error) *error = QString("%1: line %2: %3").arg(QDir::toNativeSeparators(xmlFile), QString::number(x.lineNumber()), x.errorString());
         return false;
     }
     f.close();

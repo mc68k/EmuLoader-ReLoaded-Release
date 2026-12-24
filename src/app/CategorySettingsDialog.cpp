@@ -174,9 +174,9 @@ CategorySettingsDialog::CategorySettingsDialog(Frontend& fe, SystemId current, i
         SystemId s = systems_[system()];
         QString base = fe_.mameFolder(s);
         QStringList now = splitPathList(ui_->ImageCategoryFolder->text());
-        QString start = now.isEmpty() ? base : resolvePath(base, now.first());
+        QString startFolder = now.isEmpty() ? base : resolvePath(base, now.first());
         QString dir = QFileDialog::getExistingDirectory(
-            this, tr("Select a folder for %1 [%2]").arg(ImageFinder::title(category()), sectionOf(s)), start);
+            this, tr("Select a folder for %1 [%2]").arg(ImageFinder::title(category()), sectionOf(s)), startFolder);
         if (dir.isEmpty()) return;
         // Relative to MAME's folder when it's inside it, as MAME writes its own.
         QString rel = base.isEmpty() ? dir : QDir(base).relativeFilePath(dir);

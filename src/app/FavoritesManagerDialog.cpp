@@ -256,8 +256,8 @@ void FavoritesManagerDialog::cleanse() {
     const QString file = fileAt(row), listTitle = model_->item(row, Title)->text();
     QStringList all = FavoriteProfiles::entries(s_.folder, file);
     QStringList bad;
-    for (const QString& l : all)
-        if (s_.isValid && !s_.isValid(l)) bad << l;
+    for (const QString& line : all)
+        if (s_.isValid && !s_.isValid(line)) bad << line;
     if (bad.isEmpty()) {
         QMessageBox::information(this, title, tr("Every game in \u201c%1\u201d is in the games list. There's nothing to clean out.").arg(listTitle));
         return;
@@ -274,10 +274,10 @@ void FavoritesManagerDialog::cleanse() {
     auto* list = new QTreeView(&dlg);
     auto* m = new QStandardItemModel(0, 2, &dlg);
     m->setHorizontalHeaderLabels({tr("Name"), tr("System")});
-    for (const QString& l : bad) {
-        auto* n = new QStandardItem(l.section('=', 0, 0));
-        n->setData(l);
-        auto* sys = new QStandardItem(s_.systemOf ? s_.systemOf(l) : l.section('=', 1));
+    for (const QString& line : bad) {
+        auto* n = new QStandardItem(line.section('=', 0, 0));
+        n->setData(line);
+        auto* sys = new QStandardItem(s_.systemOf ? s_.systemOf(line) : line.section('=', 1));
         m->appendRow({n, sys});
     }
     list->setModel(m);

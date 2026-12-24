@@ -37,11 +37,11 @@ QStringList MainWindow::filtersInUse() const {
         return a ? a->text().remove('&') : QString();
     };
     if (filter_->favoritesOnly()) out << tr("Favorites only");
-    const char* hm[] = {"PopupShowHaveMiss", "PopupShowHave", "PopupShowMiss", "PopupShowMissROMs",
+    const char* haveMissMenus[] = {"PopupShowHaveMiss", "PopupShowHave", "PopupShowMiss", "PopupShowMissROMs",
                         "PopupShowHaveAndMissROMs", "PopupShowMissAndMissROMs"};
-    if (filter_->haveMiss() > 0 && filter_->haveMiss() < 6) out << caption(hm[filter_->haveMiss()]);
-    const char* pc[] = {"PopupShowParentClone", "PopupShowParent", "PopupShowClone"};
-    if (filter_->parentClone() > 0 && filter_->parentClone() < 3) out << caption(pc[filter_->parentClone()]);
+    if (filter_->haveMiss() > 0 && filter_->haveMiss() < 6) out << caption(haveMissMenus[filter_->haveMiss()]);
+    const char* parentCloneMenus[] = {"PopupShowParentClone", "PopupShowParent", "PopupShowClone"};
+    if (filter_->parentClone() > 0 && filter_->parentClone() < 3) out << caption(parentCloneMenus[filter_->parentClone()]);
     const QStringList driver = {QString(), tr("Good + Imperfect"), tr("Good"), tr("Imperfect"), tr("Preliminary")};
     if (filter_->driver() > 0 && filter_->driver() < driver.size()) out << tr("Driver status: %1").arg(driver[filter_->driver()]);
     if (!filter_->favoritesOnly() && filter_->arcadeFilter() != "allgames")
@@ -88,11 +88,11 @@ void MainWindow::updateEmptyListMessage() {
     QAbstractItemView* view = gamesView();
     if (!view) return;
     QWidget* host = view->viewport();
-    if (!emptyList_ || emptyList_->parentWidget() != host) {
-        delete emptyList_;
-        emptyList_ = new QWidget(host);
-        emptyList_->setObjectName("EmptyListMessage");
-        auto* lay = new QVBoxLayout(emptyList_);
+    if (!emptyListMessage_ || emptyListMessage_->parentWidget() != host) {
+        delete emptyListMessage_;
+        emptyListMessage_ = new QWidget(host);
+        emptyListMessage_->setObjectName("EmptyListMessage");
+        auto* lay = new QVBoxLayout(emptyListMessage_);
         lay->setContentsMargins(24, 24, 24, 24);
         lay->setSpacing(10);
         lay->addStretch(2);
@@ -116,25 +116,25 @@ void MainWindow::updateEmptyListMessage() {
         lay->addSpacing(6);
         lay->addWidget(button, 0, Qt::AlignHCenter);
         lay->addStretch(3);
-        host->installEventFilter(new FillParent(emptyList_));
+        host->installEventFilter(new FillParent(emptyListMessage_));
         connect(button, &QPushButton::clicked, this, [this] {
-            const QString what = emptyList_->property("action").toString();
+            const QString what = emptyListMessage_->property("action").toString();
             if (what == "setup") openEmulatorSetup();
             else if (what == "create") createGamesList();
             else if (what == "search") ui_->ButtonFilterTitleReset_ToolBar->click();
             else if (what == "filters") clearAllFilters();
         });
     }
-    if (filter_->rowCount() > 0 || setupPending_ || setupAsking_ > 0) { // (or a start-up question says it)
-        emptyList_->hide();
+    if (filter_->rowCount() > 0 || setupPending_ || setupQuestionsOpen_ > 0) { // (or a start-up question says it)
+        emptyListMessage_->hide();
         return;
     }
     // why it's empty, and what to do
     QString heading, text, button, action;
-    const QString name = Frontend::section(sys_);
+    const QString name = Frontend::section(emulator_);
     if (db_.games().isEmpty()) {
         const bool set = fe_.emulator(SystemId::MAME).isSet() || fe_.emulator(SystemId::HBMAME).isSet();
-        if (!set || !QFileInfo::exists(fe_.emulatorFile(sys_))) {
+        if (!set || !QFileInfo::exists(fe_.emulatorFile(emulator_))) {
             heading = set ? tr("%1 isn't where EmuLoader expects it.").arg(name) : tr("No emulator is set up yet.");
             text = tr("EmuLoader builds its list of games from %1. Tell it where %1 is, and it can then build the list.").arg(name);
             button = tr("Set Up %1...").arg(set ? name : QStringLiteral("MAME"));
@@ -162,13 +162,13 @@ void MainWindow::updateEmptyListMessage() {
         button = tr("Clear the Filters");
         action = "filters";
     }
-    emptyList_->findChild<QLabel*>("EmptyListHeading")->setText(heading);
-    emptyList_->findChild<QLabel*>("EmptyListText")->setText(text);
-    emptyList_->findChild<QPushButton*>("EmptyListButton")->setText(button);
-    emptyList_->setProperty("action", action);
-    emptyList_->setGeometry(host->rect());
-    emptyList_->show();
-    emptyList_->raise();
+    emptyListMessage_->findChild<QLabel*>("EmptyListHeading")->setText(heading);
+    emptyListMessage_->findChild<QLabel*>("EmptyListText")->setText(text);
+    emptyListMessage_->findChild<QPushButton*>("EmptyListButton")->setText(button);
+    emptyListMessage_->setProperty("action", action);
+    emptyListMessage_->setGeometry(host->rect());
+    emptyListMessage_->show();
+    emptyListMessage_->raise();
 }
 
 } // namespace eld

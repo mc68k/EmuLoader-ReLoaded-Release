@@ -75,19 +75,19 @@ void MainWindow::startupSetupCheck() {
     }
     setupPending_ = false;
     SetupAsking asking(this); // (the list's own message after the answer: Not Now)
-    const QString name = Frontend::section(sys_);
-    const QString saved = fe_.emulator(sys_).file;
+    const QString name = Frontend::section(emulator_);
+    const QString saved = fe_.emulator(emulator_).file;
     const bool anySet = fe_.emulator(SystemId::MAME).isSet() || fe_.emulator(SystemId::HBMAME).isSet();
     QString heading, text;
     if (!anySet) {
         heading = tr("No emulator is set up yet.");
         text = tr("EmuLoader runs your games with MAME. Tell it where mame.exe is, and it can then build the games list from it.");
-    } else if (saved.isEmpty() || !QFileInfo::exists(fe_.emulatorFile(sys_))) {
+    } else if (saved.isEmpty() || !QFileInfo::exists(fe_.emulatorFile(emulator_))) {
         heading = tr("%1 isn't where EmuLoader expects it.").arg(name);
         text = tr("EmuLoader looked for %1 and couldn't find it. If %2 has moved, set its new place.")
-                   .arg(QDir::toNativeSeparators(fe_.emulatorFile(sys_)), name);
+                   .arg(QDir::toNativeSeparators(fe_.emulatorFile(emulator_)), name);
     } else {
-        if (db_.games().isEmpty() && !QFileInfo::exists(fe_.databaseFile(sys_))) askCreateGamesList(false);
+        if (db_.games().isEmpty() && !QFileInfo::exists(fe_.databaseFile(emulator_))) askCreateGamesList(false);
         return;
     }
     QMessageBox box(QMessageBox::Information, QStringLiteral(EL_PRODUCT_NAME), heading, QMessageBox::NoButton, this);
@@ -106,9 +106,9 @@ void MainWindow::startupSetupCheck() {
 // afterSetup: the emulator was just set up (Emulators Setup); otherwise at start-up
 void MainWindow::askCreateGamesList(bool afterSetup) {
     SetupAsking asking(this);
-    const QString name = Frontend::section(sys_);
+    const QString name = Frontend::section(emulator_);
     QMessageBox box(QMessageBox::Question, afterSetup ? tr("Emulators Setup") : QStringLiteral(EL_PRODUCT_NAME),
-                    afterSetup ? tr("%1 is set up.").arg(fe_.emulator(sys_).version) : tr("There's no games list yet."),
+                    afterSetup ? tr("%1 is set up.").arg(fe_.emulator(emulator_).version) : tr("There's no games list yet."),
                     QMessageBox::NoButton, this);
     box.setObjectName("CreateGamesListMessage");
     box.setInformativeText(tr("EmuLoader builds its list of games from %1. It takes a minute or two.").arg(name));

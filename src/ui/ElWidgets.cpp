@@ -9,6 +9,8 @@
 
 #include <QMouseEvent>
 #include <QPainter>
+#include <QProgressDialog>
+#include <QScreen>
 #include <QStyleOptionButton>
 #include <QStylePainter>
 #include <algorithm>
@@ -202,7 +204,7 @@ void ElButton::paintEvent(QPaintEvent* e) {
     p.drawControl(QStyle::CE_PushButton, opt); // the background (hover, pressed) only
     QIcon::Mode mode = !isEnabled() ? QIcon::Disabled : QIcon::Normal;
     QSize is = iconSize();
-    int lineH = fontMetrics().height();
+    int lineH = std::max(fontMetrics().height(), property("elCaptionLineHeight").toInt());
     int lines = caption_.isEmpty() ? 0 : std::max(1, property("elCaptionLines").toInt());
     int top = caption_.isEmpty() ? (height() - is.height()) / 2 : 3;
     QRect iconRect(QPoint((width() - is.width()) / 2, top), is);
@@ -306,11 +308,13 @@ const NamedColor kColors[] = {
     {QT_TRANSLATE_NOOP("eld::ElColorBox", "Menu Highlight"), int(0xFF00001D)},
     {QT_TRANSLATE_NOOP("eld::ElColorBox", "Menu Bar"), int(0xFF00001E)},
 };
-// Windows 10 default system colors (GetSysColor), used off Windows.
+#ifndef Q_OS_WIN
+// Windows 10 default system colors (GetSysColor): the stand-in off Windows, where there are none to ask for.
 const QRgb kSysColors[31] = {
     0xC8C8C8, 0x000000, 0x99B4D1, 0xBFCDDB, 0xF0F0F0, 0xFFFFFF, 0x646464, 0x000000, 0x000000, 0x000000,
     0xB4B4B4, 0xF4F7FC, 0xABABAB, 0x0078D7, 0xFFFFFF, 0xF0F0F0, 0xA0A0A0, 0x6D6D6D, 0x000000, 0x000000,
     0xFFFFFF, 0x696969, 0xE3E3E3, 0x000000, 0xFFFFE1, 0x000000, 0x0066CC, 0xB9D1EA, 0xD7E4F2, 0x3399FF, 0xF0F0F0};
+#endif
 QIcon swatch(const QColor& c) {
     QPixmap px(16, 12);
     px.fill(c);
@@ -345,7 +349,7 @@ ElColorBox::ElColorBox(QWidget* parent) : QComboBox(parent) {
     fill();
     connect(this, QOverload<int>::of(&QComboBox::activated), this, [this](int i) {
         if (i == 0) { // "Custom..." (cbCustomColor)
-            QColor c = QColorDialog::getColor(toQColor(last_), this, "Color");
+            QColor c = QColorDialog::getColor(toQColor(last_), this, QCoreApplication::translate("QColorDialog", "Select Color"));
             setTColor(c.isValid() ? fromQColor(c) : last_);
         } else {
             last_ = itemData(i).toInt();
@@ -506,5 +510,20 @@ void ElSplitter::mouseMoveEvent(QMouseEvent* e) {
 }
 
 void ElSplitter::mouseReleaseEvent(QMouseEvent*) { target_ = nullptr; }
+
+void steadyProgress(QProgressDialog* d, const QStringList& texts) {
+    int w = 420;
+    for (const QString& t : texts) w = std::max(w, d->fontMetrics().horizontalAdvance(t) + 60);
+    QWidget* over = d->parentWidget() ? d->parentWidget()->window() : nullptr;
+    const QScreen* screen = over ? over->screen() : d->screen();
+    const QRect room = screen ? screen->availableGeometry() : QRect(0, 0, 1024, 768);
+    d->setFixedWidth(std::min(w, room.width() - 40));
+    d->adjustSize();
+    QRect r(QPoint(), d->size());
+    r.moveCenter(over && over->isVisible() && !over->isMinimized() ? over->frameGeometry().center() : room.center());
+    r.moveLeft(std::clamp(r.left(), room.left(), std::max(room.left(), room.right() - r.width())));
+    r.moveTop(std::clamp(r.top(), room.top(), std::max(room.top(), room.bottom() - r.height())));
+    d->move(r.topLeft());
+}
 
 } // namespace eld
