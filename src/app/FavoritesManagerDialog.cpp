@@ -219,7 +219,7 @@ void FavoritesManagerDialog::createProfile(bool copy) {
         if (QFileInfo::exists(full))
             QMessageBox::warning(this, title,
                                  tr("A new list couldn't be made: the favorites folder already holds 1,000 lists, the most "
-                                    "EmuLoader can number. Delete or rename some lists, then try again."));
+                                    "EmuLoader ReLoaded can number. Delete or rename some lists, then try again."));
         else
             FileProblem::cantSave(this, title, QDir(s_.folder).filePath("favorites1.txt"));
         return;

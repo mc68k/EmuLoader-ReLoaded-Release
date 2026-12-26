@@ -19,7 +19,7 @@ QString FileProblem::whyNotWritable(const QString& path) {
     }
     if (f.exists() && !f.isWritable()) return tr("The file is read-only.");
     if (QFileInfo(dir).isDir() && !QFileInfo(dir).isWritable())
-        return tr("The folder %1 is read-only, or EmuLoader isn't allowed to write in it.").arg(QDir::toNativeSeparators(dir));
+        return tr("The folder %1 is read-only, or EmuLoader ReLoaded isn't allowed to write in it.").arg(QDir::toNativeSeparators(dir));
     const QStorageInfo disk(dir);
     if (disk.isValid() && disk.bytesAvailable() >= 0 && disk.bytesAvailable() < 1024 * 1024)
         return tr("The disk is full (%1 free).").arg(QLocale().formattedDataSize(disk.bytesAvailable()));

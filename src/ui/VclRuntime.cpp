@@ -3,6 +3,10 @@
 #include "ScriptFonts.h"
 #include "ElWidgets.h"
 
+#include <QPalette>
+#include <QGuiApplication>
+#include <QStyleHints>
+#include <QApplication>
 #include <QAbstractButton>
 #include <QAbstractScrollArea>
 #include <QAbstractSpinBox>
@@ -42,6 +46,44 @@ QString str(const QWidget* w, const char* prop) {
 }
 
 static NightLook g_night;
+#ifndef Q_OS_WIN
+static QPalette lightPalette() { // (Fusion's own light one)
+    const QColor back(239, 239, 239), mid = back.darker(130), dark = back.darker(150), shadow = dark.darker(135);
+    const QColor gray(190, 190, 190);
+    QPalette p(Qt::black, back, back.lighter(150), dark, mid, Qt::black, Qt::white);
+    p.setColor(QPalette::Midlight, mid.lighter(110));
+    p.setColor(QPalette::Button, back);
+    p.setColor(QPalette::ButtonText, Qt::black);
+    p.setColor(QPalette::Shadow, shadow);
+    p.setColor(QPalette::AlternateBase, QColor(247, 247, 247));
+    p.setColor(QPalette::Highlight, QColor(48, 140, 198));
+    p.setColor(QPalette::HighlightedText, Qt::white);
+    p.setColor(QPalette::ToolTipBase, QColor(255, 255, 220));
+    p.setColor(QPalette::ToolTipText, Qt::black);
+    p.setColor(QPalette::PlaceholderText, QColor(0, 0, 0, 128));
+    p.setColor(QPalette::Link, QColor(0, 0, 255));
+    p.setColor(QPalette::LinkVisited, QColor(128, 0, 128));
+    for (QPalette::ColorRole r : {QPalette::WindowText, QPalette::Text, QPalette::ButtonText})
+        p.setColor(QPalette::Disabled, r, gray);
+    p.setColor(QPalette::Disabled, QPalette::Base, back);
+    p.setColor(QPalette::Disabled, QPalette::Dark, QColor(209, 209, 209).darker(110));
+    p.setColor(QPalette::Disabled, QPalette::Shadow, shadow.lighter(150));
+    p.setColor(QPalette::Disabled, QPalette::Highlight, QColor(145, 145, 145));
+    return p;
+}
+#endif
+
+void setColorScheme(bool dark) {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 8, 0)
+    QGuiApplication::styleHints()->setColorScheme(dark ? Qt::ColorScheme::Dark : Qt::ColorScheme::Light);
+#endif
+#ifdef Q_OS_WIN
+    if (!dark) QApplication::setPalette(QApplication::style()->standardPalette());
+#else
+    if (!dark) QApplication::setPalette(lightPalette());
+#endif
+}
+
 void setNight(const NightLook& n) { g_night = n; }
 const NightLook& night() { return g_night; }
 

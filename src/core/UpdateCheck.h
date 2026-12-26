@@ -1,7 +1,7 @@
 // UpdateCheck - is there a newer EmuLoader ReLoaded? The latest release of the public release
 // repository on GitHub (its tag, "v1.0.0"), compared with the running version. Only the version
 // number is asked for: nothing about the user or their games is sent. The answer also gives the
-// release's notes and its Windows zip, which Install Update downloads (UpdateInstall).
+// release's notes and its Windows zip or AppImage, which Install Update downloads (UpdateInstall).
 #pragma once
 
 #include <QByteArray>
@@ -31,7 +31,8 @@ struct Release {
     QString page;     // the release's page (html_url)
     QString notes;    // what's new (the release's text, Markdown)
     bool prerelease = false;
-    // the Windows zip ("EmuLoader-ReLoaded-1.3.1-windows.zip"): empty url when there's none
+    // the download: the Windows zip ("EmuLoader-ReLoaded-1.3.3-windows.zip"), or the file whose
+    // name ends as parse() was told to look for. Empty url when there's none
     struct Zip {
         QString name;
         QString url;     // browser_download_url
@@ -40,9 +41,10 @@ struct Release {
     } zip;
 };
 
+inline constexpr char kWindowsDownload[] = "-windows.zip", kAppImageDownload[] = "-x86_64.AppImage";
 enum class Answer { Release, NoneYet, Unreadable };
 // GitHub's answer: a release, "Not Found" (none published yet), or something else (error says what)
-Answer parse(const QByteArray& json, Release* out, QString* error = nullptr);
+Answer parse(const QByteArray& json, Release* out, QString* error = nullptr, const QString& download = kWindowsDownload);
 
 // The numbers of a version ("v1.2.3", "1.2", "1.0 beta", "v1.1.0-rc1") and whether it's a
 // pre-release (a word after the numbers: "beta", "-rc1")

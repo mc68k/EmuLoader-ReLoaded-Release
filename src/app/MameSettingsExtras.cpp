@@ -234,6 +234,9 @@ QString MameSettingsDialog::pluginIniPath() const {
     QDir emu(fe_.mameFolder(emulator_));
     if (QFileInfo::exists(emu.filePath("plugin.ini"))) return emu.filePath("plugin.ini");
     QString inIni = QDir(fe_.iniDir(emulator_)).filePath("plugin.ini");
+#ifndef Q_OS_WIN
+    if (!QFileInfo::exists(inIni)) return QFileInfo(fe_.mameIniPath(emulator_)).dir().filePath("plugin.ini");
+#endif
     return QFileInfo::exists(inIni) ? inIni : emu.filePath("plugin.ini");
 }
 

@@ -113,7 +113,7 @@ figcaption { color: var(--muted); font-size: 14px; margin-top: 4px; }
 </nav>
 <main>
 
-<h1>EmuLoader ReLoaded 1.3.1</h1>
+<h1>EmuLoader ReLoaded 1.3.3</h1>
 <p class="build">Build: dev</p>
 <p>User guide for EmuLoader ReLoaded, the C++/Qt continuation of EmuLoader, for MAME and HBMAME.</p>
 
@@ -144,21 +144,21 @@ listed in <a href="#differences">Differences from the original</a>.</p>
 <a href="#notyet">Left out on purpose</a>.</div>
 
 <h2 id="start">Getting started</h2>
-<p>EmuLoader comes as a zip file (<code>EmuLoader-ReLoaded-1.3.1-windows.zip</code>) and, for those who'd rather
-not unzip, as a setup program (<code>EmuLoader-ReLoaded-1.3.1-setup.exe</code>). Both hold the same program.</p>
+<p>EmuLoader ReLoaded comes as a zip file (<code>EmuLoader-ReLoaded-1.3.3-windows.zip</code>) and, for those who'd rather
+not unzip, as a setup program (<code>EmuLoader-ReLoaded-1.3.3-setup.exe</code>). Both hold the same program.</p>
 <h3><span class="tag new">New</span> With the setup program</h3>
 <ol>
   <li>Start the setup program. It looks for MAME on your drives and shows the MAME program it found; click
-  <b>Browse...</b> to choose another, or leave the box empty. EmuLoader is set up to use it the first time it
+  <b>Browse...</b> to choose another, or leave the box empty. EmuLoader ReLoaded is set up to use it the first time it
   starts (unless it brings your settings over from another EmuLoader, which has its own).</li>
   <li>It suggests a folder beside MAME's, for example <code>D:\EmuLoader-ReLoaded</code> when MAME is in
   <code>D:\MAME</code> (with no MAME, a folder in your own user folder). You can choose another one, such as your
-  EmuLoader folder, but not MAME's own folder or one inside it. When EmuLoader is installed already, it suggests
+  EmuLoader folder, but not MAME's own folder or one inside it. When EmuLoader ReLoaded is installed already, it suggests
   that folder, and your settings stay as they are.</li>
   <li>Choose whether you want a desktop shortcut, then click <b>Install</b>. A Start menu shortcut is always added.
   The setup doesn't need administrator rights. It's in the language Windows uses, when it is one of
-  <a href="#language">EmuLoader's languages</a>, and in English otherwise.</li>
-  <li>Its last page can start EmuLoader. Installed in your EmuLoader folder, it takes your settings from the
+  <a href="#language">EmuLoader ReLoaded's languages</a>, and in English otherwise.</li>
+  <li>Its last page can start EmuLoader ReLoaded. Installed in your EmuLoader folder, it takes your settings from the
   original, as below. Anywhere else, it first asks whether you have EmuLoader, or an earlier copy of
   EmuLoader ReLoaded, in a different folder (see above): select it to bring your data over, or click <b>Skip</b>.
   Then click <b>Create the Games List</b> (with the MAME box left empty, carry on from step 3 of
@@ -171,7 +171,7 @@ EmuLoader's files are never deleted.</p>
 <h3>Using your existing EmuLoader folder</h3>
 <ol>
   <li>Make a backup copy of your EmuLoader folder.</li>
-  <li>Unzip <code>EmuLoader-ReLoaded-1.3.1-windows.zip</code>. Then either:
+  <li>Unzip <code>EmuLoader-ReLoaded-1.3.3-windows.zip</code>. Then either:
     <ul>
       <li>copy the <em>contents</em> of its <code>EmuLoader-ReLoaded</code> folder into your EmuLoader folder
       (nothing of the original is overwritten; the program is <code>EmuLoader-ReLoaded.exe</code>), or</li>
@@ -190,13 +190,27 @@ EmuLoader's files are never deleted.</p>
   top left, &gt; MAME/Arcade &gt; Emulators Setup). Click <b>Select</b> and choose <code>mame.exe</code> (any MAME
   build works, including custom builds such as <code>mamearcade.exe</code>), then <b>OK</b>. See
   <a href="#emusetup">Emulators Setup</a>.</li>
-  <li>Click <b>Create the Games List</b>. EmuLoader runs <code>mame -listxml</code> and scans your
+  <li>Click <b>Create the Games List</b>. EmuLoader ReLoaded runs <code>mame -listxml</code> and scans your
   ROM folders, which takes a minute or two. A progress window shows each step, the machines found so far
   ("Found 12,500 machines") and the elapsed time. <b>Cancel</b> stops it and keeps the list you had.</li>
 </ol>
 <p>The scan looks for each game's zip file (or 7z, or folder). With split sets, a clone whose ROMs are all its
 parent's has no file of its own, as MAME expects; it counts as available when its parent is. This needs a
 games list made by this version (a list made before doesn't know which clones those are: recreate it).</p>
+<h3 id="linux"><span class="tag new">New</span> On Linux</h3>
+<p>For Linux there's one file, <code>EmuLoader-ReLoaded-x86_64.AppImage</code>. It runs on Ubuntu 24.04 and on
+other systems as new as that or newer, and nothing else has to be installed but MAME.
+Tested on: Ubuntu 24.04, Ubuntu 26.04, Fedora 45 (KDE).</p>
+<ol>
+  <li>Put it in a folder where it can stay, for example <code>Applications</code> in your home folder. Right-click it,
+  open its properties and allow it to run as a program. Then double-click it.</li>
+  <li>At the first start it asks whether to add itself to the applications menu: click <b>OK</b>. Help &gt; <b>Show in
+  the Applications Menu</b> adds it or takes it out later.</li>
+  <li>Set up MAME as in <b>Starting fresh</b>, from step 3. The MAME of Ubuntu's own package is
+  <code>/usr/games/mame</code>.</li>
+</ol>
+<p>Your settings, games lists and favorites are in <code>.local/share/EmuLoader-ReLoaded</code> in your home folder.
+It's a hidden folder: <kbd>Ctrl</kbd>+<kbd>H</kbd> shows it in Ubuntu's file manager.</p>
 
 <h2 id="window">The main window</h2>
 <figure><a href="guide-images/main-window.png"><img src="guide-images/main-window.png" alt="The main window with Ms. Pac-Man selected." loading="lazy"></a><figcaption>The main window with Ms. Pac-Man selected.</figcaption></figure>
@@ -215,7 +229,7 @@ games list made by this version (a list made before doesn't know which clones th
 <tr><td><span class="num">7</span></td><td>Status bar</td><td>The number of games listed, then the selected game's title and its MAME name.</td></tr>
 </table></div>
 <p>The window's size and position, the splitter, the column layout, the filters and the last selected game
-are restored the next time you start EmuLoader.</p>
+are restored the next time you start EmuLoader ReLoaded.</p>
 <p><span class="tag new">New</span> Menu Options &gt; <b>Framed Tool Bar Icons</b> (on by default) shows each tool bar
 picture in the same rounded frame, and the search bar's buttons framed to match. Turn it off to see the pictures
 as the original shows them.</p>
@@ -308,7 +322,7 @@ one (<code>resources\main_icons\alternate</code>): the MAME and HBMAME icons, th
   Misc &gt; Special List then shows only those games, or hides them. It's kept in
   <code>ini_files\special.txt</code>, the original's file.</li>
   <li><b>Select Game at Startup.</b> Right-click &gt; Select Game at Startup &gt; Use Current: the game is
-  selected each time EmuLoader starts, instead of the last one you selected. Its name in that menu selects it in
+  selected each time EmuLoader ReLoaded starts, instead of the last one you selected. Its name in that menu selects it in
   the list; Clear Selection goes back to the last selected game.</li>
 </ul>
 <h3>Showing, hiding and the defaults</h3>
@@ -368,7 +382,7 @@ its caption; a long caption takes two lines.</p>
   <li><span class="tag diff">Different</span> The <b>Parameters</b> button opens the selected game's custom parameters
   (see <a href="#params">Custom parameters</a>). The original's buttons for other emulators, Load Game Using
   Metadata File (.cue) and Select Default Emulators, aren't shown.</li>
-  <li><span class="tag new">New</span> The <b>Guide</b> button opens this guide. <kbd>F1</kbd> opens it from any of EmuLoader's windows, at
+  <li><span class="tag new">New</span> The <b>Guide</b> button opens this guide. <kbd>F1</kbd> opens it from any of EmuLoader ReLoaded's windows, at
   that window's section (in Settings, the section of the tab you're on);
   right-click it for What's Different, Getting Started, Keyboard and Mouse, and Troubleshooting. To read it in another language, see
   <a href="#language-guide">Guide Language</a>.</li>
@@ -490,14 +504,14 @@ to sort.</p>
 games list. EmuLoader ReLoaded asks MAME for the one game when the window opens (<code>mame -listxml &lt;name&gt;</code>),
 so the list always matches the MAME you use. ROMs are checked by CRC inside the set's <code>.zip</code>; a
 <code>.7z</code> counts as found when it's there, and CHDs when their file is there (their SHA-1 isn't checked).</p>
-<p>While MAME answers, EmuLoader waits for it. If that takes more than half a second, a small window says what it's
+<p>While MAME answers, EmuLoader ReLoaded waits for it. If that takes more than half a second, a small window says what it's
 waiting for (<i>Asking MAME for pacman's files...</i>), with <b>Cancel</b> to stop waiting. The same window appears
 when Custom Parameters asks MAME about a machine, and when Emulators Setup asks MAME for its version or has it write
-its settings files. The rest of EmuLoader can't be used until MAME answers or you cancel, but its windows keep
+its settings files. The rest of EmuLoader ReLoaded can't be used until MAME answers or you cancel, but its windows keep
 drawing instead of freezing.</p>
 
 <h2 id="played">Play statistics</h2>
-<p>Each time a game ends, EmuLoader counts the play, notes the date and time, and adds the time it ran to the
+<p>Each time a game ends, EmuLoader ReLoaded counts the play, notes the date and time, and adds the time it ran to the
 game's total. These are shown in three games list columns, <b>Played</b>, <b>Last Played</b> and <b>Playtime</b>
 (right-click a column title to show them), in Game Details, and in the Last Played
 window. A play counts whatever MAME's exit code, as in the original.</p>
@@ -517,9 +531,9 @@ file as the original, so both programs add to the same totals.</p>
 </ul>
 <p>Total playtime reads like <code>01:02:05</code>, or <code>1 day, 02:56:40</code> after 24 hours.</p>
 <p><b>If the play history can't be saved</b> (another program has the file open, or its folder can't be written
-to), EmuLoader says so when the game ends. The message names the game, how long you played, the file and the reason.
-The play still shows in the games list until EmuLoader closes, but it isn't kept after that. When the file is
-there but can't be read, EmuLoader never writes over it, so your other games' history isn't lost. Reset Selected
+to), EmuLoader ReLoaded says so when the game ends. The message names the game, how long you played, the file and the reason.
+The play still shows in the games list until EmuLoader ReLoaded closes, but it isn't kept after that. When the file is
+there but can't be read, EmuLoader ReLoaded never writes over it, so your other games' history isn't lost. Reset Selected
 Games Info says so too, and changes nothing.</p>
 
 <h2 id="export">Exporting the games list</h2>
@@ -634,7 +648,7 @@ To list them, turn on Settings &gt; General &gt; Enable Console and Computer Sup
 
 <h2 id="softlists">Software lists</h2>
 <p>MAME's consoles and computers run software: cartridges, floppy disks, tapes, CDs. MAME lists them in its
-<b>hash</b> folder, one file per software list (<code>nes.xml</code>, <code>megadriv.xml</code>, ...). EmuLoader
+<b>hash</b> folder, one file per software list (<code>nes.xml</code>, <code>megadriv.xml</code>, ...). EmuLoader ReLoaded
 lists their games with the machines, as the original does. They're shown with console and computer support
 (above), and the Machines tool bar button has a <b>MAME Software List Games</b> choice to hide them.</p>
 <ul>
@@ -656,7 +670,7 @@ lists their games with the machines, as the original does. They're shown with co
   In that window, <i>Show Available Only</i> and <i>Hide Preliminary Machines</i> narrow the list; the machine in use
   is in bold, and Reset selects it again.</li>
   <li><b>Requirements.</b> Some games need another piece of software first (Atari 2600 Supercharger tapes need its
-  cartridge). The list says so, and EmuLoader adds it before the game:
+  cartridge). The list says so, and EmuLoader ReLoaded adds it before the game:
   <code>mame a2600 -cart1 scharger -cass1 frogger</code>. They're kept in
   <code>arcade\games\mame.elsoftlistreq</code>.</li>
   <li><b>Custom parameters.</b> Besides the game's and its parent's, a software list game has its list's parameters
@@ -717,9 +731,9 @@ that some MAME builds give on a normal exit.</p>
 <p><b>Run Game Confirmation Dialog</b> (Menu Options): before each game runs, a window shows the game, the
 emulator and MAME's full command line, with a warning when ROMs are missing. Run runs it; Cancel doesn't.
 Tick "Don't Show This Again" to turn the menu item off.</p>
-<p>While a game runs, EmuLoader minimizes itself unless Settings &gt; General &gt; Don't Minimize EmuLoader When Running Games is on.
-If you close EmuLoader while a game runs (from the taskbar, say), the game goes on: EmuLoader's window goes, and it closes
-once the game ends and its play is counted, so MAME still saves its NVRAM, high scores and settings. Starting EmuLoader again
+<p>While a game runs, EmuLoader ReLoaded minimizes itself unless Settings &gt; General &gt; Don't Minimize EmuLoader ReLoaded When Running Games is on.
+If you close EmuLoader ReLoaded while a game runs (from the taskbar, say), the game goes on: EmuLoader ReLoaded's window goes, and it closes
+once the game ends and its play is counted, so MAME still saves its NVRAM, high scores and settings. Starting EmuLoader ReLoaded again
 before then brings its window back.
 <span class="tag diff">Different</span> "Hide Command Prompt Box &gt; Run Game" hides only MAME's console
 window. The original hid MAME completely, which broke windowed mode.</p>
@@ -827,7 +841,7 @@ buttons. The category you choose is remembered (<code>ini_files\screenshot_layou
   <li><b>Game Snapshot</b>: <code>snapshot_directory</code> in <code>mame.ini</code>.</li>
   <li><b>Everything else</b>: the matching <code>*_directory</code> entry in MAME's <code>ui.ini</code>
   (for example <code>titles_directory</code>, <code>flyers_directory</code>, <code>marquees_directory</code>).
-  EmuLoader reads the <code>ui.ini</code> in its own folder first, then the one in MAME's folder. Without a
+  EmuLoader ReLoaded reads the <code>ui.ini</code> in its own folder first, then the one in MAME's folder. Without a
   <code>ui.ini</code>, it uses <code>arcade\sysimagefolders_arcade.ini</code>.</li>
   <li>An entry can list several folders separated by <code>;</code>. Relative folders are relative to MAME's folder.</li>
 </ul>
@@ -835,7 +849,7 @@ buttons. The category you choose is remembered (<code>ini_files\screenshot_layou
 <div class="tablewrap"><table>
 <tr><th>File</th><th>Meaning</th></tr>
 <tr><td><code>pacman.png</code></td><td>the first picture</td></tr>
-<tr><td><code>pacman0000.png</code>, <code>pacman0001.png</code>, ...</td><td>more pictures, EmuLoader's naming</td></tr>
+<tr><td><code>pacman0000.png</code>, <code>pacman0001.png</code>, ...</td><td>more pictures, EmuLoader ReLoaded's naming</td></tr>
 <tr><td><code>pacman\0000.png</code>, <code>pacman\0001.png</code>, ...</td><td>more pictures, MAME's snapshot naming</td></tr>
 <tr><td><code>titles\pacman.png</code></td><td>in a subfolder named after the category's folder</td></tr>
 <tr><td><code>titles.zip</code> &rarr; <code>pacman.png</code></td><td>inside a zip named after the category's folder</td></tr>
@@ -872,7 +886,7 @@ file out means decompressing the block up to it. Blocks up to 64 MB are decompre
 so the next pictures from them show at once. Bigger blocks would make every picture slow, so:</p>
 <ul>
   <li>a slow <code>icons.7z</code> is read in full once when the icons are loaded;</li>
-  <li>for a slow picture archive, EmuLoader offers once, after it starts, to convert it to a <code>.zip</code> beside
+  <li>for a slow picture archive, EmuLoader ReLoaded offers once, after it starts, to convert it to a <code>.zip</code> beside
   it (same name): <b>Convert</b>, <b>Not Now</b> (asked again next time) or <b>Don't Ask Again</b> (kept per file in
   <code>[SevenZip]</code> of <code>EmuLoaderRL.ini</code>). Converting checks every file, writes the <code>.zip</code>
   under a temporary name and only gives it its name once it's complete; the <code>.7z</code> is kept unless you
@@ -964,7 +978,7 @@ category, then:</p>
 <p>Settings' OK saves the changes (<code>ini_files\image_category.ini</code>), Cancel forgets them.</p>
 
 <h3>Delete Images of Clone Games</h3>
-<p>Menu Options &gt; Images. Clones often have the same pictures as their parent, which EmuLoader shows anyway
+<p>Menu Options &gt; Images. Clones often have the same pictures as their parent, which EmuLoader ReLoaded shows anyway
 (Display Parent Images). Pick a category and click Start Scan: the clones of the games list (as it's shown, with
 its filters) that have pictures of their own are listed, each with its parent's picture below for comparison.
 Remove from the list the games whose pictures you want to keep (Remove Selected or <kbd>Delete</kbd>), then
@@ -1006,11 +1020,11 @@ network drive, a Recycle Bin that is full or switched off), Windows asks before 
 you keep that way stays where it is. Deleting many files shows a progress window (Cancel stops it).</p>
 <p><b>Move Selected Files To Folder</b> (right-click the list) moves the selected pictures to a folder you pick;
 a zipped picture is unpacked there and taken out of its zip. Pictures already in that folder stay where they are.
-When the folder has files of the same names, EmuLoader asks first: <b>Yes</b> replaces them (the ones there go to
+When the folder has files of the same names, EmuLoader ReLoaded asks first: <b>Yes</b> replaces them (the ones there go to
 the Recycle Bin), <b>No</b> moves only the others, <b>Cancel</b> moves nothing.</p>
 <h4>Zip Images</h4>
 <p><b>Zip Images</b> puts images into a zip file in their folder, named after the category
-(<code>snap\snap.zip</code>, where MAME and EmuLoader look). Its menu has <b>This Category</b>, <b>Selected Games'
+(<code>snap\snap.zip</code>, where MAME and EmuLoader ReLoaded look). Its menu has <b>This Category</b>, <b>Selected Games'
 Images</b> (the games selected in the Scan Category list; also in its right-click menu) and <b>All
 Categories</b>, which can take a long time for a large collection. Before starting it shows how many images go
 where, and offers to move them (the folder's copies go to the Recycle Bin once the zip is written) and to include
@@ -1036,7 +1050,7 @@ old one's place only once it has been checked, so nothing is lost if something g
 go to the Recycle Bin.</p>
 
 <h2 id="video">Video previews</h2>
-<p>EmuLoader plays the games' videos in its picture panel, with its own player. Set it up in Settings &gt; Video
+<p>EmuLoader ReLoaded plays the games' videos in its picture panel, with its own player. Set it up in Settings &gt; Video
 (right-click a picture or the games list, or Menu Options &gt; Images &gt; Video Preview Settings).</p>
 <h3>Watching the videos</h3>
 <ul>
@@ -1052,6 +1066,8 @@ go to the Recycle Bin.</p>
   The button is grayed out when the game has no video.</li>
   <li><b>Stopping</b>: click the video, or press <kbd>Shift</kbd>+<kbd>V</kbd> again. The video also stops when you
   select another game, turn the wheel over it (to the next category), or start a game.</li>
+  <li><b>Pausing</b>: in a panel set to Video, a click (or <kbd>Shift</kbd>+<kbd>V</kbd>) pauses the video on its
+  picture, and another one plays on.</li>
   <li><b>Right-click the video</b>: Stop the Video, Open in Your Media Player (the player Windows opens videos with,
   or the one set in Advanced, in its own window, for example to watch it full screen), and Video Settings.</li>
 </ul>
@@ -1063,12 +1079,12 @@ go to the Recycle Bin.</p>
   Settings &gt; Pictures is grayed out and says why.</li>
   <li><b>Parent Game Video</b> plays the parent's video for clones without one.</li>
   <li><b>Folder</b> (per system, optional): where the videos are, named after the game (<code>pacman.mp4</code>,
-  any extension). A relative folder is relative to EmuLoader's folder. Videos are also looked for in
+  any extension). A relative folder is relative to EmuLoader ReLoaded's folder. Videos are also looked for in
   <code>videosnaps</code> in this folder, in MAME's snapshot folders (<code>snap\videosnaps</code>) and MAME's
   folder (<code>videosnaps</code>), and with the pictures in <code>snap</code>.</li>
   <li><b>Sound</b> and <b>Volume</b>; <b>Play Again When It Ends</b> (off: the snapshot shows again at the end).</li>
-  <li>The page says whether EmuLoader's player is ready. It needs <code>mpv-2.dll</code> (the mpv player's library,
-  included with EmuLoader) in EmuLoader's folder.</li>
+  <li>The page says whether EmuLoader ReLoaded's player is ready. It needs <code>mpv-2.dll</code> (the mpv player's library,
+  included with EmuLoader ReLoaded) in EmuLoader ReLoaded's folder.</li>
 </ul>
 <p>The player draws the video with Direct3D 11, which every Windows 10 and 11 PC has, or with OpenGL. When there's
 no sound device, a video plays without sound. The included <code>mpv-2.dll</code> is built from mpv's and FFmpeg's
@@ -1078,20 +1094,20 @@ source is), and it can be replaced with another build of the mpv library.</p>
 <h3>Advanced: another media player</h3>
 <p>If you'd rather use a media player of your own (MPC-HC, VLC...), open <b>Advanced: Use Another Media Player</b>
 and check <b>Play the videos in this media player instead</b>. That player opens the videos in its own window: they
-never play in EmuLoader's picture panel, there's no Video category, and EmuLoader can't stop or close the player.
+never play in EmuLoader ReLoaded's picture panel, there's no Video category, and EmuLoader ReLoaded can't stop or close the player.
 Unchecked, the player set here is only used by Open in... in the video's right-click menu.</p>
 <ul>
   <li><b>Media Player</b>: click Select and pick the player. Its parameters are filled in for the players
-  EmuLoader knows (MPC-HC, Windows Media Player, VLC, BSPlayer, Zoom Player) or that are listed in
+  EmuLoader ReLoaded knows (MPC-HC, Windows Media Player, VLC, BSPlayer, Zoom Player) or that are listed in
   <code>ini_files\videopreview.ini</code>.</li>
   <li><b>Parameters</b>: <code>%1</code> is replaced by the video file (in quotes). Include the
   player's switch that closes it at the end, such as <code>/play /close</code> for MPC-HC or
   <code>--play-and-exit</code> for VLC.</li>
   <li><b>Auto Play</b> starts the player as soon as you select a game (it takes the focus, so use it with care);
   <b>Play Dummy Video to Stop Current Playback</b> plays the very short <code>resources\images\novideo.avi</code>
-  when you select a game without a video, run a game or close EmuLoader, to stop the video that's playing.</li>
+  when you select a game without a video, run a game or close EmuLoader ReLoaded, to stop the video that's playing.</li>
 </ul>
-<p>The settings are shared with the original EmuLoader (<code>ini_files\videopreview.ini</code>); EmuLoader's own
+<p>The settings are shared with the original EmuLoader (<code>ini_files\videopreview.ini</code>); EmuLoader ReLoaded's own
 player's settings are in its <code>[EmuLoaderRL]</code> section, which the original doesn't read. A panel set to
 Video is saved as the Game Snapshot plus <code>image1_video=1</code> in <code>ini_files\screenshot_layouts.ini</code>,
 so the original shows the snapshot there.</p>
@@ -1140,7 +1156,7 @@ in Settings &gt; Game Info and Documents (<b>Game Manuals (PDF)</b>, saved in <c
 
 <h2 id="gameinfo">Internet Game Info</h2>
 <p>The globe button of the images tool bar, and <b>Internet Game Info</b> in the games list menu, open the selected
-game's page in your web browser. <span class="tag new">New</span> By default it's a page EmuLoader makes from your
+game's page in your web browser. <span class="tag new">New</span> By default it's a page EmuLoader ReLoaded makes from your
 own files, so it needs no internet: the game's pictures (every category, the parent's when the game has none of
 its own), what the games list knows about it (year, maker, category, driver, players, controls, screen, the
 emulation status, whether you have the set, how often you played it), its clones, and its game documents
@@ -1148,7 +1164,7 @@ emulation status, whether you have the set, how often you played it), its clones
 <code>EmuLoaderRL\gameinfo\&lt;set name&gt;.html</code> (<code>&lt;list&gt;\&lt;name&gt;.html</code> for a software
 list game) and is made again each time, so it always matches your files. Pictures are linked where they are; those
 inside zips are copied to <code>gameinfo\images</code>.</p>
-<p><span class="tag diff">Different</span> The original showed a website (ProgettoEMMA or Arcade Italia) inside EmuLoader's window. In Settings &gt; Game Info and Documents, clear
+<p><span class="tag diff">Different</span> The original showed a website (ProgettoEMMA or Arcade Italia) inside EmuLoader ReLoaded's window. In Settings &gt; Game Info and Documents, clear
 <b>Use a Page Made From Your Files</b> (it takes the place of the original's Restore at Startup) to open the website instead, in your browser: the two link boxes take
 <code>%s</code> for the set name (and the list's name, for software list games), and the buttons fill in
 ProgettoEMMA's or Arcade Italia's.</p>
@@ -1156,12 +1172,12 @@ ProgettoEMMA's or Arcade Italia's.</p>
 <h1 class="part" id="part-settings">Setting up and customizing</h1>
 
 <h2 id="settingswin">Settings</h2>
-<p><span class="tag diff">Different</span> Every EmuLoader setting is in one <b>Settings</b> window, a tab per subject. The original has a
+<p><span class="tag diff">Different</span> Every EmuLoader ReLoaded setting is in one <b>Settings</b> window, a tab per subject. The original has a
 window of its own for each (Preferences with its two pages, Video Preview Settings, Category Settings, and so on);
 their menu items are still there, and open Settings at their tab. <b>OK</b> keeps the changes of every tab,
 <b>Cancel</b> leaves them all as they were. To find a setting, type part of its name in the box at the right of
 the tabs and press <kbd>Enter</kbd> (see <a href="#find">Find a Setting</a>). The tabs go from setting up
-(General, Emulators), through what's shown of each game, to how EmuLoader looks (Tool Bar, Colors, Night Mode,
+(General, Emulators), through what's shown of each game, to how EmuLoader ReLoaded looks (Tool Bar, Colors, Night Mode,
 Splash Screen). Each tab has a line at the top saying
 what it covers, and the settings are in framed groups with a sentence under each one saying what it does; the
 window is as wide as its widest tab.</p>
@@ -1194,17 +1210,17 @@ other tabs have sections of their own: <a href="#emusetup">Emulators</a>, <a hre
   <li><span class="tag new">New</span> <b>Check for Updates Once a Week</b> (Startup): see <a href="#updates">Checking
   for updates</a>.</li>
   <li>Allow Only One Instance, <span class="tag new">New</span> Enable Console and Computer Support
-  and the language (Startup); Don't Minimize EmuLoader When Running Games, Ignore Exit Code 1, <b>Left Align
+  and the language (Startup); Don't Minimize EmuLoader ReLoaded When Running Games, Ignore Exit Code 1, <b>Left Align
   Emulator and Game Info</b> (the game and emulator lines of the Run Game confirmation on the left; centered
   otherwise, as the original) (Running Games); Hide MAME's Command Prompt Window while creating the list or
   running a game; and <span class="tag diff">Different</span> <b>Protect Game Files (No Deleting, Copying or
   Moving)</b>, the original's Disable "Delete/Copy/Move Games Files": Delete, Copy and Move stay in the games
   list's right-click menu and show a message saying the files are protected and where to turn it off, instead of
   being grayed out with no reason given (the original grayed out only Delete, though its caption names the three).</li>
-  <li><span class="tag new">New</span> <b>Enable Diagnostic Log</b> (Troubleshooting) (not in 8.9.4): EmuLoader writes what it does
+  <li><span class="tag new">New</span> <b>Enable Diagnostic Log</b> (Troubleshooting) (not in 8.9.4): EmuLoader ReLoaded writes what it does
   to <code>EmuLoaderRL\diagnostic.log</code>, a line each, with the time: the session, the games list loaded and
   created, MAME's command lines and how they ended, the filters, every window that opens, and Qt's own warnings.
-  At 5 MB it becomes <code>diagnostic.log.1</code> and a new one starts. Starting EmuLoader with
+  At 5 MB it becomes <code>diagnostic.log.1</code> and a new one starts. Starting EmuLoader ReLoaded with
   <code>--debug-log</code> writes it whatever the setting says. Send it along when you report a problem on the <a href="https://github.com/mc68k/EmuLoader-ReLoaded-Release/issues">Issues page</a>.</li>
 </ul>
 <h3 id="prefs-list">Games List</h3>
@@ -1265,7 +1281,7 @@ default settings (<code>mame.ini</code>).</p>
 <p>Settings &gt; Emulators (Menu Options &gt; MAME/Arcade &gt; Emulators Setup). Choose the system with the MAME |
 HBMAME switch, then:</p>
 <ul>
-  <li><b>Select</b> chooses the emulator file. EmuLoader asks it for its version (<code>-version</code>) and shows
+  <li><b>Select</b> chooses the emulator file. EmuLoader ReLoaded asks it for its version (<code>-version</code>) and shows
   it as the original does, for example <i>MAME v0.289 (Aug 03 2026)</i> (the date is the file's). <b>Clear</b>
   removes the system's emulator (the original's Clear System did the same, so it's gone).</li>
   <li><b>Detect the Version Again</b> (the original's Reset System) reads the version and the file date again, for example after you've replaced
@@ -1288,7 +1304,7 @@ showing all games).</p>
 <p>At every start, while no emulator is set up, while the emulator's file isn't where it was (a moved folder, a
 new drive letter) or while there's no games list yet, a message says so, with a button that does what's needed:
 <b>Set Up MAME...</b> or <b>Create the Games List</b>; <b>Not Now</b> leaves it for later. Once MAME is set up,
-EmuLoader offers to create the games list. If you set up a different MAME version, the status
+EmuLoader ReLoaded offers to create the games list. If you set up a different MAME version, the status
 bar reminds you to create the games list again so it matches.</p>
 <p><span class="tag diff">Different</span> The original's <b>AlterMAME 1 and 2</b> (an older MAME build to run a
 game with when MAME failed it) are gone. AlterMAME hasn't been updated in years, and an older build's ROM sets no
@@ -1318,7 +1334,7 @@ including per-screen settings, the BIOS list, languages, LUA plugins (<code>plug
 definitions, BGFX shader chains and <code>ui.ini</code>'s <code>skip_warnings</code>. Options that your
 MAME version doesn't have stay grayed out, so the window follows the MAME you use.</p>
 <figure><a href="guide-images/mame-settings.png"><img src="guide-images/mame-settings.png" alt="MAME's default settings (mame.ini)." loading="lazy"></a><figcaption>MAME's default settings (mame.ini).</figcaption></figure>
-<p>EmuLoader never adds options that are missing from your <code>mame.ini</code>, since an older MAME would
+<p>EmuLoader ReLoaded never adds options that are missing from your <code>mame.ini</code>, since an older MAME would
 reject them. It also never removes options it doesn't know. When nothing has changed, the file is left
 exactly as it was.</p>
 
@@ -1340,6 +1356,8 @@ tool bar, the games list (with its own background picture, <code>bkgrd_dark.png<
 titles, status bar and splitters, the image hint box and the game documents. The games' fonts come from
 <code>ini_files\sysgamecustomfont_nightmode.ini</code> (white, silver for preliminary sets, light red for missing
 ROMs, until you customize them in Night Mode). It's remembered ([Preferences] NightModeEnabled).</p>
+<p>The colors fade to the new ones when Night Mode is turned on or off. Game titles whose font is saved in black are
+shown in the night colors, so they can be read.</p>
 <figure><a href="guide-images/night-mode.png"><img src="guide-images/night-mode.png" alt="The main window in Night Mode." loading="lazy"></a><figcaption>The main window in Night Mode.</figcaption></figure>
 <figure><a href="guide-images/settings-night-mode.png"><img src="guide-images/settings-night-mode.png" alt="Settings &gt; Night Mode." loading="lazy"></a><figcaption>Settings &gt; Night Mode.</figcaption></figure>
 <p>Menu Options &gt; <b>Customize Night Mode Colors</b> sets every one of those colors. The program shows each change
@@ -1356,7 +1374,7 @@ program itself shows the colors.</p>
 
 <h2 id="splash">Splash screen</h2>
 <p>The splash screen is the original's status window: the EmuLoader artwork with the job's title, what it's
-doing now, a timer, a count and a progress bar along its bottom edge. It shows while EmuLoader starts, and
+doing now, a timer, a count and a progress bar along its bottom edge. It shows while EmuLoader ReLoaded starts, and
 during long jobs such as creating the games list. For long jobs it has a <b>Cancel</b> button (or press
 <kbd>Esc</kbd>) when the job can stop. <span class="tag diff">Different</span> The original had no Cancel
 there.</p>
@@ -1368,7 +1386,7 @@ beside it:</p>
   <li><b>Logo Image Settings</b>: Alternate Logo (<code>logo2.png</code>, the "Night Mode Edition" artwork),
   Alternate Text Layout (the title beside the timer, the progress bar above it), and Ultra Size, which makes
   the splash screen half as big again. On a high-resolution screen the sharper 4K artwork is used by itself.</li>
-  <li><b>Startup Effect</b> <span class="tag new">New</span>: an arcade effect played while EmuLoader starts:
+  <li><b>Startup Effect</b> <span class="tag new">New</span>: an arcade effect played while EmuLoader ReLoaded starts:
     <ul>
       <li><b>Vector Grid</b>: a neon grid scrolls toward you, and the splash screen rises above it and fills the
       window;</li>
@@ -1405,7 +1423,7 @@ arcade lettering is <a href="https://fonts.google.com/specimen/Press+Start+2P">P
 Windows has no Terminal font.</p>
 
 <h2 id="language">Language</h2>
-<p><span class="tag new">New</span> Every text in EmuLoader's windows, menus, messages and tooltips can be
+<p><span class="tag new">New</span> Every text in EmuLoader ReLoaded's windows, menus, messages and tooltips can be
 translated with a language file, a plain text file in the <code>lang</code> folder next to the program
 (or in the data folder's <code>lang</code> folder).</p>
 <ul>
@@ -1414,7 +1432,7 @@ translated with a language file, a plain text file in the <code>lang</code> fold
   Change it later in Settings &gt; General &gt; Language; the new language is used from the next start.</li>
 </ul>
 <h3 id="language-guide">Guide Language</h3>
-<p>This guide opens in EmuLoader's language. To read it in another one, right-click the <b>Guide</b> button and choose
+<p>This guide opens in EmuLoader ReLoaded's language. To read it in another one, right-click the <b>Guide</b> button and choose
 <b>Guide Language...</b>.</p>
 <figure><a href="guide-images/guide-language.png"><img src="guide-images/guide-language.png" alt="Guide Language." loading="lazy"></a><figcaption>Guide Language.</figcaption></figure>
 <p>To correct a translation of the guide, open its text file in Notepad: <code>lang\guide\de.txt</code> for German. Under
@@ -1439,20 +1457,20 @@ Add To Favorites=Zu Favoriten hinzufügen</code></pre></li>
   column titles. Some scripts read better in a font of their own or a little larger, so under
   <code>[Language]</code> a translation can set:
   <ul>
-    <li><code>Font=</code>: a font for EmuLoader's windows and menus, in place of Segoe UI
+    <li><code>Font=</code>: a font for EmuLoader ReLoaded's windows and menus, in place of Segoe UI
     (<code>Font=Leelawadee UI</code>). A font that isn't installed is ignored.</li>
-    <li><code>FontSize=</code>: points added to all of EmuLoader's text (<code>FontSize=+1</code>). It's
+    <li><code>FontSize=</code>: points added to all of EmuLoader ReLoaded's text (<code>FontSize=+1</code>). It's
     added to the fonts you choose too, but only when they're shown: the sizes you set are saved as you set
     them.</li>
   </ul>
   Leave both empty for the usual fonts.</li>
-  <li><b>Right to left</b>: in a right-to-left language (Arabic, Hebrew, Persian, Urdu ...), EmuLoader's windows
+  <li><b>Right to left</b>: in a right-to-left language (Arabic, Hebrew, Persian, Urdu ...), EmuLoader ReLoaded's windows
   are shown mirrored, with menus, tool bars and the controls in each window running from the right. It follows the
   file's language, from its name (<code>ar.ini</code>, <code>he.ini</code>) or its <code>Locale=</code>. <code>Direction=RTL</code> under
   <code>[Language]</code> asks for it in any file, and <code>Direction=LTR</code> turns it off; the template's
   <code>Direction=</code> line is empty, which follows the language. Text left in English
   (lines not translated yet, game names, file names) keeps its left-to-right order and punctuation. What
-  EmuLoader draws itself is mirrored too: the Grouped view's title rows and clone indent, the Small Icons and
+  EmuLoader ReLoaded draws itself is mirrored too: the Grouped view's title rows and clone indent, the Small Icons and
   Tiles views, the splash screen's progress bar and texts, and the picture panels' "not found" message and hover
   box. A setting that names a side keeps it: <b>Left Align Icons</b> for thumbnails, the hover box's corner,
   and the splash screen's version where you dragged it.</li>
@@ -1495,7 +1513,7 @@ Add To Favorites=Zu Favoriten hinzufügen</code></pre></li>
   Swedish (<code>sv</code>), Turkish (<code>tr</code>) and Ukrainian (<code>uk</code>).
   Most are new, so corrections from people who speak these languages are welcome (on the Issues page). Names,
   links and abbreviations stay in English.</li>
-  <li><b>English (UK)</b>: EmuLoader's texts are in US English (color, gray, center, favorites, customize).
+  <li><b>English (UK)</b>: EmuLoader ReLoaded's texts are in US English (color, gray, center, favorites, customize).
   <code>lang\en_GB.ini</code> gives them in British spelling (colour, grey, centre, favourites, customise). A clean
   install on a British English Windows picks it; others choose English (UK) in Settings &gt; General &gt;
   Language.</li>
@@ -1504,7 +1522,7 @@ Add To Favorites=Zu Favoriten hinzufügen</code></pre></li>
 <h3 id="language-length">Long translations</h3>
 <p>Most windows grow to fit their texts, so a translation longer than the English (German often runs about
 a third longer) still fits. The main window keeps its size and sizes its tool bar captions, search label and
-status bar to their texts. Where a text still has a fixed place, EmuLoader helps where it can:</p>
+status bar to their texts. Where a text still has a fixed place, EmuLoader ReLoaded helps where it can:</p>
 <ul>
   <li><b>Labels and check boxes widen</b> into the empty space beside them, up to the next control or the
   edge of their box. They never grow over another control.</li>
@@ -1518,7 +1536,7 @@ status bar to their texts. Where a text still has a fixed place, EmuLoader helps
 <p><b>Checking a translation</b>: <code>langcheck.exe</code>, next to <code>EmuLoader-ReLoaded.exe</code>, builds the
 windows whose texts keep a fixed place (the main window, its picture selectors and MAME Settings) in English and
 with the translation, and lists each text that is too long (the other windows grow to fit their texts), with the
-pixels it needs and has. Run it from a command prompt in the EmuLoader folder:</p>
+pixels it needs and has. Run it from a command prompt in the EmuLoader ReLoaded folder:</p>
 <pre><code>langcheck lang\de.ini
 langcheck lang\de.ini --grab pictures</code></pre>
 <p><code>--grab</code> also saves a picture of each window with the translation in the folder
@@ -1552,11 +1570,11 @@ where the English does, or when it's wider than an English text that already doe
 <tr><td><code>ini_files\videopreview.ini</code></td><td>Video preview settings: the media player and its parameters, the folders, the options.</td></tr>
 <tr><td><code>ini_files\games_filters.ini</code>, <code>sysgamecustomfont.ini</code></td><td>Machine filter, game fonts.</td></tr>
 <tr><td><code>arcade\sysimagefolders_arcade.ini</code></td><td>Picture folders, when MAME has no <code>ui.ini</code>.</td></tr>
-<tr><th>File (in the data folder: EmuLoader's)</th><th>Contents</th></tr>
+<tr><th>File (in the data folder: EmuLoader ReLoaded's)</th><th>Contents</th></tr>
 <tr><td><code>resources\</code>, <code>docs\</code>, <code>arcade\filters\</code></td><td>Icons and pictures, game documents, <code>catver.ini</code> and the other filter files. Only read.</td></tr>
 <tr><td><code>lang\&lt;language code&gt;.ini</code></td><td><span class="tag new">New</span> Language files (<code>fr.ini</code>, <code>de.ini</code>, ...); the one in use is <code>[EmuLoaderRL] Language</code>.</td></tr>
 <tr><td><code>lang\guide\*.txt</code>, <code>guide-pictures.7z</code></td><td><span class="tag new">New</span> The guide's text and pictures in other languages; the one chosen is <code>[EmuLoaderRL] GuideLanguage</code>.</td></tr>
-<tr><td><code>EmuLoaderRL.lock</code>, <code>EmuLoaderRL.activate</code></td><td><span class="tag new">New</span> Used by Allow Only One Instance. You can ignore or delete them while EmuLoader is closed.</td></tr>
+<tr><td><code>EmuLoaderRL.lock</code>, <code>EmuLoaderRL.activate</code></td><td><span class="tag new">New</span> Used by Allow Only One Instance. You can ignore or delete them while EmuLoader ReLoaded is closed.</td></tr>
 </table></div>
 <p><b>Characters in the files.</b> <span class="tag diff">Different</span> Folder names and other settings may
 have any character: a ROM folder named in Japanese, a Hungarian or Polish accent. The settings files and favorites
@@ -1601,7 +1619,7 @@ one line: a line break pasted into one is saved as a space.</p>
 <tr><td>Delete Selected Games From Games List</td><td>MAME's games are always listed, so it says so and changes nothing (the original uses it for console and computer games).</td></tr>
 <tr><td>Add Leading Zero to Version Info</td><td>Gone: versions always show as 0.xxx.</td></tr>
 <tr><td>Exporting the games list</td><td>Files are saved as UTF-8 with Windows line ends; software list games are written as <code>nes\smb</code> in the short format; the other arcade emulators' choices aren't shown.</td></tr>
-<tr><td>Internet Game Info</td><td>Opens in your web browser instead of a panel in EmuLoader's window; by default it's a page made from your own files, with no internet needed. Use a Page Made From Your Files takes the place of Restore at Startup.</td></tr>
+<tr><td>Internet Game Info</td><td>Opens in your web browser instead of a panel in EmuLoader ReLoaded's window; by default it's a page made from your own files, with no internet needed. Use a Page Made From Your Files takes the place of Restore at Startup.</td></tr>
 </table></div>
 <h3>Pictures and icons</h3>
 <div class="tablewrap"><table>
@@ -1647,7 +1665,7 @@ original:</p>
 </ul>
 
 <h2 id="updates">Checking for updates</h2>
-<p><span class="tag new">New</span> Once a week, a few seconds after it starts, EmuLoader asks GitHub whether a newer version
+<p><span class="tag new">New</span> Once a week, a few seconds after it starts, EmuLoader ReLoaded asks GitHub whether a newer version
 has been released, and says so when there is one. <b>Help &gt; Check for Updates...</b> asks at any time, and also
 says when you have the latest version or why it couldn't ask. Only the version number is asked for: nothing about
 you or your games is sent.</p>
@@ -1655,24 +1673,27 @@ you or your games is sent.</p>
 <figure><a href="guide-images/update-available.png"><img src="guide-images/update-available.png" alt="Update Available, with what's new in the release." loading="lazy"></a><figcaption>Update Available, with what's new in the release.</figcaption></figure>
 <p>When there's a newer version, the Update Available window shows what's new in it, and you choose how to get it:</p>
 <ul>
-  <li><b>Install Update</b>: EmuLoader downloads the new version, checks that the download is complete and
+  <li><b>Install Update</b>: EmuLoader ReLoaded downloads the new version, checks that the download is complete and
   undamaged (against the checksum GitHub gives for it; it only downloads from a secure, https, address), puts the new files in its folder and restarts on the new
-  version. If GitHub gives no checksum, EmuLoader says it can't check the download and asks before going on:
+  version. If GitHub gives no checksum, EmuLoader ReLoaded says it can't check the download and asks before going on:
   <b>OK</b> installs it anyway, and <b>Cancel</b> (the default) changes nothing. Your settings, games lists, favorites
   and the rest of your data stay as they are: only the program's files are replaced. The version it replaced is kept
   in the <code>previous-version</code> folder (only the last one), with a note saying which version it is; to go back,
-  close EmuLoader and copy those files over the ones in the program folder.</li>
+  close EmuLoader ReLoaded and copy those files over the ones in the program folder.</li>
+  <li><b>On Linux</b>, Install Update replaces the AppImage file, and the version it replaced is kept in
+  <code>previous-version</code>, in the folder with your settings. A copy you built from the source shows the
+  commands that get and install the new version instead; <b>Copy Commands</b> copies them.</li>
   <li><b>Download It Myself</b> opens the release's page in your web browser, with the zip. To update yourself,
-  close EmuLoader, then unzip the new version over the old one.</li>
+  close EmuLoader ReLoaded, then unzip the new version over the old one.</li>
   <li><b>Skip This Version</b>: the weekly check doesn't mention that version again (Check for Updates still does).</li>
   <li><b>Remind Me Later</b>: asked again at the next weekly check.</li>
   <li><b>Turn Off</b> (the weekly check's message only) stops the weekly check. Settings &gt; General &gt; <b>Check for
   Updates Once a Week</b> turns it on or off.</li>
 </ul>
-<p>What's new is shown in EmuLoader's language when it has been translated. Old documents that an earlier version came
+<p>What's new is shown in EmuLoader ReLoaded's language when it has been translated. Old documents that an earlier version came
 with are moved to <code>previous-version</code> the first time the new version starts, unless you changed them.</p>
-<p>If the update can't be installed, EmuLoader says why, changes nothing and offers the release's page instead.
-That happens when EmuLoader isn't allowed to change the files in its folder (for example under Program Files), when
+<p>If the update can't be installed, EmuLoader ReLoaded says why, changes nothing and offers the release's page instead.
+That happens when EmuLoader ReLoaded isn't allowed to change the files in its folder (for example under Program Files), when
 the download fails or is damaged, or when a file can't be replaced because another program has it open. Cancel stops
 the download at any time.</p>
 <p>When there's no internet connection, the weekly check says nothing and asks again at the next start. On
@@ -1683,8 +1704,8 @@ Windows it uses Windows' own connection and proxy settings. The times and choice
 <h2 id="trouble">Troubleshooting</h2>
 <h3>No pictures show</h3>
 <p>Check that MAME's <code>ui.ini</code> (or <code>mame.ini</code>, for snapshots) points to the folders that
-hold them. Relative folders are relative to MAME's folder, not EmuLoader's. If you change MAME's folders,
-reopen Emulators Default Settings or restart EmuLoader to pick up the change.</p>
+hold them. Relative folders are relative to MAME's folder, not EmuLoader ReLoaded's. If you change MAME's folders,
+reopen Emulators Default Settings or restart EmuLoader ReLoaded to pick up the change.</p>
 <h3>The list is empty or out of date</h3>
 <p>Menu Options &gt; MAME/Arcade &gt; Create Arcade Games List after updating MAME, and Reload Arcade ROMs
 Folders after adding ROMs.</p>
@@ -1692,13 +1713,13 @@ Folders after adding ROMs.</p>
 <p>The program isn't signed, so Windows SmartScreen may warn about it. Click More info &gt; Run anyway.
 Keep the DLLs and the <code>platforms</code>, <code>styles</code> and <code>imageformats</code> folders next
 to <code>EmuLoader-ReLoaded.exe</code>.</p>
-<h3>EmuLoader says its settings file couldn't be read</h3>
+<h3>EmuLoader ReLoaded says its settings file couldn't be read</h3>
 <p>The file is there, but another program had it open at that moment (a backup or sync program, usually).
-EmuLoader closes without changing anything, so that empty settings are never saved over yours: close the other
-program, or wait a moment, and start EmuLoader again. The same care is taken with the smaller settings files and
-the favorites while EmuLoader runs: a file that can't be read is left as it is.</p>
-<h3>EmuLoader closes unexpectedly</h3>
-<p>When EmuLoader closes because of an error, it writes what happened to <code>EmuLoaderRL\crash.log</code>: the
+EmuLoader ReLoaded closes without changing anything, so that empty settings are never saved over yours: close the other
+program, or wait a moment, and start EmuLoader ReLoaded again. The same care is taken with the smaller settings files and
+the favorites while EmuLoader ReLoaded runs: a file that can't be read is left as it is.</p>
+<h3>EmuLoader ReLoaded closes unexpectedly</h3>
+<p>When EmuLoader ReLoaded closes because of an error, it writes what happened to <code>EmuLoaderRL\crash.log</code>: the
 build, the time, and where in the program it happened. Report it on the
 <a href="https://github.com/mc68k/EmuLoader-ReLoaded-Release/issues">Issues page</a> with that file and the
 version info (Help &gt; About &gt; Copy Version Info), and with

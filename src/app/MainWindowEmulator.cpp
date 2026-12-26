@@ -159,9 +159,12 @@ void MainWindow::rescanRoms() {
     DiagnosticLog::write("games", "ROM folders scanned again: " + QDir::toNativeSeparators(fe_.romFolders(emulator_).join(';')));
     db_.saveStatus(fe_.statusFile(emulator_)); // the list itself (mame.el) doesn't change
     if (db_.softwareCount()) scanSoftware(db_.games());
+    const QList<const MameGame*> sel = selectedGames();
+    const QString current = sel.isEmpty() ? QString() : sel.first()->key();
     QByteArray layout = list_->header()->saveState();
     model_->reload();
     list_->header()->restoreState(layout);
+    if (!current.isEmpty()) selectGameByName(current); // the game stays selected
     QApplication::restoreOverrideCursor();
     updateStatus();
 }

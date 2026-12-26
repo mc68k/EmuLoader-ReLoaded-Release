@@ -699,7 +699,7 @@ void MainWindow::loadGamesList() {
 void MainWindow::reportLoadFailure(const QString& what, const std::exception& e) {
     const bool memory = dynamic_cast<const std::bad_alloc*>(&e) != nullptr;
     const QString why = memory ? tr("There wasn't enough memory.") : QString::fromLocal8Bit(e.what());
-    QTimer::singleShot(0, this, [this, what, why] { QMessageBox::warning(this, QCoreApplication::applicationName(), what + '\n' + why); });
+    QTimer::singleShot(0, this, [this, what, why] { QMessageBox::warning(this, QStringLiteral(EL_PRODUCT_NAME), what + '\n' + why); });
 }
 
 void MainWindow::updateStatus() {

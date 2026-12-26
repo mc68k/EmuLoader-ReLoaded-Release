@@ -412,7 +412,8 @@ QVector<MameGame> SoftwareLists::loadAll(const QString& folder, const QStringLis
     for (const QString& list : made(folder)) {
         if (skip.contains(list)) continue;
         QVector<MameGame> games = load(folder, list);
-        out.reserve(out.size() + games.size());
+        // (no reserve() for each list: it moves everything read so far each time, half a minute for
+        // MAME's 750 lists; growing by itself, the list is moved a few times only)
         for (MameGame& g : games) out.push_back(std::move(g));
     }
     return out;

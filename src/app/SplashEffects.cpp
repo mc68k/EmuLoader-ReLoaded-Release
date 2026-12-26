@@ -1,5 +1,7 @@
 #include "SplashEffects.h"
 
+#include "VclRuntime.h"
+
 #include <QFontDatabase>
 #include <QLinearGradient>
 #include <QPainter>
@@ -68,7 +70,7 @@ void grid(QPainter& p, double t, const QImage& base) {
     }
     // its reflection on the floor
     if (grow < 1) {
-        QImage ref = base.mirrored(false, true);
+        QImage ref = vcl::flipped(base, Qt::Vertical);
         QRectF rr(r.x(), r.bottom() + 12, r.width(), r.height() * 0.45);
         p.save();
         p.setClipRect(rr);

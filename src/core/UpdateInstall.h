@@ -39,6 +39,11 @@ bool unpack(const QString& zip, const QString& into, QString* error, const std::
 bool install(const QString& unpacked, const QString& programDir, const QString& previousDir, const QString& about,
              QString* error);
 
+// The AppImage: `downloaded` in place of `image`, which is kept in previousDir (with `about`). It's
+// replaced in one step, and the running program goes on with the old one's file. False, with why,
+// and nothing changed when it can't be.
+bool installAppImage(const QString& downloaded, const QString& image, const QString& previousDir, const QString& about, QString* error);
+
 // The download folder left by an update (removed at the next start)
 void cleanUp(const QString& programDir);
 
@@ -53,6 +58,10 @@ bool addToFileList(const QString& list, const QStringList& files);
 // Windows' installed apps entry the setup made: the version shown there, made `version` when
 // the entry is this folder's (after Install Update, or a zip unpacked over it). Not on Linux.
 void refreshSetupEntry(const QString& programDir, const QString& version);
+
+// Linux: the commands that get the new version's source, build it and install it: in the folder this
+// one was built in (built-from.ini, written by make install), or from the beginning.
+QStringList buildCommands(const QString& programDir);
 
 } // namespace UpdateInstall
 

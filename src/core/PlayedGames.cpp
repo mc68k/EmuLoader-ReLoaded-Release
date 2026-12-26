@@ -146,7 +146,7 @@ QDateTime PlayedGames::fromDosDate(qint32 d) {
     QDate date(int((v >> 25) & 0x7F) + 1980, int((v >> 21) & 0x0F), int((v >> 16) & 0x1F));
     QTime time(int((v >> 11) & 0x1F), int((v >> 5) & 0x3F), int((v & 0x1F) * 2));
     if (!date.isValid() || !time.isValid()) return {};
-    return QDateTime(date, time, Qt::LocalTime);
+    return QDateTime(date, time);
 }
 
 qint32 PlayedGames::toDosDate(const QDateTime& t) {

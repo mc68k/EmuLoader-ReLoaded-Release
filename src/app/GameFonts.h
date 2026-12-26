@@ -27,6 +27,10 @@ public:
     // light red for missing ROMs
     void setNight(bool on);
     bool night = false;
+    // Night Mode: a text color that can't be read on the games list's background is shown in the
+    // default night color. The original makes the night fonts' file by copying the light one, so
+    // files that come from it can have black text for the dark list.
+    void keepReadable(const QColor& background);
 
     // Which font a game is drawn with (TFormMain.GetCanvasFont logic).
     static Kind kindOf(const MameGame& g);

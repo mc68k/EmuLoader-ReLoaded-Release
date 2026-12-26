@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=EmuLoader ReLoaded
+Comment=A front end for MAME
+Exec="@FOLDER@/EmuLoader-ReLoaded"
+Icon=io.github.mc68k.EmuLoader-ReLoaded
+Terminal=false
+Categories=Game;Emulator;
+StartupWMClass=EmuLoader

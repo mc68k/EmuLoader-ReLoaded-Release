@@ -1,7 +1,7 @@
 # The video player: mpv (libmpv) and FFmpeg
 
-EmuLoader's own video player uses the mpv media player's library, `mpv-2.dll` in EmuLoader's folder. EmuLoader
-loads it when it first plays a video; without it, EmuLoader works as before, and videos can be played with
+EmuLoader ReLoaded's own video player uses the mpv media player's library, `mpv-2.dll` in the program's folder. It is
+loaded when a video is first played; without it, EmuLoader ReLoaded works as before, and videos can be played with
 another media player (Settings > Video > Advanced).
 
 The included `mpv-2.dll` is an LGPL build, made from these sources without changes by
@@ -28,3 +28,8 @@ OpenGL. When there's no sound device, the video plays without sound.
 
 The library is a separate file, and it can be replaced: with a build of your own from the sources above, or with
 another libmpv build (named `mpv-2.dll`, `libmpv-2.dll` or `mpv.dll`).
+
+The Linux AppImage has `libmpv.so.2` instead, an LGPL build of the same versions of the same parts, but shaderc,
+glslang, SPIRV-Tools and SPIRV-Cross, made by `tools/build-libmpv-linux.sh`. EmuLoader ReLoaded draws the pictures it gives,
+and it plays the sound through PulseAudio or PipeWire. To use another one, unpack the AppImage
+(`--appimage-extract`), replace `usr/bin/libmpv.so.2` and start `AppRun`.

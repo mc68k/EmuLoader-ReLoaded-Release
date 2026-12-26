@@ -32,12 +32,28 @@ bool writeTextFile(const QString& path, const QString& text, bool utf8 = true, b
 // computer. So: plain ASCII as it is, anything else as UTF-8 with the mark.
 bool writeMameTextFile(const QString& path, const QString& text);
 
-// Delphi paths use backslashes and may be relative to a base folder.
+// Linux: the user's folders that aren't set ($XDG_CONFIG_HOME and the others) get the values the standard says they
+// then have, for this program and the ones it starts: Fedora's MAME has its folders as "$XDG_STATE_HOME/mame/snap".
+void setUserFolderVariables();
+
+// Delphi paths use backslashes and may be relative to a base folder. Not on Windows: "~" and
+// "$HOME/mame/roms" work as MAME reads them (its paths on Linux and macOS are written so); a
+// variable that isn't set stays as it is.
 QString resolvePath(const QString& base, const QString& p);
 QString toNative(const QString& p);
 
 // The program's folder (EmuLoader-ReLoaded.exe, lang\, data_template\, the guide): the
 // executable's folder, or the one above it for a program in a subfolder.
+// (On macOS, in an app bundle, they are in its Contents/Resources.)
 QString programFolder();
+// Whether the program is in a macOS app bundle: <name>.app/Contents/MacOS. Nothing is written there:
+// a changed bundle's signature is no longer valid, and a new version replaces all of it.
+bool inAppBundle(const QString& exeFolder);
+// The data folder when it can't be the program's own (Program Files, /usr/bin, an app bundle)
+QString userDataFolder();
+// Linux: the AppImage file the program runs from, "" when it isn't one. (Its files are in a read-only
+// folder made for this run; what the AppImage's start leaves in the environment is taken out at the
+// first call, so MAME and the other programs EmuLoader starts don't get it.)
+QString appImageFile();
 
 } // namespace eld

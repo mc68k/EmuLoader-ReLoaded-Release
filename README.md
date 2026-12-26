@@ -16,12 +16,14 @@ It is written in C++ and Qt 6. It covers the MAME family only; the other emulato
 Download one of these from the
 [Releases page](https://github.com/mc68k/EmuLoader-ReLoaded-Release/releases/latest):
 
-- `EmuLoader-ReLoaded-<version>-setup.exe`, a setup program that installs it for you, or
-- `EmuLoader-ReLoaded-<version>-windows.zip`, the same program in a zip file to unzip yourself.
+- **Windows**: `EmuLoader-ReLoaded-<version>-setup.exe`, a setup program that installs it for you, or
+  `EmuLoader-ReLoaded-<version>-windows.zip`, the same program in a zip file to unzip yourself.
+- **Linux**: `EmuLoader-ReLoaded-x86_64.AppImage`, the whole program in one file.
 
 **You need:**
 
-- Windows 10 or Windows 11, 64-bit
+- Windows 10 or Windows 11, 64-bit; or 64-bit Linux, Ubuntu 24.04 or a system as new as that or newer
+  (tested on Ubuntu 24.04, Ubuntu 26.04 and Fedora 45 with KDE)
 - MAME or HBMAME (any build, including custom ones such as `mamearcade.exe`)
 
 ## Installing
@@ -30,7 +32,7 @@ Download one of these from the
 
 1. Start `EmuLoader-ReLoaded-<version>-setup.exe`.
 2. It looks for MAME on your drives. Check the MAME program it found, or click **Browse...** to choose it.
-   EmuLoader is set up to use it.
+   EmuLoader ReLoaded is set up to use it.
 3. It suggests a folder beside MAME's, for example `D:\EmuLoader-ReLoaded` when MAME is in `D:\MAME`. You can
    choose another one, such as your EmuLoader folder, but not MAME's own folder or one inside it.
 4. Choose whether you want a desktop shortcut, then click **Install**. A Start menu shortcut is always added.
@@ -39,7 +41,7 @@ The setup doesn't need administrator rights. To remove the program later, use **
 (or **Apps & features**) in Windows. It asks whether to delete your settings, games lists, favorites and play
 history too, and keeps them unless you tick the box.
 
-The setup's last page can start EmuLoader. Installed in your EmuLoader folder, it takes your settings from the
+The setup's last page can start EmuLoader ReLoaded. Installed in your EmuLoader folder, it takes your settings from the
 original, as described below. Anywhere else, it first asks whether you have EmuLoader, or an earlier copy of
 EmuLoader ReLoaded, in a different folder: select that folder to bring your settings, favorites and play history
 over, or click **Skip**. Then click **Create the Games List** (if you left the MAME box empty, follow
@@ -62,8 +64,21 @@ using `EmuLoader.exe` as before.
 1. Unzip the download anywhere you can write to (not under `Program Files`).
 2. Start `EmuLoader-ReLoaded.exe`.
 3. When it says that no emulator is set up yet, click **Set Up MAME...**, choose your `mame.exe`, then click **OK**.
-4. Click **Create the Games List**. EmuLoader asks MAME for its list of machines and looks for your ROMs, which
+4. Click **Create the Games List**. EmuLoader ReLoaded asks MAME for its list of machines and looks for your ROMs, which
    takes a minute or two.
+
+### On Linux
+
+1. Put `EmuLoader-ReLoaded-x86_64.AppImage` in a folder where it can stay, for example `Applications` in your home
+   folder. Right-click it, open its properties and allow it to run as a program. Then double-click it.
+2. At the first start it asks whether to add itself to the applications menu: click **OK**. **Help > Show in the
+   Applications Menu** adds it or takes it out later.
+3. Set up MAME as in **Starting fresh**, from step 3. The MAME of Ubuntu's own package is `/usr/games/mame`.
+
+Nothing else has to be installed. Your settings, games lists and favorites are in
+`.local/share/EmuLoader-ReLoaded` in your home folder, a hidden folder (**Ctrl+H** shows it in Ubuntu's file manager).
+
+On a Mac, EmuLoader ReLoaded can be built from the source (see `BUILDING.md`). This hasn't been tried on a Mac yet.
 
 ### Windows warns about the program
 
@@ -72,30 +87,54 @@ The program and the setup aren't signed, so Windows SmartScreen may warn about t
 
 ## Updating
 
-EmuLoader checks once a week whether a new version has been released, and **Help > Check for Updates** checks
+EmuLoader ReLoaded checks once a week whether a new version has been released, and **Help > Check for Updates** checks
 at any time. It only asks GitHub for the latest version number. When there's a newer version, the Update Available
 window shows what's new and offers two ways to get it:
 
-- **Install Update**: EmuLoader downloads the new version, checks it, replaces its own files and restarts. Your
+- **Install Update**: EmuLoader ReLoaded downloads the new version, checks it, replaces its own files and restarts. Your
   settings, games lists and favorites stay as they are, and the version it replaced is kept in the
   `previous-version` folder.
-- **Download It Myself** opens the release's page. Close EmuLoader, then unzip the new version over the old one.
+- **Download It Myself** opens the release's page. Close EmuLoader ReLoaded, then unzip the new version over the old one.
   Your settings stay in the `EmuLoaderRL` folder.
 
+On Linux, Install Update replaces the AppImage file itself; the version it replaced goes to `previous-version` in the
+folder with your settings.
+
 The weekly check can be turned off in **Settings > General**.
+
+## What's new in 1.3.3
+
+EmuLoader ReLoaded for Linux, a smoother Night Mode, and fixes. (There was no 1.3.2.)
+
+- **Linux**: EmuLoader ReLoaded now comes as an AppImage too, one file that runs on Ubuntu 24.04 and newer without
+  installing anything but MAME. It can add itself to the applications menu, plays the video previews in its own
+  window, finds MAME's settings in `~/.mame`, and Install Update works there too.
+- **Night Mode** fades to its colors and back. The whole tool bar is dark, and so are the buttons around the search
+  box. Game titles whose font was saved in black are shown in the night colors, so they can be read.
+- **Videos**: in a panel set to Video, a click (or Shift+V) pauses the video on its picture, and another plays on. At
+  its end the panel shows the first frame again instead of going black. **Shift+V** works in the main window, as the
+  guide says; it did nothing before.
+- **No Video** shows its whole picture, not cut off at the bottom.
+- **The Have/Missing and Parents/Clones buttons** have their menu's mark on the filter in use when the program starts.
+  It was always on the first one, whatever the list showed.
+- **The selected game stays selected** when Night Mode is turned on or off, the game fonts change, or the ROM folders
+  are checked again.
+- **Software list games** load in a fraction of a second. They could take half a minute, with the window frozen.
+- **The full name**, EmuLoader ReLoaded, is in all of its messages and in the guide, in every language. EmuLoader
+  alone now always means the original.
 
 ## What's new in 1.3.1
 
 40 languages, 37 of them new, now for the guide too, and fixes; nothing else works differently unless one of these happened to you.
 
-- **37 new languages**: EmuLoader and its setup program now also come in Albanian, Armenian, Basque,
+- **37 new languages**: EmuLoader ReLoaded and its setup program now also come in Albanian, Armenian, Basque,
   Belarusian, Bulgarian, Catalan, Chinese (simplified and traditional), Croatian, Czech, Danish, Dutch,
   Estonian, Finnish, Galician, Georgian, German, Greek, Icelandic, Italian, Korean, Latvian, Lithuanian,
   Macedonian, Norwegian, Polish, Portuguese, Portuguese (Brazil), Romanian, Russian, Serbian, Slovak,
   Slovenian, Spanish, Swedish, Turkish and Ukrainian. Choose yours in Settings > General > Language. They are
   new, so corrections from people who speak them are welcome on the Issues page.
 - **The guide in the same 40 languages** (the 37 new ones, French, Hungarian and Japanese), with pictures in
-  each. F1 opens it in EmuLoader's language; to choose another, right-click the Guide button > Guide Language.
+  each. F1 opens it in EmuLoader ReLoaded's language; to choose another, right-click the Guide button > Guide Language.
   Its text is in plain files anyone can correct (`lang\guide\de.txt` for German): save the file, open the
   guide again and it shows the change.
 - **Help > Visit Homepage** has progetto-SNAPS's pages for artwork, audio samples, catver.ini and pictures, and no
@@ -113,7 +152,7 @@ The weekly check can be turned off in **Settings > General**.
   the destination is the folder it is in, written another way (other capitals, a mapped drive). A file being
   replaced is kept until the new one is complete.
 - **Settings and favorites** are not written over when their file couldn't be read at that moment (another
-  program had it open). If it is EmuLoader's own settings file, EmuLoader says so and closes; start it again.
+  program had it open). If it is EmuLoader ReLoaded's own settings file, it says so and closes; start it again.
 - **Rename Image** and the Images Manager's rename leave out characters that can't be in a file name, so a typed
   name can't move the picture to another folder. A rename that fails leaves the file under its own name.
 - **Accents** stay whole in the play history (titles on lines the original EmuLoader wrote) and in the Images
@@ -137,8 +176,8 @@ The weekly check can be turned off in **Settings > General**.
 - **Icon views** fill the window's width, and a title never wraps to a cut-off third line. Manufacturer starts
   wider on a new install.
 - **The splash screen** keeps its effect moving while the game documents load, and Windows no longer marks
-  EmuLoader as not responding during a slow start.
-- **Fixed**: a hand-edited filter value out of range could crash EmuLoader at every start; a problem while
+  EmuLoader ReLoaded as not responding during a slow start.
+- **Fixed**: a hand-edited filter value out of range could crash EmuLoader ReLoaded at every start; a problem while
   loading the games list in the background ended the program instead of being reported.
 
 ## What's new in 1.2.1
@@ -147,12 +186,12 @@ The weekly check can be turned off in **Settings > General**.
   its font, with a button to change it (or double-click it). **Settings > Preferences** has a Games List Text
   group that opens it, and Find a Setting finds it by "color".
 - **Any character in a folder's name**: a ROM, picture or other folder named in Japanese, Hungarian or any
-  other language is saved as it is, in EmuLoader's settings and in MAME's (`mame.ini`, `ui.ini`, `plugin.ini`,
+  other language is saved as it is, in EmuLoader ReLoaded's settings and in MAME's (`mame.ini`, `ui.ini`, `plugin.ini`,
   a game's own settings), and MAME reads it correctly. Settings that don't need it are saved as before.
 - **Favorites** from the original EmuLoader keep their accented profile titles.
 - **Large files in archives**: Convert 7z to Zip, Unzip Images, Zip Images and renaming in a zip handle a file
   of any size (a CHD put in a 7z, say), without holding it in memory.
-- **A picture too large to show** (over 512 MB) says so, with its size, instead of slowing EmuLoader down; a
+- **A picture too large to show** (over 512 MB) says so, with its size, instead of slowing EmuLoader ReLoaded down; a
   very large picture that can't be resampled is shown with plain scaling instead.
 - **Install Update** only follows secure (https) addresses from GitHub.
 - **Fixed**: a line break pasted into a setting could add lines to its settings file; the crash log could stop
@@ -161,7 +200,7 @@ The weekly check can be turned off in **Settings > General**.
 ## What's new in 1.2.0
 
 - **A setup program**, for those who'd rather not unzip: it finds MAME, suggests a folder beside it, sets
-  EmuLoader up with that MAME, adds the shortcuts and an entry in Windows' installed apps, and asks before
+  EmuLoader ReLoaded up with that MAME, adds the shortcuts and an entry in Windows' installed apps, and asks before
   deleting your settings when you uninstall. It speaks English, French, Hungarian or Japanese, as Windows does.
 - **Translations**: French is complete, and Hungarian and Japanese are new. Corrections from people who speak
   them are welcome on the Issues page.
@@ -172,9 +211,9 @@ The weekly check can be turned off in **Settings > General**.
   themselves to their texts, and the Settings window's Tool Bar and Night Mode tabs fit a narrower window.
 - **Waiting for MAME no longer freezes the windows**: Game Details, Custom Parameters and Emulators Setup show a
   small window, with Cancel, while MAME answers.
-- **Closing EmuLoader while a game runs** no longer ends the game (MAME would lose its NVRAM, high scores and
-  settings): the window goes, and EmuLoader closes once the game ends, its play counted.
-- **Play history**: if it can't be saved, EmuLoader says so after the game instead of losing the play without a
+- **Closing EmuLoader ReLoaded while a game runs** no longer ends the game (MAME would lose its NVRAM, high scores and
+  settings): the window goes, and the program closes once the game ends, its play counted.
+- **Play history**: if it can't be saved, EmuLoader ReLoaded says so after the game instead of losing the play without a
   word, and it never writes over a play history file it couldn't read.
 - **Install Update** asks first when GitHub gives no checksum to check the download against, and restarts the
   new version even when the running copy has been renamed.
@@ -188,7 +227,7 @@ The weekly check can be turned off in **Settings > General**.
 
 ## What's new in 1.1.1
 
-- **Install Update**: from this version on, when a new version is out, EmuLoader shows what's new and can
+- **Install Update**: from this version on, when a new version is out, EmuLoader ReLoaded shows what's new and can
   download and install it itself, then restart. Your settings stay as they are, and the version it replaced is
   kept in the `previous-version` folder. **Download It Myself** opens the release's page, as before.
 - **The user guide has pictures**: the main windows and settings pages, with numbered keys for the main
@@ -196,7 +235,7 @@ The weekly check can be turned off in **Settings > General**.
 
 ## What's new in 1.1.0
 
-- **A new About window** (**Help > About**): your setup (EmuLoader, Windows, Qt and MAME versions) with
+- **A new About window** (**Help > About**): your setup (EmuLoader ReLoaded, Windows, Qt and MAME versions) with
   **Copy Version Info** to paste into a problem report, links to this page, the Issues page, the user guide and
   Check for Updates, and the data and settings folders.
 - **Night mode**: right-click a color in Customize Night Mode Colors to copy it, or paste it onto another.
@@ -230,11 +269,11 @@ Report problems and ask questions on the
 [Issues page](https://github.com/mc68k/EmuLoader-ReLoaded-Release/issues). To help track a problem down:
 
 - **The user guide** has a troubleshooting section.
-- **Help > About > Copy Version Info** copies your EmuLoader, Windows and MAME versions: paste them into
+- **Help > About > Copy Version Info** copies your EmuLoader ReLoaded, Windows and MAME versions: paste them into
   your report.
-- **Settings > General > Enable Diagnostic Log** records what EmuLoader does in
+- **Settings > General > Enable Diagnostic Log** records what EmuLoader ReLoaded does in
   `EmuLoaderRL\diagnostic.log`. Include it when you report a problem.
-- **If EmuLoader closes unexpectedly**, it writes what happened to `EmuLoaderRL\crash.log`. Include that too.
+- **If EmuLoader ReLoaded closes unexpectedly**, it writes what happened to `EmuLoaderRL\crash.log`. Include that too.
 
 ## Going back to the original
 

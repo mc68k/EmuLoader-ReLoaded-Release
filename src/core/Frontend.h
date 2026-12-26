@@ -79,6 +79,11 @@ public:
     QString emulatorVersion(SystemId s) const;    // emu_VersionInfo
     QString mameFolder(SystemId s) const;
     QString mameIniPath(SystemId s) const;        // <mame folder>/mame.ini (or hbmame.ini)
+    // Where MAME makes its settings files (mame -createconfig is run there): its own folder, or
+    // on Linux and macOS, when that can't be written to (/usr/games) or is a "bin", the user's (~/.mame).
+    QString mameConfigFolder(SystemId s) const;
+    // Whether the settings files can be changed: not the system's own (/etc/mame/mame.ini).
+    static bool isUserIni(const QString& iniFile);
     QString iniDir(SystemId s) const;             // per-machine ini folder (from inipath)
     QStringList romFolders(SystemId s) const;     // rompath, resolved
     QStringList sampleFolders(SystemId s) const;  // samplepath, resolved

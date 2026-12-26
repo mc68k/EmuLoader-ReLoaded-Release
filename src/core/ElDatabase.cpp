@@ -77,7 +77,12 @@ bool ElDatabase::load(const QString& elFile, const QString& statusFile, QString*
         QStringView rest = line.mid(eq + 1);
         int lt = rest.indexOf('<');
         g.mediaType = toI8(rest.left(lt < 0 ? rest.size() : lt).left(1).toString(), 0);
-        auto it = tagRe.globalMatch(rest.mid(lt < 0 ? rest.size() : lt));
+        const QStringView tags = rest.mid(lt < 0 ? rest.size() : lt);
+#if QT_VERSION >= QT_VERSION_CHECK(6, 5, 0) // (its new name)
+        auto it = tagRe.globalMatchView(tags);
+#else
+        auto it = tagRe.globalMatch(tags);
+#endif
         while (it.hasNext()) {
             auto m = it.next();
             QString tag = m.captured(1), v = m.captured(2);

@@ -6,6 +6,8 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QRegularExpression>
+#include <QStandardPaths>
 #include <QSaveFile>
 #include <QStringDecoder>
 #include <QThread>
@@ -127,15 +129,77 @@ bool writeMameTextFile(const QString& path, const QString& text) {
 
 QString toNative(const QString& p) { return QDir::fromNativeSeparators(QString(p).replace('\\', '/')); }
 
+#ifndef Q_OS_WIN
+// "~" at the start, $NAME and ${NAME} (MAME's osd_subst_env)
+static QString expandVariables(const QString& p) {
+    QString s = p;
+    if (s == "~" || s.startsWith("~/")) s.replace(0, 1, QDir::homePath());
+    if (!s.contains('$')) return s;
+    static const QRegularExpression re("\\$(?:\\{([A-Za-z_][A-Za-z0-9_]*)\\}|([A-Za-z_][A-Za-z0-9_]*))");
+    QString out;
+    qsizetype done = 0;
+    for (auto it = re.globalMatch(s); it.hasNext();) {
+        const QRegularExpressionMatch m = it.next();
+        const QByteArray name = (m.capturedLength(1) > 0 ? m.captured(1) : m.captured(2)).toLatin1();
+        if (!qEnvironmentVariableIsSet(name.constData())) continue;
+        out += s.mid(done, m.capturedStart() - done) + qEnvironmentVariable(name.constData());
+        done = m.capturedEnd();
+    }
+    return out + s.mid(done);
+}
+#endif
+
+void setUserFolderVariables() {
+#if defined(Q_OS_UNIX) && !defined(Q_OS_MACOS)
+    const QString home = QDir::homePath();
+    const std::pair<const char*, const char*> folders[] = {{"XDG_CONFIG_HOME", "/.config"},
+                                                           {"XDG_DATA_HOME", "/.local/share"},
+                                                           {"XDG_STATE_HOME", "/.local/state"},
+                                                           {"XDG_CACHE_HOME", "/.cache"}};
+    for (const auto& [name, folder] : folders)
+        if (qEnvironmentVariableIsEmpty(name)) qputenv(name, QFile::encodeName(home + QLatin1String(folder)));
+#endif
+}
+
 QString resolvePath(const QString& base, const QString& p) {
     if (p.isEmpty()) return {};
     QString n = toNative(p);
+#ifndef Q_OS_WIN
+    n = expandVariables(n);
+#endif
     if (QDir::isAbsolutePath(n) || (n.size() > 1 && n[1] == ':')) return QDir::cleanPath(n);
     return QDir::cleanPath(QDir(base).filePath(n));
 }
 
+bool inAppBundle(const QString& exeFolder) { return exeFolder.endsWith(".app/Contents/MacOS"); }
+
+QString appImageFile() {
+    static const QString file = [] {
+        const QString image = qEnvironmentVariable("APPIMAGE"), mounted = qEnvironmentVariable("APPDIR");
+        const QString exe = QCoreApplication::applicationDirPath();
+        // (not when another program that is an AppImage started this one)
+        if (image.isEmpty() || mounted.isEmpty() ||
+            !(exe + '/').startsWith(QDir::cleanPath(QFileInfo(mounted).canonicalFilePath()) + '/'))
+            return QString();
+        for (const char* name : {"APPIMAGE", "APPDIR", "ARGV0", "OWD"}) qunsetenv(name);
+        return image;
+    }();
+    return file;
+}
+
+QString userDataFolder() {
+    // (where make install puts the program and its settings, so they're found by either)
+    if (!appImageFile().isEmpty()) return QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + "/EmuLoader-ReLoaded";
+#ifdef Q_OS_MACOS
+    return QDir::homePath() + "/Library/Application Support/EmuLoader";
+#else
+    return QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+#endif
+}
+
 QString programFolder() {
     const QDir exe(QCoreApplication::applicationDirPath());
+    if (inAppBundle(exe.absolutePath())) return QDir::cleanPath(exe.filePath("../Resources"));
     if (!exe.exists("data_template") && !exe.exists("lang") && QDir(exe.filePath("..")).exists("data_template"))
         return QDir::cleanPath(exe.filePath(".."));
     return exe.absolutePath();

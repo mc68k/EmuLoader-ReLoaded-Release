@@ -11,6 +11,7 @@
 #include "BuildRev.h"
 #include "Language.h"
 #include "MainWindow.h"
+#include "TextFile.h"
 
 #include "DiagnosticLog.h"
 #include "ElWidgets.h"
@@ -22,22 +23,26 @@
 
 #include <QAction>
 #include <QApplication>
+#include <QClipboard>
 #include <QDateTime>
 #include <QDesktopServices>
 #include <QDialog>
 #include <QDialogButtonBox>
 #include <QDir>
 #include <QFileInfo>
+#include <QFontDatabase>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QLocale>
 #include <QMenu>
 #include <QMessageBox>
+#include <QPlainTextEdit>
 #include <QProcess>
 #include <QPointer>
 #include <QProgressDialog>
 #include <QPushButton>
 #include <QScreen>
+#include <QScrollBar>
 #include <QTextDocument>
 #include <QTextBrowser>
 #include <QThreadPool>
@@ -57,12 +62,20 @@ QString shownVersion(const QString& tag) {
     if (v.startsWith('v') || v.startsWith('V')) v.remove(0, 1);
     return v;
 }
-// Install Update is for the Windows version, from a release that has its zip
+// Install Update is for the Windows version and the AppImage, from a release that has its download
 bool canInstall(const UpdateCheck::Release& r) {
 #ifdef Q_OS_WIN
     return !r.zip.url.isEmpty();
 #else
-    return !r.zip.url.isEmpty() && qEnvironmentVariableIsSet("EMULOADER_UPDATE_URL"); // (an answer from a file)
+    return !r.zip.url.isEmpty() && (!appImageFile().isEmpty() || qEnvironmentVariableIsSet("EMULOADER_UPDATE_URL")); // (an answer from a file)
+#endif
+}
+// On Linux it's built from the source: the commands that do that, in place of a download
+bool showsCommands() {
+#if defined(Q_OS_WIN) || defined(Q_OS_MACOS)
+    return false;
+#else
+    return appImageFile().isEmpty();
 #endif
 }
 } // namespace
@@ -129,7 +142,7 @@ void MainWindow::checkForUpdates(bool manual) {
         QString why;
         UpdateCheck::Answer answer = UpdateCheck::Answer::Unreadable;
         if (r.status == 404) answer = UpdateCheck::Answer::NoneYet;
-        else if (r.status == 200) answer = UpdateCheck::parse(r.body, &release, &why);
+        else if (r.status == 200) answer = UpdateCheck::parse(r.body, &release, &why, appImageFile().isEmpty() ? UpdateCheck::kWindowsDownload : UpdateCheck::kAppImageDownload);
         else if (r.status == 403 || r.status == 429) why = tr("GitHub is limiting how often it can be asked; try again in an hour");
         else if (r.status != 0) why = tr("GitHub answered with an error (%1)").arg(r.status);
         else why = r.error;
@@ -159,12 +172,12 @@ void MainWindow::checkForUpdates(bool manual) {
                                                  tr("No release of %1 has been published yet. You have %2.").arg(product, running));
                     else
                         QMessageBox::warning(this, tr("Check for Updates"),
-                                             tr("EmuLoader couldn't check for updates: %1.").arg(why) + "\n\n" +
+                                             tr("EmuLoader ReLoaded couldn't check for updates: %1.").arg(why) + "\n\n" +
                                                  tr("Check the internet connection and try again later."));
                     return;
                 }
                 // the offer: the versions, what's new, and the ways to get it
-                const bool install = canInstall(release);
+                const bool install = canInstall(release), commands = !install && showsCommands();
                 QDialog box(this);
                 box.setObjectName("UpdateAvailable");
                 box.setWindowTitle(tr("Update Available"));
@@ -188,15 +201,34 @@ void MainWindow::checkForUpdates(bool manual) {
                     notes->setMinimumSize(560, 240);
                     lay->addWidget(notes, 1);
                 }
-                QString info = install ? tr("Install Update downloads the new version and installs it, then restarts EmuLoader. "
+                QString info = install ? tr("Install Update downloads the new version and installs it, then restarts EmuLoader ReLoaded. "
                                             "Your settings, games lists and favorites stay as they are, and this version is kept "
                                             "in the previous-version folder.") + "\n\n" +
-                                             tr("Download It Myself opens the release's page, with the zip.")
+                                             (appImageFile().isEmpty() ? tr("Download It Myself opens the release's page, with the zip.")
+                                                                       : tr("Download It Myself opens the release's page, with the download."))
+                               : commands ? tr("To update, run these commands in a terminal. They get the new version, build it and "
+                                               "install it, which takes a few minutes. Then start EmuLoader ReLoaded again. Your settings, "
+                                               "games lists and favorites stay as they are.")
                                        : tr("Download It Myself opens the release's page, with the download.");
                 if (!manual) info += "\n\n" + tr("Turn Off stops the weekly check. It can be turned on again in Settings > General.");
                 auto* infoLabel = new QLabel(info);
                 infoLabel->setWordWrap(true);
+                infoLabel->setMinimumWidth(580); // (a dialog doesn't make room for wrapped lines by itself)
+                infoLabel->setMinimumHeight(infoLabel->heightForWidth(580));
                 lay->addWidget(infoLabel);
+                const QString toRun = commands ? UpdateInstall::buildCommands(QCoreApplication::applicationDirPath()).join('\n') : QString();
+                if (commands) {
+                    auto* shown = new QPlainTextEdit(toRun);
+                    shown->setObjectName("UpdateCommands");
+                    shown->setReadOnly(true);
+                    shown->setLineWrapMode(QPlainTextEdit::NoWrap);
+                    shown->setLayoutDirection(Qt::LeftToRight);
+                    shown->setFont(QFontDatabase::systemFont(QFontDatabase::FixedFont));
+                    const int lines = int(toRun.count('\n')) + 1;
+                    shown->setFixedHeight(QFontMetrics(shown->font()).lineSpacing() * lines + 2 * shown->frameWidth() +
+                                          2 * int(shown->document()->documentMargin()) + shown->horizontalScrollBar()->sizeHint().height());
+                    lay->addWidget(shown);
+                }
                 auto* buttons = new QDialogButtonBox;
                 enum Choice { None, Install, Page, Skip, Later, Off };
                 auto choice = std::make_shared<Choice>(Later);
@@ -211,7 +243,15 @@ void MainWindow::checkForUpdates(bool manual) {
                 };
                 QPushButton* first = nullptr;
                 if (install) first = add(tr("Install Update"), "UpdateInstall", Install, QDialogButtonBox::AcceptRole);
-                QPushButton* page = add(tr("Download It Myself"), "UpdateDownloadMyself", Page, QDialogButtonBox::AcceptRole);
+                if (commands) { // (the window stays, for the commands to be read)
+                    first = buttons->addButton(tr("Copy Commands"), QDialogButtonBox::ActionRole);
+                    first->setObjectName("UpdateCopyCommands");
+                    connect(first, &QPushButton::clicked, &box, [first, toRun] {
+                        QGuiApplication::clipboard()->setText(toRun + '\n');
+                        first->setText(tr("Copied"));
+                    });
+                }
+                QPushButton* page = add(commands ? tr("Release Page") : tr("Download It Myself"), "UpdateDownloadMyself", Page, QDialogButtonBox::AcceptRole);
                 add(tr("Skip This Version"), "UpdateSkip", Skip, QDialogButtonBox::ActionRole);
                 add(tr("Remind Me Later"), "UpdateLater", Later, QDialogButtonBox::RejectRole);
                 if (!manual) add(tr("Turn Off"), "UpdateTurnOff", Off, QDialogButtonBox::DestructiveRole);
@@ -257,7 +297,8 @@ void MainWindow::checkForUpdates(bool manual) {
 }
 
 void MainWindow::installUpdate(const UpdateCheck::Release& release) {
-    const QString programDir = QCoreApplication::applicationDirPath();
+    const QString image = appImageFile(); // ("": the program folder)
+    const QString programDir = image.isEmpty() ? QCoreApplication::applicationDirPath() : QFileInfo(image).absolutePath();
     const QString version = shownVersion(release.tag);
     // when it can't: why, and the release's page instead
     auto cantInstall = [this, release](const QString& why) {
@@ -274,7 +315,7 @@ void MainWindow::installUpdate(const UpdateCheck::Release& release) {
             QDesktopServices::openUrl(QUrl(release.page.isEmpty() ? QString::fromLatin1(kReleasesPage) : release.page));
     };
     if (!UpdateInstall::canWrite(programDir)) {
-        cantInstall(tr("EmuLoader isn't allowed to change the files in its folder (%1)").arg(QDir::toNativeSeparators(programDir)));
+        cantInstall(tr("EmuLoader ReLoaded isn't allowed to change the files in its folder (%1)").arg(QDir::toNativeSeparators(programDir)));
         return;
     }
     // GitHub gives each download's checksum, and the download is checked against it; without
@@ -282,7 +323,7 @@ void MainWindow::installUpdate(const UpdateCheck::Release& release) {
     if (release.zip.sha256.isEmpty()) {
         DiagnosticLog::write("update", "Install Update: the release has no checksum");
         QMessageBox box(QMessageBox::Warning, tr("Install Update"),
-                        tr("GitHub didn't give a checksum for this download, so EmuLoader can't check that it arrives whole "
+                        tr("GitHub didn't give a checksum for this download, so EmuLoader ReLoaded can't check that it arrives whole "
                            "and unchanged."),
                         QMessageBox::Ok | QMessageBox::Cancel, this);
         box.setObjectName("UpdateUnverified");
@@ -327,7 +368,7 @@ void MainWindow::installUpdate(const UpdateCheck::Release& release) {
                                                 loc.formattedDataSize(p.received), loc.formattedDataSize(total)));
             }
         },
-        [this, progress, stop, release, zip, work, programDir, version, large, cantInstall](const QString& error) {
+        [this, progress, stop, release, zip, work, image, programDir, version, large, cantInstall](const QString& error) {
             progress->deleteLater();
             if (*stop) { // Cancel: nothing changed, nothing to say
                 DiagnosticLog::write("update", "Install Update: download stopped");
@@ -345,6 +386,17 @@ void MainWindow::installUpdate(const UpdateCheck::Release& release) {
                 cantInstall(bad);
                 return;
             }
+            const QString replaced = tr("EmuLoader ReLoaded %1 (build %2): the version that was replaced by %3 on %4.")
+                                         .arg(QStringLiteral(EL_VERSION_LABEL), QStringLiteral(EL_BUILD_REV), version,
+                                              QLocale().toString(QDate::currentDate(), QLocale::LongFormat));
+            if (!image.isEmpty()) { // the AppImage: one file for the other
+                QString why;
+                const bool ok = UpdateInstall::installAppImage(zip, image, UpdateInstall::previousFolder(fe_.dataDir()), replaced + "\n", &why);
+                QDir(work).removeRecursively();
+                if (ok) restartAfterUpdate(version, programDir);
+                else cantInstall(why);
+                return;
+            }
             // unpacked and put in place on another thread (half a minute on some computers: the
             // window keeps showing how far it is)
             auto* busy = new QProgressDialog(tr("Installing %1 %2...").arg(QStringLiteral(EL_PRODUCT_NAME), version), QString(), 0, 0, this);
@@ -359,11 +411,8 @@ void MainWindow::installUpdate(const UpdateCheck::Release& release) {
                                   tr("Downloading %1 %2... %3 of %4").arg(QStringLiteral(EL_PRODUCT_NAME), version, large, large)}); // (as wide as the download's)
             busy->show();
             const QString unpacked = QDir(work).filePath("files");
-            const QString about =
-                tr("EmuLoader ReLoaded %1 (build %2): the version that was replaced by %3 on %4.")
-                    .arg(QStringLiteral(EL_VERSION_LABEL), QStringLiteral(EL_BUILD_REV), version,
-                         QLocale().toString(QDate::currentDate(), QLocale::LongFormat)) +
-                "\n\n" + tr("To go back to it, close EmuLoader and copy these files over the ones in the program folder.") + "\n";
+            const QString about = replaced +
+                "\n\n" + tr("To go back to it, close EmuLoader ReLoaded and copy these files over the ones in the program folder.") + "\n";
             QPointer<QProgressDialog> shown(busy);
             QPointer<MainWindow> self(this);
             QThreadPool::globalInstance()->start([=] {
@@ -400,7 +449,7 @@ void MainWindow::restartAfterUpdate(const QString& version, const QString& progr
     args.removeAll("--after-update");
     args << "--after-update";
     // the program the update put in place (not this copy, if it's been renamed: that's still the old one)
-    QString program = UpdateInstall::programFile(programDir);
+    QString program = appImageFile().isEmpty() ? UpdateInstall::programFile(programDir) : appImageFile();
     if (!QFileInfo::exists(program)) program = QDir(programDir).filePath(QFileInfo(QCoreApplication::applicationFilePath()).fileName());
     connect(qApp, &QCoreApplication::aboutToQuit, qApp, [program, args, programDir] {
         QProcess::startDetached(program, args, programDir);

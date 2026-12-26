@@ -88,7 +88,7 @@ CategorySettingsDialog::CategorySettingsDialog(Frontend& fe, SystemId current, i
             v->setTextAlignment(Qt::AlignHCenter | Qt::AlignTop);
             v->setFlags(v->flags() | Qt::ItemIsUserCheckable);
             v->setCheckState(v_.video ? Qt::Checked : Qt::Unchecked);
-            v->setToolTip(tr("The game's video in the picture panel (while video previews play in EmuLoader: Settings > Video)"));
+            v->setToolTip(tr("The game's video in the picture panel (while video previews play in EmuLoader ReLoaded: Settings > Video)"));
             if (!v_.videoOff.isEmpty()) { // left out now: grayed, its tick kept for when it's back
                 v->setFlags(v->flags() & ~Qt::ItemIsUserCheckable);
                 v->setForeground(QBrush(Qt::gray));

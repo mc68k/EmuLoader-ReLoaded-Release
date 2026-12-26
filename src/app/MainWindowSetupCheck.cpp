@@ -81,10 +81,10 @@ void MainWindow::startupSetupCheck() {
     QString heading, text;
     if (!anySet) {
         heading = tr("No emulator is set up yet.");
-        text = tr("EmuLoader runs your games with MAME. Tell it where mame.exe is, and it can then build the games list from it.");
+        text = tr("EmuLoader ReLoaded runs your games with MAME. Tell it where mame.exe is, and it can then build the games list from it.");
     } else if (saved.isEmpty() || !QFileInfo::exists(fe_.emulatorFile(emulator_))) {
-        heading = tr("%1 isn't where EmuLoader expects it.").arg(name);
-        text = tr("EmuLoader looked for %1 and couldn't find it. If %2 has moved, set its new place.")
+        heading = tr("%1 isn't where EmuLoader ReLoaded expects it.").arg(name);
+        text = tr("EmuLoader ReLoaded looked for %1 and couldn't find it. If %2 has moved, set its new place.")
                    .arg(QDir::toNativeSeparators(fe_.emulatorFile(emulator_)), name);
     } else {
         if (db_.games().isEmpty() && !QFileInfo::exists(fe_.databaseFile(emulator_))) askCreateGamesList(false);
@@ -111,7 +111,7 @@ void MainWindow::askCreateGamesList(bool afterSetup) {
                     afterSetup ? tr("%1 is set up.").arg(fe_.emulator(emulator_).version) : tr("There's no games list yet."),
                     QMessageBox::NoButton, this);
     box.setObjectName("CreateGamesListMessage");
-    box.setInformativeText(tr("EmuLoader builds its list of games from %1. It takes a minute or two.").arg(name));
+    box.setInformativeText(tr("EmuLoader ReLoaded builds its list of games from %1. It takes a minute or two.").arg(name));
     shape(box);
     QPushButton* create = box.addButton(tr("Create the Games List"), QMessageBox::AcceptRole);
     create->setObjectName("CreateGamesListNow");

@@ -30,10 +30,10 @@ void PreferencesDialog::retext() {
         return l;
     };
     // General
-    ui_->DisableMinimize->setText(tr("Don't Minimize EmuLoader When Running Games"));
-    explain(this, "DisableMinimizeLabel", tr("EmuLoader's window stays open while a game runs."));
+    ui_->DisableMinimize->setText(tr("Don't Minimize EmuLoader ReLoaded When Running Games"));
+    explain(this, "DisableMinimizeLabel", tr("EmuLoader ReLoaded's window stays open while a game runs."));
     explain(this, "AllowOnlyOneInstanceLabel",
-            tr("Starting EmuLoader again brings the open window to the front instead of opening a second copy."));
+            tr("Starting EmuLoader ReLoaded again brings the open window to the front instead of opening a second copy."));
     explain(this, "IgnoreExitCode1InvalidFunctionLabel",
             tr("Some emulators report this code when they close normally. Turn this on to stop the message."));
     ui_->LeftAlignEmulatorGameTextMessageBox->setText(tr("Left Align Emulator and Game Info"));
@@ -44,12 +44,12 @@ void PreferencesDialog::retext() {
             tr("Delete, Copy and Move in the games list's menu show a message instead of changing any files."));
     ui_->EnableDiagnosticLog->setText(tr("Enable Diagnostic Log"));
     explain(this, "EnableDiagnosticLogLabel",
-            tr("Records what EmuLoader does in a log file (EmuLoaderRL\\diagnostic.log), to help track down problems."));
+            tr("Records what EmuLoader ReLoaded does in a log file (EmuLoaderRL\\diagnostic.log), to help track down problems."));
     explain(this, "ConsoleComputerSupportLabel",
             tr("Adds MAME's consoles and computers, and their software lists, to the arcade games."));
     explain(this, "LanguageHint", tr("Used from the next start."));
     explain(this, "CheckForUpdatesLabel",
-            tr("A few seconds after EmuLoader starts, once a week, asks GitHub whether there's a newer version, and "
+            tr("A few seconds after EmuLoader ReLoaded starts, once a week, asks GitHub whether there's a newer version, and "
                "says so when there is. Only the version number is asked for: nothing about you or your games is sent. "
                "Help > Check for Updates asks at any time."));
     ui_->HideDOSBoxEmuVersionCreateGames->setText(tr("While Creating the Games List or Reading the Emulator Version"));
@@ -143,7 +143,7 @@ QList<QPair<QString, QWidget*>> PreferencesDialog::takePages() {
         dos.check(ui_->HideDOSBoxEmuVersionCreateGames).check(ui_->HideDOSBoxRunGame, ui_->HideDOSBoxRunGameLabel);
         Group protect(tr("Protect Game Files"), "Settings_GeneralBox");
         protect.check(ui_->DisableDeleteSelectedGames, ui_->DisableDeleteSelectedGamesLabel);
-        Page p("PreferencesPage1", tr("How EmuLoader starts, runs games and protects your files."), 2);
+        Page p("PreferencesPage1", tr("How EmuLoader ReLoaded starts, runs games and protects your files."), 2);
         p.add(0, startup).add(0, trouble).add(1, running).add(1, dos).add(1, protect).finish();
         add(tr("General"), p.widget());
     }

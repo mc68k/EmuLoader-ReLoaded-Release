@@ -64,9 +64,7 @@ void MainWindow::clearAllFilters() {
         if (QAction* a = menus_.action("PopupEnableFavorites")) a->setChecked(false);
     }
     filter_->setHaveMiss(GamesFilter::ListAll);
-    if (QAction* a = menus_.action("PopupShowHaveMiss")) a->setChecked(true);
     filter_->setParentClone(GamesFilter::Both);
-    if (QAction* a = menus_.action("PopupShowParentClone")) a->setChecked(true);
     filter_->setDriver(GamesFilter::AllStatus);
     filter_->setArcadeFilter("allgames");
     if (!filter_->cpuFilter().isEmpty()) {
@@ -135,13 +133,13 @@ void MainWindow::updateEmptyListMessage() {
     if (db_.games().isEmpty()) {
         const bool set = fe_.emulator(SystemId::MAME).isSet() || fe_.emulator(SystemId::HBMAME).isSet();
         if (!set || !QFileInfo::exists(fe_.emulatorFile(emulator_))) {
-            heading = set ? tr("%1 isn't where EmuLoader expects it.").arg(name) : tr("No emulator is set up yet.");
-            text = tr("EmuLoader builds its list of games from %1. Tell it where %1 is, and it can then build the list.").arg(name);
+            heading = set ? tr("%1 isn't where EmuLoader ReLoaded expects it.").arg(name) : tr("No emulator is set up yet.");
+            text = tr("EmuLoader ReLoaded builds its list of games from %1. Tell it where %1 is, and it can then build the list.").arg(name);
             button = tr("Set Up %1...").arg(set ? name : QStringLiteral("MAME"));
             action = "setup";
         } else {
             heading = tr("There's no games list yet.");
-            text = tr("EmuLoader builds its list of games from %1. It takes a minute or two.").arg(name);
+            text = tr("EmuLoader ReLoaded builds its list of games from %1. It takes a minute or two.").arg(name);
             button = tr("Create the Games List");
             action = "create";
         }

@@ -135,7 +135,7 @@ void MainWindow::showNoVideo(ImageView* v) {
                                           : tr("Not in %1.").arg(tr("%1, %2 or %3").arg(places[0], places[1], places[2]));
         }
     }
-    const QIcon picture = ToolBarIcons::make(fe_.mainIcon("video_preview.ico"), {}, QSize(220, 188), true);
+    const QIcon picture = ToolBarIcons::make(fe_.mainIcon("video_preview.ico"), {}, QSize(220, 188), false); // (no caption in it, unlike the pictures' categories)
     v->setNotFound(picture, tr("No Video"), reason, fix);
     if (!v->property("notFoundConnected").toBool()) {
         v->setProperty("notFoundConnected", true);
@@ -189,7 +189,7 @@ void MainWindow::findVideoPreview(bool autoPlay) {
                                         imageFinder_.folders(1), fe_.mameFolder(emulator_), g->imageName(), parent);
     }
     bool has = !videoFile_.isEmpty();
-    const QString tip = !player ? tr("Videos can't be played: EmuLoader's player (%1) isn't next to EmuLoader, and no other "
+    const QString tip = !player ? tr("Videos can't be played: EmuLoader ReLoaded's player (%1) isn't next to EmuLoader ReLoaded, and no other "
                                      "media player is set in Settings > Video.").arg(VideoPanel::libraryName())
                         : has   ? tr("Play a video of the selected game (Shift+V)")
                                 : tr("The selected game has no video");
@@ -215,7 +215,13 @@ void MainWindow::findVideoPreview(bool autoPlay) {
 void MainWindow::toggleVideoPreview() {
     if (!videoSettings_.enabled) return;
     if (videoPanel_ && videoPanel_->playing()) {
-        stopVideo();
+        if (videoPanelView()) { // a Video panel: paused on its picture, not black
+            if (videoTimer_) videoTimer_->stop();
+            if (videoPanel_->paused()) videoPanel_->resume();
+            else videoPanel_->pause();
+        } else {
+            stopVideo();
+        }
         return;
     }
     videoByUser_ = true;
@@ -258,9 +264,15 @@ void MainWindow::playVideoPreview(bool dummy, bool paused) {
         if (!videoPanel_) {
             videoPanel_ = new VideoPanel(view);
             connect(videoPanel_, &VideoPanel::contextMenuWanted, this, &MainWindow::showVideoMenu);
+            // played to its end in a Video panel: its first frame again (a click plays it)
+            connect(videoPanel_, &VideoPanel::ended, this, [this] {
+                if (videoPanelView()) QTimer::singleShot(0, this, [this] {
+                    if (videoPanel_ && !videoPanel_->playing()) cueVideo();
+                });
+            });
             connect(videoPanel_, &VideoPanel::failed, this, [this](const QString& why) {
                 if (!videoByUser_) return; // AutoPlay: in the log only
-                const QString file = videoPanel_ ? videoPanel_->file() : videoFile_;
+                const QString file = videoPanel_ && !videoPanel_->file().isEmpty() ? videoPanel_->file() : videoFile_;
                 QMessageBox box(QMessageBox::Warning, tr("Play Video Preview"),
                                 tr("%1 couldn't be played.").arg(QFileInfo(file).fileName()), QMessageBox::Ok, this);
                 box.setObjectName("VideoFailedMessage");
@@ -270,6 +282,7 @@ void MainWindow::playVideoPreview(bool dummy, bool paused) {
                 box.exec();
             });
         }
+        videoPanel_->setClickPauses(view == videoPanelView());
         if (videoPanel_->playing() && videoPanel_->file() == videoFile_ && !paused) { // (cued: it goes on)
             videoPanel_->resume();
             return;
@@ -316,7 +329,10 @@ void MainWindow::showVideoMenu(const QPoint& global) {
     QAction* settings = m.addAction(tr("Video Settings..."));
     settings->setObjectName("VideoMenuSettings");
     QAction* chosen = m.exec(global);
-    if (chosen == stop) stopVideo();
+    if (chosen == stop) {
+        stopVideo();
+        cueVideo(); // (a Video panel: its first frame, not black)
+    }
     else if (chosen == elsewhere) openVideoElsewhere();
     else if (chosen == settings) openSettings("Video");
 }

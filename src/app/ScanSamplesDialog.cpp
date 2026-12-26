@@ -142,7 +142,7 @@ bool ScanSamplesDialog::scan(bool quiet) {
     for (const QString& d : folders_)
         for (const QString& f : QDir(d).entryList({"*.zip", "*.7z"}, QDir::Files)) files.insert(f.toLower());
     if (files.isEmpty())
-        return say(tr("No samples files were found for %1: all its games are missing their samples. EmuLoader only "
+        return say(tr("No samples files were found for %1: all its games are missing their samples. EmuLoader ReLoaded only "
                       "supports zipped / 7-zipped samples sets (not .wav or .flac files).\n\n%1 samples folders:\n%2")
                        .arg(section, samplesFoldersText()));
     // the available games (and those missing ROMs) that need samples, once per samples set

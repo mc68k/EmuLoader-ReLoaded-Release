@@ -1,6 +1,7 @@
 #include "UpdateInstall.h"
 
 #include "TextFile.h"
+#include "WinIni.h"
 #include "ZipArchive.h"
 
 #include <QCoreApplication>
@@ -10,6 +11,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QPair>
+#include <QRegularExpression>
 #include <QSaveFile>
 #include <QSet>
 #include <QSettings>
@@ -230,6 +232,42 @@ void refreshSetupEntry(const QString& programDir, const QString& version) {
 void cleanUp(const QString& programDir) {
     const QString work = workFolder(programDir);
     if (QFileInfo::exists(work)) QDir(work).removeRecursively();
+}
+
+bool installAppImage(const QString& downloaded, const QString& image, const QString& previousDir, const QString& about, QString* error) {
+    auto fail = [error](const char* what, const QString& file) {
+        if (error) *error = QCoreApplication::translate("eld::UpdateInstall", what).arg(QDir::toNativeSeparators(file));
+        return false;
+    };
+    const auto run = QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner | QFileDevice::ReadGroup |
+                     QFileDevice::ExeGroup | QFileDevice::ReadOther | QFileDevice::ExeOther;
+    const QString kept = QDir(previousDir).filePath(QFileInfo(image).fileName());
+    if (!QDir().mkpath(previousDir)) return fail(QT_TRANSLATE_NOOP("eld::UpdateInstall", "%1 can't be created"), previousDir);
+    QFile::remove(kept);
+    if (!QFile::copy(image, kept)) return fail(QT_TRANSLATE_NOOP("eld::UpdateInstall", "%1 can't be written"), kept);
+    QFile note(QDir(previousDir).filePath("About this folder.txt"));
+    if (note.open(QIODevice::WriteOnly)) note.write(about.toUtf8());
+    if (!QFile::setPermissions(downloaded, run) || !moveFile(downloaded, image))
+        return fail(QT_TRANSLATE_NOOP("eld::UpdateInstall", "%1 can't be put in place"), image);
+    return true;
+}
+
+QStringList buildCommands(const QString& programDir) {
+    auto quoted = [](QString s) { // for the shell
+        static const QRegularExpression plain("^[A-Za-z0-9_./~+-]+$");
+        return plain.match(s).hasMatch() ? s : '\'' + s.replace("'", "'\\''") + '\'';
+    };
+    WinIni built;
+    built.load(QDir(programDir).filePath("built-from.ini"));
+    const QString folder = built.readString("Source", "Folder").trimmed(), to = built.readString("Source", "To").trimmed();
+    const int jobs = built.readInteger("Source", "Jobs", 0);
+    QString make = "make install";
+    if (jobs > 0) make += " JOBS=" + QString::number(jobs);
+    if (!to.isEmpty()) make += " TO=" + quoted(to);
+    const QDir source(folder);
+    if (!folder.isEmpty() && source.exists("Makefile") && source.exists(".git")) return {"cd " + quoted(folder), "git pull", make};
+    // not known, or it isn't there any more: from the beginning
+    return {"cd ~", "git clone https://github.com/mc68k/EmuLoader-ReLoaded-Release", "cd EmuLoader-ReLoaded-Release", "make deps", make};
 }
 
 } // namespace UpdateInstall

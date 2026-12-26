@@ -300,7 +300,7 @@ void MainWindow::updateDocs() {
         html = notice(tr("No game documents were found."),
                       {tr("Game documents are files such as history.xml, mameinfo.dat, story.dat and gameinit.dat, "
                           "from their own websites.").toHtmlEscaped(),
-                       (where.size() == 1 ? tr("EmuLoader looked for them in this folder:") : tr("EmuLoader looked for them in these folders:"))
+                       (where.size() == 1 ? tr("EmuLoader ReLoaded looked for them in this folder:") : tr("EmuLoader ReLoaded looked for them in these folders:"))
                                .toHtmlEscaped() + "<br>" + where.join("<br>"),
                        tr("Put the files there, or set another folder with historypath in MAME's ui.ini (Menu Options > "
                           "MAME/Arcade > Emulators Default Settings).").toHtmlEscaped()});

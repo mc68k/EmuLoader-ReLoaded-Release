@@ -198,8 +198,15 @@ EmulatorInfo EmulatorsSetupDialog::detect(SystemId s, const QString& exe, const 
 void EmulatorsSetupDialog::ensureIniFiles(Frontend& fe, SystemId s, const std::function<void(QProcess*)>& prepare, QWidget* over) {
     QString exe = fe.emulatorFile(s);
     if (exe.isEmpty() || !QFileInfo::exists(exe)) return;
-    QString folder = QFileInfo(exe).absolutePath();
-    bool missing = !QFileInfo::exists(fe.mameIniPath(s));
+    const QString ini = fe.mameIniPath(s);
+    bool missing = !Frontend::isUserIni(ini);
+#ifdef Q_OS_WIN
+    const QString folder = QFileInfo(exe).absolutePath();
+#else
+    // beside the mame.ini in use; none yet: where MAME can make them (/usr/games can't be written to)
+    const QString folder = missing ? fe.mameConfigFolder(s) : QFileInfo(ini).absolutePath();
+    if (!QDir().mkpath(folder)) return;
+#endif
     // ui.ini appeared in MAME 0.172
     int build = fe.mameBuild(s);
     if (!missing && (build >= 172 || build < 0) && !QFileInfo::exists(QDir(folder).filePath("ui.ini"))) missing = true;
@@ -210,6 +217,14 @@ void EmulatorsSetupDialog::ensureIniFiles(Frontend& fe, SystemId s, const std::f
     call.workingDirectory = folder;
     call.prepare = prepare;
     waitForProgram(over, tr("%1 is making its settings files...").arg(QFileInfo(exe).fileName()), call);
+#ifndef Q_OS_WIN
+    // the first files say where this MAME looks for them: moved there when that's somewhere else (Fedora's)
+    const QString there = fe.mameConfigFolder(s);
+    if (Frontend::isUserIni(fe.mameIniPath(s)) || there == folder || !QDir().mkpath(there)) return;
+    const QString base = Frontend::fileBase(s) + ".ini";
+    for (const QString& f : {base, QString("ui.ini"), QString("plugin.ini")})
+        if (!QFileInfo::exists(QDir(there).filePath(f))) QFile::rename(QDir(folder).filePath(f), QDir(there).filePath(f));
+#endif
 }
 
 // ButtonBrowseArcade_execClick

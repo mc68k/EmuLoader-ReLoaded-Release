@@ -1,9 +1,9 @@
 cmake_minimum_required(VERSION 3.19)
 # EmuLoader ReLoaded: the version is set here only. EL_VERSION_LABEL is what people see
 # ("1.0.0"); the numbers go into the Windows file properties.
-project(EmuLoaderRL VERSION 1.3.1 LANGUAGES C CXX)
+project(EmuLoaderRL VERSION 1.3.3 LANGUAGES C CXX)
 set(EL_PRODUCT_NAME "EmuLoader ReLoaded")
-set(EL_VERSION_LABEL "1.3.1")
+set(EL_VERSION_LABEL "1.3.3")
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -57,6 +57,7 @@ add_library(el_core STATIC
   src/core/ChdCheck.cpp
   src/core/SevenZip.cpp
   src/core/UpdateCheck.cpp
+  src/core/AppMenuEntry.cpp
   src/core/UpdateInstall.cpp
   src/core/RetiredDocs.cpp
   third_party/miniz/miniz.c)
@@ -110,6 +111,8 @@ add_library(el_app STATIC
   src/app/ColumnsEditorDialog.cpp
   src/app/GamesIconView.cpp
   src/app/ThumbnailSettingsDialog.cpp
+  src/app/BringToFront.cpp
+  src/app/ColorFade.cpp
   src/app/NightMode.cpp
   src/app/NightModeDialog.cpp
   src/app/MamuIcons.cpp
@@ -171,6 +174,7 @@ add_library(el_app STATIC
   src/app/VideoPanel.cpp
   src/app/MainWindowSetupCheck.cpp
   src/app/MainWindowSevenZip.cpp
+  src/app/MainWindowAppMenu.cpp
   src/app/MainWindowUpdates.cpp
   src/app/UpdateFetch.cpp
   src/app/UpdateDownload.cpp
@@ -262,14 +266,24 @@ if(WIN32)
   target_sources(emuloader PRIVATE ${CMAKE_BINARY_DIR}/emuloader.rc) # (made at each build: tools/build-rev.cmake)
   add_dependencies(emuloader el_build_rev)
 endif()
+# Where the program looks for its files (programFolder() in src/core/TextFile.cpp): next to it, or
+# on macOS in the app bundle's Contents/Resources (EmuLoader-ReLoaded.app).
+set(EL_FILES_DIR $<TARGET_FILE_DIR:emuloader>)
+if(APPLE)
+  set_target_properties(emuloader PROPERTIES MACOSX_BUNDLE ON
+                        MACOSX_BUNDLE_INFO_PLIST ${CMAKE_SOURCE_DIR}/resources/macos/Info.plist.in)
+  target_sources(emuloader PRIVATE resources/macos/EmuLoader.icns)
+  set_source_files_properties(resources/macos/EmuLoader.icns PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+  set(EL_FILES_DIR $<TARGET_BUNDLE_CONTENT_DIR:emuloader>/Resources)
+endif()
 
 # EmuLoader's icons, images and filter files, copied next to the program and
 # installed into the data folder on first run.
 add_custom_command(TARGET emuloader POST_BUILD
-  COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/data_template $<TARGET_FILE_DIR:emuloader>/data_template
-  COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CMAKE_SOURCE_DIR}/docs/EmuLoader-ReLoaded-Guide.html $<TARGET_FILE_DIR:emuloader>/EmuLoader-ReLoaded-Guide.html
-  COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/docs/guide-images $<TARGET_FILE_DIR:emuloader>/guide-images
-  COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/lang $<TARGET_FILE_DIR:emuloader>/lang)
+  COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/data_template ${EL_FILES_DIR}/data_template
+  COMMAND ${CMAKE_COMMAND} -E copy_if_different ${CMAKE_SOURCE_DIR}/docs/EmuLoader-ReLoaded-Guide.html ${EL_FILES_DIR}/EmuLoader-ReLoaded-Guide.html
+  COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/docs/guide-images ${EL_FILES_DIR}/guide-images
+  COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/lang ${EL_FILES_DIR}/lang)
 
 # ------------------------------------------- form preview tool (development)
 if(TARGET Qt6::UiTools)

@@ -51,12 +51,12 @@ VideoPreviewSettingsDialog::VideoPreviewSettingsDialog(Frontend& fe, SystemId cu
         if (id == current) start = int(systems_.size());
         systems_ << id;
     }
-    ui_->VideoPreviewFolder->setToolTip(tr("A relative folder is relative to EmuLoader's folder. Network paths are not supported."));
+    ui_->VideoPreviewFolder->setToolTip(tr("A relative folder is relative to EmuLoader ReLoaded's folder. Network paths are not supported."));
     ui_->VideoPreviewMediaPlayerParameters->setToolTip(tr("%1 is replaced by the video file"));
     ui_->ButtonResetVideoPreviewFolder->setText(tr("Reset"));
     ui_->ButtonResetVideoPreviewFolder->setToolTip(tr("Reset folder to current"));
     ui_->ButtonClearVideoPreviewMediaPlayer->setText(tr("Clear"));
-    ui_->ButtonClearVideoPreviewMediaPlayer->setToolTip(tr("No other media player: EmuLoader's player plays the videos"));
+    ui_->ButtonClearVideoPreviewMediaPlayer->setToolTip(tr("No other media player: EmuLoader ReLoaded's player plays the videos"));
     for (QPushButton* b : findChildren<QPushButton*>()) b->setAutoDefault(false);
 
     // Values
@@ -159,7 +159,7 @@ void VideoPreviewSettingsDialog::settingsLayout() {
         .space(4)
         .row(new QLabel(tr("System")), settingsui::systemSwitch(systemsView_))
         .row(ui_->LabelVideoPreviewFolder, ui_->VideoPreviewFolder, {ui_->ButtonSelectVideoPreviewFolder, ui_->ButtonResetVideoPreviewFolder})
-        .row(nullptr, hint(tr("A folder inside EmuLoader's folder can be given as a relative path; network paths aren't "
+        .row(nullptr, hint(tr("A folder inside EmuLoader ReLoaded's folder can be given as a relative path; network paths aren't "
                               "supported, and subfolders aren't searched.")))
         .row(nullptr, hint(tr("Videos that aren't in the folder (or all of them, with no folder) are also looked for in a "
                               "videosnaps folder inside the emulator's folder, in a videosnaps folder inside the snapshot "
@@ -192,12 +192,12 @@ void VideoPreviewSettingsDialog::settingsLayout() {
     library_ = hint(QString());
     library_->setObjectName("VideoPlayerLibrary");
     if (VideoPanel::available()) {
-        library_->setText(VideoPanel::standIn() ? tr("EmuLoader's player is ready.")
-                                                : tr("EmuLoader's player is ready (mpv %1, %2).")
+        library_->setText(VideoPanel::standIn() ? tr("EmuLoader ReLoaded's player is ready.")
+                                                : tr("EmuLoader ReLoaded's player is ready (mpv %1, %2).")
                                                       .arg(VideoPanel::version(), QFileInfo(VideoPanel::libraryFile()).fileName()));
     } else {
-        library_->setText(tr("EmuLoader's player can't play videos: %1 isn't in EmuLoader's folder. It comes with "
-                             "EmuLoader; put it back from the download, or use another media player (Advanced, below).")
+        library_->setText(tr("EmuLoader ReLoaded's player can't play videos: %1 isn't in EmuLoader ReLoaded's folder. It comes with "
+                             "EmuLoader ReLoaded; put it back from the download, or use another media player (Advanced, below).")
                               .arg(VideoPanel::libraryName()));
         library_->setStyleSheet("color: #B00000;");
     }
@@ -227,9 +227,9 @@ void VideoPreviewSettingsDialog::settingsLayout() {
     other_ = new QCheckBox(tr("Play the videos in this media player instead"));
     other_->setObjectName("VideoUseOtherPlayer");
     other_->setChecked(!s_.internal);
-    auto* warning = hint(tr("This player opens the videos in its own window: they never play in EmuLoader's picture panel, "
-                            "and EmuLoader can't stop or close it. Unchecked, it's only used by Open in... in the video's "
-                            "right-click menu (and when EmuLoader's player can't play)."));
+    auto* warning = hint(tr("This player opens the videos in its own window: they never play in EmuLoader ReLoaded's picture panel, "
+                            "and EmuLoader ReLoaded can't stop or close it. Unchecked, it's only used by Open in... in the video's "
+                            "right-click menu (and when EmuLoader ReLoaded's player can't play)."));
     warning->setStyleSheet("color: #B00000;");
     ui_->LabelVideoPreviewMediaPlayerExecutable->setText(tr("Media Player"));
     ui_->LabelVideoPreviewMediaPlayerParameters->setText(tr("Parameters"));
@@ -251,7 +251,7 @@ void VideoPreviewSettingsDialog::settingsLayout() {
                        "other games while a video plays can cause trouble: close it with its keyboard shortcut.")))
         .check(ui_->VideoPreviewPlayDummyVideo,
                hint(tr("When you select a game without a video, a very short video (resources\\images\\novideo.avi) "
-                       "plays to stop the one playing, as EmuLoader can't close the player.")))
+                       "plays to stop the one playing, as EmuLoader ReLoaded can't close the player.")))
         .row(ui_->LabelVideoPreviewDummyVideoParameters, ui_->VideoPreviewDummyVideoParameters,
              {ui_->ButtonResetVideoPreviewDummyVideoParameters})
         .row(nullptr, hint(tr("Empty: the media player's parameters are used. %1 is optional here.")));

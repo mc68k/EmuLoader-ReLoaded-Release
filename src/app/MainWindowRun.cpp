@@ -1,6 +1,7 @@
 // Running a game: with MAME, its multi-slot and confirmation steps, Run Game Extra, and the
 // custom parameters.
 #include "MainWindow.h"
+#include "BringToFront.h"
 #include "SizeText.h"
 
 #include "DiagnosticLog.h"
@@ -120,9 +121,7 @@ void MainWindow::runGame(const QStringList& extra) {
             }
             // Back to how the window was before the game (maximized stays maximized).
             setWindowState(stateBeforeGame_ & ~Qt::WindowMinimized);
-            show();
-            raise();
-            activateWindow();
+            bringToFront(this);
             // FocusGamesList: only the played game selected, and the list drawn afresh. When MAME
             // hangs or is killed, the window can come back showing selection bars on several rows
             // (Windows putting back an old picture of the list while it restores the screen
@@ -162,7 +161,7 @@ void MainWindow::runGame(const QStringList& extra) {
                 const QString reason = p->errorString();
                 p->deleteLater();
                 setWindowState(stateBeforeGame_ & ~Qt::WindowMinimized); // (no game is running)
-                show();
+                bringToFront(this);
                 QTimer::singleShot(0, this, [this, emu, reason] { showGameNotStarted(emu.title, emu.exe, reason); });
             }
         });
@@ -177,8 +176,8 @@ void MainWindow::runGame(const QStringList& extra) {
 void MainWindow::showPlayNotSaved(const QString& title, qint64 elapsedMs, const QString& file, const QString& reason) {
     const QString time = PlayedGames::playtimeText(elapsedMs, false); // ("" under a second)
     const QString text = time.isEmpty()
-        ? tr("This play of %1 couldn't be saved to the play history, so it will be forgotten when EmuLoader closes.").arg(title)
-        : tr("This play of %1 couldn't be saved to the play history, so it will be forgotten when EmuLoader closes. "
+        ? tr("This play of %1 couldn't be saved to the play history, so it will be forgotten when EmuLoader ReLoaded closes.").arg(title)
+        : tr("This play of %1 couldn't be saved to the play history, so it will be forgotten when EmuLoader ReLoaded closes. "
              "You played for %2.").arg(title, time);
     QMessageBox box(QMessageBox::Warning, tr("Play History"), text, QMessageBox::Ok, this);
     box.setObjectName("PlayNotSavedMessage");

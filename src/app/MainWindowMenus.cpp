@@ -1,5 +1,6 @@
 // The main window's menus (TFormMain's), and Find a Setting.
 #include "MainWindow.h"
+#include "ColorFade.h"
 #include "ToolBarIcons.h"
 #include "GamesListDelegate.h"
 #include "GamesIconView.h"
@@ -209,6 +210,7 @@ void MainWindow::setupMenus() {
         connect(guide, &QAction::triggered, this, [this] { openGuide(); });
         if (auto* m = qobject_cast<QMenu*>(before->parent())) m->insertAction(before, guide);
     }
+    setupAppMenu();     // Help > Show in the Applications Menu (the AppImage)
     setupUpdateCheck(); // Help > Check for Updates, and the weekly check
     menus_.on("MenuAbout", [this] {
         AboutDialog::Input in;
@@ -515,7 +517,8 @@ void MainWindow::setupMenus() {
     }
     menus_.on("MenuEnableNightMode", [this] {
         QAction* a = menus_.action("MenuEnableNightMode");
-        applyNight(a && a->isChecked());
+        const bool on = a && a->isChecked();
+        ColorFade::run(this, [this, on] { applyNight(on); });
     });
     menus_.on("MenuCustomizeNightModeColors", [this] { openSettings("Night Mode"); });
     // Games List Appearance: the light mode colors (the original's Preferences page 2)

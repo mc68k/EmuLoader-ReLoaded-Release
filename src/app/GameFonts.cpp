@@ -6,6 +6,9 @@
 #include <QDir>
 #include <QFileInfo>
 
+#include <algorithm>
+#include <cmath>
+
 namespace eld {
 
 static const char* kSections[GameFonts::Count] = {"Parent Game", "Clone Game", "Preliminary Game", "Missing ROMs Game",
@@ -46,6 +49,28 @@ void GameFonts::setNight(bool on) {
     for (int k = 0; k < Count; ++k) setDefault(Kind(k));
     allSystems = font[Parent];
     allSystemsColor = color[Parent];
+}
+
+// How far apart two colors are for reading: 1 (the same) to 21 (black on white), as WCAG has it
+static double contrast(const QColor& a, const QColor& b) {
+    auto light = [](const QColor& c) {
+        auto part = [](double v) { return v <= 0.03928 ? v / 12.92 : std::pow((v + 0.055) / 1.055, 2.4); };
+        return 0.2126 * part(c.redF()) + 0.7152 * part(c.greenF()) + 0.0722 * part(c.blueF());
+    };
+    const double x = light(a), y = light(b);
+    return (std::max(x, y) + 0.05) / (std::min(x, y) + 0.05);
+}
+
+void GameFonts::keepReadable(const QColor& background) {
+    if (!night) return;
+    constexpr double kReadable = 2.5;
+    GameFonts usual;
+    usual.setNight(true);
+    auto fix = [&](QColor& c, const QColor& instead) {
+        if (contrast(c, background) < kReadable && contrast(instead, background) >= kReadable) c = instead;
+    };
+    for (int k = 0; k < Count; ++k) fix(color[k], usual.color[k]);
+    fix(allSystemsColor, usual.allSystemsColor);
 }
 
 QFont GameFonts::fromDelphi(const QString& name, int size, int style) {

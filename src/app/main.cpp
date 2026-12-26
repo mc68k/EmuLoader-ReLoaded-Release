@@ -4,9 +4,12 @@
 // (EmuLoader.ini, arcade\games\, resources\). To use an existing EmuLoader
 // installation, run with  --data "C:\Path\To\EmuLoader"  or put this program in
 // that folder.
+#include "BringToFront.h"
 #include "BuildRev.h"
 #include "RetiredDocs.h"
+#include "TextFile.h"
 #include "UpdateInstall.h"
+#include "VclRuntime.h"
 #include "FirstStart.h"
 #include "SplashScreen.h"
 #include "Frontend.h"
@@ -31,7 +34,6 @@
 #include <QPushButton>
 #include <QFileInfo>
 #include <QMessageBox>
-#include <QStandardPaths>
 #ifdef Q_OS_WIN
 #include <windows.h>
 #endif
@@ -52,7 +54,20 @@ int main(int argc, char** argv) {
     // "Unsupported 16-Bit Application") or a drive with no disk: EmuLoader says so itself
     SetErrorMode(SEM_FAILCRITICALERRORS | SEM_NOOPENFILEERRORBOX);
 #endif
+#if defined(Q_OS_UNIX) && !defined(Q_OS_MACOS)
+    // A Wayland desktop (Ubuntu's own): the video previews are drawn by mpv in a window of
+    // EmuLoader's, which only X11 has. So through XWayland when it's there ("xcb"), else as Qt
+    // does it; QT_QPA_PLATFORM set by the user is kept. (Gone again right after: it isn't for
+    // the programs EmuLoader starts.)
+    const bool useX11 = !qEnvironmentVariableIsSet("QT_QPA_PLATFORM") && !qEnvironmentVariableIsEmpty("WAYLAND_DISPLAY") &&
+                        !qEnvironmentVariableIsEmpty("DISPLAY");
+    if (useX11) qputenv("QT_QPA_PLATFORM", "xcb;wayland");
+#endif
+    eld::setUserFolderVariables();
     QApplication app(argc, argv);
+#if defined(Q_OS_UNIX) && !defined(Q_OS_MACOS)
+    if (useX11) qunsetenv("QT_QPA_PLATFORM");
+#endif
     eld::installCrashLog(QDir(QCoreApplication::applicationDirPath()).filePath("crash.log")); // until the data folder is known
     // The original's .ico files hold PNG pictures with extra bytes after the image; Qt reads them
     // fine, but libpng warns about each one ("IDAT: Extra compressed data").
@@ -63,6 +78,9 @@ int main(int argc, char** argv) {
 #ifdef Q_OS_WIN
     QApplication::setStyle("windowsvista"); // the light theme uses native Windows controls
 #endif
+    eld::vcl::setColorScheme(false); // (the splash screen and the first questions; the main window sets its own)
+    // Linux: the menu entry whose icon the desktop shows for the windows (make install)
+    QGuiApplication::setDesktopFileName("io.github.mc68k.EmuLoader-ReLoaded");
 
     QCommandLineParser cli;
     cli.addHelpOption();
@@ -73,14 +91,15 @@ int main(int argc, char** argv) {
     cli.process(app);
 
     QString appDir = QCoreApplication::applicationDirPath();
-    eld::UpdateInstall::cleanUp(appDir); // (an update's download folder)
+    const QString files = eld::programFolder(); // data_template, lang: next to the program, or in the app bundle's Resources
+    const QString image = eld::appImageFile();
+    eld::UpdateInstall::cleanUp(image.isEmpty() ? appDir : QFileInfo(image).absolutePath()); // (an update's download folder)
     QString data = cli.value("data");
     if (data.isEmpty()) {
         // Portable by default, like the original; fall back to a per-user folder if the
-        // program folder isn't writable (e.g. installed under Program Files).
+        // program folder isn't writable (e.g. installed under Program Files), or for a macOS app bundle or an AppImage.
         data = appDir;
-        if (!QFileInfo(appDir).isWritable())
-            data = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+        if (eld::inAppBundle(appDir) || !image.isEmpty() || !QFileInfo(appDir).isWritable()) data = eld::userDataFolder();
     }
     QDir().mkpath(data);
     QDir().mkpath(QDir(data).filePath("EmuLoaderRL"));
@@ -91,20 +110,20 @@ int main(int argc, char** argv) {
     }
     bool cleanInstall = !QFileInfo::exists(QDir(data).filePath("EmuLoaderRL/EmuLoaderRL.ini")); // this version's settings
     // First run in a new folder: copy the bundled data template (icons, images, filter files).
-    QString tmpl = QDir(appDir).filePath("data_template");
+    QString tmpl = QDir(files).filePath("data_template");
     if (QFileInfo(tmpl).isDir() && !QFileInfo::exists(QDir(data).filePath("resources"))) copyTree(tmpl, data);
 
     eld::Frontend fe;
     if (!fe.open(data)) {
-        QMessageBox::critical(nullptr, "EmuLoader", QCoreApplication::translate("main", "Cannot open data folder %1").arg(data));
+        QMessageBox::critical(nullptr, "EmuLoader ReLoaded", QCoreApplication::translate("main", "Cannot open data folder %1").arg(data));
         return 1;
     }
     // A settings file that is there but can't be read (another program has it open): going on
     // with empty settings would save them over it. Said in English: the language is one of them.
     if (const QString unread = fe.unreadSettingsFile(); !unread.isEmpty()) {
-        QMessageBox::critical(nullptr, "EmuLoader",
-                              QStringLiteral("EmuLoader's settings file couldn't be read:\n%1\n\nAnother program may be using it. "
-                                             "Close that program, then start EmuLoader again.\n\nYour settings are not changed.")
+        QMessageBox::critical(nullptr, "EmuLoader ReLoaded",
+                              QStringLiteral("EmuLoader ReLoaded's settings file couldn't be read:\n%1\n\nAnother program may be using it. "
+                                             "Close that program, then start EmuLoader ReLoaded again.\n\nYour settings are not changed.")
                                   .arg(QDir::toNativeSeparators(unread)));
         return 1;
     }
@@ -115,7 +134,7 @@ int main(int argc, char** argv) {
 #endif
     eld::DiagnosticLog::onFailure([](const QString& file, const QString& error) {
         QMetaObject::invokeMethod(qApp, [file, error] {
-            QMessageBox::warning(nullptr, "EmuLoader", QCoreApplication::translate("main", "Diagnostic logging has stopped because the log could not be written.") +
+            QMessageBox::warning(nullptr, "EmuLoader ReLoaded", QCoreApplication::translate("main", "Diagnostic logging has stopped because the log could not be written.") +
                                                            "\n" + QDir::toNativeSeparators(file) + "\n" + error);
         }, Qt::QueuedConnection);
     });
@@ -124,7 +143,10 @@ int main(int argc, char** argv) {
                              fe.ini().readBool("Preferences", "DiagnosticLog", false), cli.isSet("debug-log"));
     // Language (lang\<Name>.ini next to the program or in the data folder). A clean install
     // asks for it when there's more than English; Settings > General changes it later.
-    QStringList langDirs{QDir(appDir).filePath("lang"), QDir(data).filePath("lang")};
+    QStringList langDirs{QDir(files).filePath("lang"), QDir(data).filePath("lang")};
+    // (an AppImage with its data where make install put a program of its own: that one's language
+    // files may be older)
+    if (!image.isEmpty() && QFileInfo::exists(QDir(data).filePath("built-from.ini"))) langDirs.removeLast();
     QString lang = fe.ini().readString("EmuLoaderRL", "Language");
     if (cleanInstall && lang.isEmpty()) {
         auto langs = eld::LanguageFile::available(langDirs);
@@ -133,7 +155,7 @@ int main(int argc, char** argv) {
         fe.ini().writeString("EmuLoaderRL", "Language", lang);
         fe.saveIni();
     }
-    QString used = eld::installLanguage(lang, langDirs, QDir(appDir).filePath("translations"));
+    QString used = eld::installLanguage(lang, langDirs, QDir(files).filePath("translations"));
     if (used != "English" && used != lang) { // found by its shown name: the file was renamed
         fe.ini().writeString("EmuLoaderRL", "Language", used);
         fe.saveIni();
@@ -183,9 +205,7 @@ int main(int argc, char** argv) {
         if (!QFile::exists(signal)) return;
         QFile::remove(signal);
         if (w.isMinimized()) w.setWindowState(w.windowState() & ~Qt::WindowMinimized);
-        w.show();
-        w.raise();
-        w.activateWindow();
+        eld::bringToFront(&w);
     });
     const int code = app.exec();
     eld::DiagnosticLog::close();

@@ -3553,7 +3553,7 @@
   {
    "name": "MenuPreferences",
    "caption": "Settings...",
-   "hint": "Every EmuLoader setting in one window (Preferences in the original)",
+   "hint": "Every EmuLoader ReLoaded setting in one window (Preferences in the original)",
    "checked": false,
    "radio": false,
    "group": 0,

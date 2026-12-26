@@ -8,6 +8,7 @@
 // drawn on it as before.
 #pragma once
 
+#include <QColor>
 #include <QIcon>
 #include <QSize>
 #include <QString>
@@ -18,10 +19,20 @@ namespace eld::ToolBarIcons {
 // caption strip), 30x24 -> 30x24 (no caption in that size).
 QSize pictureSize(QSize iconSize);
 
+// The shared frame's colors: its backdrop from top to bottom, its edge, and how strong the shine is
+struct Tile {
+    QColor top{246, 248, 251}, bottom{214, 220, 229}, edge{0, 0, 0, 120};
+    int shine = 60;
+    bool night = false; // the pictures' own white backgrounds are cleared, so the dark tile shows
+    // Night Mode's: a dark tile with a light edge, from two of the night profile's colors
+    static Tile dark(const QColor& top, const QColor& bottom) { return {top, bottom, QColor(255, 255, 255, 60), 18, true}; }
+};
+
 // The picture of an icon file (without its caption strip when cropCaption), with the overlay file
 // (or none) drawn on top, for every display scaling in use.
 // frame: draw it in the shared frame when framed() is on (not the orb).
-QIcon make(const QString& file, const QString& overlayFile, QSize pictureSize, bool cropCaption, bool frame = true);
+QIcon make(const QString& file, const QString& overlayFile, QSize pictureSize, bool cropCaption, bool frame = true,
+           const Tile& tile = Tile());
 
 // The framed pictures ([ToolBar] FramedIcons): each original picture in one shared rounded frame,
 // with a soft backdrop, one edge and a light shine, centered with the same margin, so the pictures

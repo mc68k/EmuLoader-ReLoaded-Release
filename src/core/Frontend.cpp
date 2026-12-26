@@ -2,7 +2,10 @@
 #include "TextFile.h"
 
 #include <QDateTime>
+#include <QDateTime>
 #include <QDir>
+#include <QHash>
+#include <QStandardPaths>
 #include <QFile>
 #include <QFileInfo>
 #include <QLocale>
@@ -227,19 +230,83 @@ QString Frontend::mameFolder(SystemId s) const {
     return exe.isEmpty() ? QString() : QFileInfo(exe).absolutePath();
 }
 
+#ifndef Q_OS_WIN
+// The user's folders a MAME looks for its settings files in, by the inipath in one of its own files: a distribution's
+// may have others than ~/.mame (Fedora: ~/.config/mame, and not ~/.mame). None: there's no such file, or it has none.
+static QStringList foldersOfIniPath(const QString& iniFile) {
+    struct Read { QDateTime time; qint64 size = -1; QStringList folders; };
+    static QHash<QString, Read> read; // (asked for often)
+    const QFileInfo fi(iniFile);
+    if (!fi.isFile()) return {};
+    Read& r = read[iniFile];
+    if (r.size != fi.size() || r.time != fi.lastModified()) {
+        r = {fi.lastModified(), fi.size(), {}};
+        MameIniFile f;
+        f.load(iniFile);
+        for (const QString& p : splitPathList(f.get("inipath")))
+            if (const QString folder = resolvePath("/", p); folder.startsWith(QDir::homePath() + '/') && !r.folders.contains(folder))
+                r.folders << folder;
+    }
+    return r.folders;
+}
+
+// The user's folders MAME looks for its settings files in before any other (its inipath)
+static QStringList homeIniFolders(SystemId s) {
+    const QString name = Frontend::fileBase(s), file = '/' + name + ".ini";
+    for (const QString& folder : {"/etc/" + name, QDir::homePath() + "/." + name,
+                                  QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + '/' + name})
+        if (const QStringList l = foldersOfIniPath(folder + file); !l.isEmpty()) return l;
+    QStringList out;
+#ifdef Q_OS_MACOS
+    out << QDir::homePath() + "/Library/Application Support/" + name;
+#endif
+    out << QDir::homePath() + "/." + name;
+    return out;
+}
+#endif
+
+QString Frontend::mameConfigFolder(SystemId s) const {
+    const QString folder = mameFolder(s);
+#ifndef Q_OS_WIN
+    // (nor in a folder of programs: Homebrew's /opt/homebrew/bin, which can be written to)
+    if (!folder.isEmpty() && (!QFileInfo(folder).isWritable() || QFileInfo(folder).fileName() == "bin")) {
+        const QStringList folders = homeIniFolders(s);
+        const QString usual = QDir::homePath() + "/." + fileBase(s);
+        return folders.contains(usual) ? usual : folders.constFirst();
+    }
+#endif
+    return folder;
+}
+
+bool Frontend::isUserIni(const QString& iniFile) {
+#ifndef Q_OS_WIN
+    if (iniFile.startsWith("/etc/")) return false;
+#endif
+    return QFileInfo::exists(iniFile);
+}
+
 QString Frontend::mameIniPath(SystemId s) const {
     // Port of TFormMain.GetArcadeEmuIniFileName: mame.ini (hbmame.ini) next to EmuLoader
     // ("linux mode"), then next to the emulator or in its ini\ folder, then ume.ini, then
-    // <emulator name>.ini; mame.ini in the emulator folder if none exists yet.
+    // <emulator name>.ini; mame.ini in the emulator folder if none exists yet. On Linux and macOS
+    // the user's folder (~/.mame) comes before MAME's own, as it does for MAME, and the system's
+    // (/etc/mame, a distribution's package) is last.
     QString exe = emulatorFile(s);
     if (exe.isEmpty()) return {};
     QString base = s == SystemId::HBMAME ? "hbmame.ini" : "mame.ini";
     if (QFileInfo::exists(QDir(dataDir_).filePath(base))) return QDir(dataDir_).filePath(base);
     QDir emu(QFileInfo(exe).absolutePath());
     QString own = QFileInfo(exe).completeBaseName() + ".ini";
+#ifndef Q_OS_WIN
+    for (const QString& home : homeIniFolders(s))
+        if (QFileInfo::exists(QDir(home).filePath(base))) return QDir(home).filePath(base);
+#endif
     for (const QString& c : {base, "ini/" + base, QString("ume.ini"), QString("ini/ume.ini"), own, "ini/" + own})
         if (QFileInfo::exists(emu.filePath(c))) return emu.filePath(c);
-    return emu.filePath("mame.ini");
+#ifndef Q_OS_WIN
+    if (const QString etc = "/etc/" + fileBase(s) + "/" + base; QFileInfo::exists(etc)) return etc;
+#endif
+    return QDir(mameConfigFolder(s)).filePath("mame.ini");
 }
 
 QString Frontend::iniDir(SystemId s) const {
@@ -275,6 +342,12 @@ QString Frontend::uiIniPath() const {
     const QString here = QDir(dataDir_).filePath("ui.ini");
     if (QFileInfo::exists(here)) return here;
     const SystemId s = emulator(SystemId::MAME).isSet() ? SystemId::MAME : SystemId::HBMAME;
+#ifndef Q_OS_WIN
+    if (const QString ini = mameIniPath(s); isUserIni(ini)) {
+        const QString beside = QFileInfo(ini).dir().filePath("ui.ini");
+        if (QFileInfo::exists(beside)) return beside;
+    }
+#endif
     const QString there = QDir(mameFolder(s)).filePath("ui.ini");
     return QFileInfo::exists(there) ? there : QString();
 }

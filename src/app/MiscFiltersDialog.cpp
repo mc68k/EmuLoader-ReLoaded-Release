@@ -128,7 +128,7 @@ MiscFilters MiscFiltersDialog::values() const {
 void MiscFiltersDialog::help() {
     QMessageBox box(QMessageBox::Information, tr("Help"),
                     tr("<p>To use these filters, put <b>catver.ini</b> from AntoPISA in the <b>arcade\\filters</b> "
-                       "folder, then restart EmuLoader to load it into the games list.</p>"
+                       "folder, then restart EmuLoader ReLoaded to load it into the games list.</p>"
                        "<p>You can find catver.ini at AntoPISA's Progetto Snaps: https://www.progettosnaps.net/catver/</p>"
                        "<p>A game is hidden when its category has the words of an unchecked box (\"Casino\", "
                        "\"Mature\" or \"Adult\" ...). <b>MAME Console Machines</b>, <b>MAME Computer Machines</b> and "

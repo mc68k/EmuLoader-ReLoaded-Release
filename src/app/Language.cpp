@@ -331,7 +331,7 @@ QString installLanguage(const QString& id, const QStringList& folders, const QSt
 
 QString chooseLanguage(const QList<LanguageFile::Info>& langs, const QString& current, QWidget* parent) {
     QDialog dlg(parent);
-    dlg.setWindowTitle("EmuLoader - Language");
+    dlg.setWindowTitle("EmuLoader ReLoaded - Language");
     auto* lay = new QVBoxLayout(&dlg);
     auto* label = new QLabel("Choose the language for EmuLoader ReLoaded.\nYou can change it later in Settings > General.", &dlg);
     lay->addWidget(label);

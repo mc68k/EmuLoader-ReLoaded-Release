@@ -1,6 +1,7 @@
 #include "ToolBarIcons.h"
 
 #include <QCoreApplication>
+#include <QDir>
 #include <QFileInfo>
 #include <QGuiApplication>
 #include <QHash>
@@ -10,8 +11,10 @@
 #include <QLinearGradient>
 #include <QPixmap>
 #include <QScreen>
+#include <QSet>
 #include <algorithm>
 #include <cmath>
+#include <vector>
 
 namespace eld::ToolBarIcons {
 
@@ -29,12 +32,136 @@ QSize framePicture(QSize frame, bool cropCaption) {
 
 bool gFramed = true;
 
+// ---- The pictures for Night Mode's dark tiles
+
+// The pictures drawn on a white (or nearly white) background, which is cleared; the others are whole
+// pictures, or have a background in color, and stay as they are.
+bool onWhite(const QString& name) {
+    static const QSet<QString> names = {
+        "favorites.ico", "mamu_.ico", "filter_search_text.ico", "filter5_machines.ico",
+        "filter_systems_quick_disabled.ico", "filter_systems_quick_enabled.ico",
+        "biossets.ico", "konami.ico", "konami_90s.ico", "awbios.ico", "seattle.ico", "nss.ico"};
+    return names.contains(name) || name.startsWith("filter3_") || name.startsWith("filter4_");
+}
+
+// The white background taken out: from the picture's edges inwards through the light gray, and on
+// through the colors it fades to (which become see-through by how white they are), up to the drawing.
+QImage withoutWhite(const QImage& in) {
+    QImage out = in.convertToFormat(QImage::Format_ARGB32);
+    const int w = out.width(), h = out.height();
+    if (out.isNull()) return in;
+    const QImage src = out.copy();
+    auto at = [&](int x, int y) { return src.pixel(x, y); };
+    auto solid = [&](int x, int y) { return x >= 0 && y >= 0 && x < w && y < h && qAlpha(at(x, y)) > 200; };
+    auto least = [](QRgb c) { return std::min({qRed(c), qGreen(c), qBlue(c)}); };
+    auto gray = [&](QRgb c) { return std::max({qRed(c), qGreen(c), qBlue(c)}) - least(c) <= 24; };
+    constexpr int kLight = 195, kStep = 14;
+    enum : char { Drawing, Rim, Background };
+    std::vector<char> part(size_t(w) * h, Drawing);
+    std::vector<QPoint> todo;
+    static const QPoint around[] = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+    for (int y = 0; y < h; ++y)
+        for (int x = 0; x < w; ++x) {
+            if (!solid(x, y) || least(at(x, y)) < kLight || !gray(at(x, y))) continue;
+            if (std::all_of(std::begin(around), std::end(around), [&](QPoint d) { return solid(x + d.x(), y + d.y()); })) continue;
+            part[size_t(y) * w + x] = Background;
+            todo.push_back({x, y});
+        }
+    while (!todo.empty()) {
+        const QPoint p = todo.back();
+        todo.pop_back();
+        const QRgb c = at(p.x(), p.y());
+        for (const QPoint& d : around) {
+            const QPoint n = p + d;
+            if (!solid(n.x(), n.y())) continue;
+            char& there = part[size_t(n.y()) * w + n.x()];
+            const QRgb k = at(n.x(), n.y());
+            if (there == Background || std::abs(qRed(c) - qRed(k)) > kStep || std::abs(qGreen(c) - qGreen(k)) > kStep ||
+                std::abs(qBlue(c) - qBlue(k)) > kStep)
+                continue;
+            there = Background;
+            todo.push_back(n);
+        }
+    }
+    for (int pass = 0; pass < 2; ++pass) { // the drawing's soft edge, two pixels: white is mixed in it
+        const std::vector<char> before = part;
+        for (int y = 0; y < h; ++y)
+            for (int x = 0; x < w; ++x)
+                if (solid(x, y) && before[size_t(y) * w + x] == Drawing)
+                    for (const QPoint& d : around)
+                        if (solid(x + d.x(), y + d.y()) && before[size_t(y + d.y()) * w + x + d.x()] != Drawing) part[size_t(y) * w + x] = Rim;
+    }
+    for (int y = 0; y < h; ++y) {
+        QRgb* line = reinterpret_cast<QRgb*>(out.scanLine(y));
+        for (int x = 0; x < w; ++x) {
+            const char p = part[size_t(y) * w + x];
+            if (p == Drawing) continue;
+            const QRgb c = line[x];
+            const int a = 255 - least(c); // the least of it that isn't white
+            if (a == 0 || (p == Background && gray(c))) {
+                line[x] = 0;
+                continue;
+            }
+            auto pure = [a](int v) { return std::clamp((v - (255 - a)) * 255 / a, 0, 255); };
+            line[x] = qRgba(pure(qRed(c)), pure(qGreen(c)), pure(qBlue(c)), a * qAlpha(c) / 255);
+        }
+    }
+    return out.convertToFormat(QImage::Format_ARGB32_Premultiplied);
+}
+
+// The view modes' little windows: their white lists dark and the black texts light (what's in color
+// stays, and so does the title bar)
+QImage darkWindow(const QImage& in) {
+    QImage out = in.convertToFormat(QImage::Format_ARGB32);
+    for (int y = out.height() * 18 / 100; y < out.height(); ++y) {
+        QRgb* line = reinterpret_cast<QRgb*>(out.scanLine(y));
+        for (int x = 0; x < out.width(); ++x) {
+            const QRgb c = line[x];
+            const int most = std::max({qRed(c), qGreen(c), qBlue(c)}), least = std::min({qRed(c), qGreen(c), qBlue(c)});
+            if (most - least > 40) continue;
+            const int v = 30 + (255 - (most + least) / 2) * 200 / 255;
+            line[x] = qRgba(v, v, v, qAlpha(c));
+        }
+    }
+    return out.convertToFormat(QImage::Format_ARGB32_Premultiplied);
+}
+
+QList<QImage> frames(const QString& file);
+
+// The picture as it's drawn on a dark tile
+QImage nightPicture(const QImage& pic, const QString& file) {
+    const QString name = QFileInfo(file).fileName().toLower();
+    if (name.startsWith("viewmode_")) return darkWindow(pic);
+    if (name == "filter3_01_listall.ico") { // two balls, the green one's white box cut into the red one: drawn from the single ones
+        const QList<QImage> have = frames(QFileInfo(file).dir().filePath("filter3_02_have.ico")),
+                            miss = frames(QFileInfo(file).dir().filePath("filter3_03_miss.ico"));
+        if (!have.isEmpty() && !miss.isEmpty()) {
+            QImage out(pic.size(), QImage::Format_ARGB32_Premultiplied);
+            if (!out.isNull()) {
+                out.fill(Qt::transparent);
+                QPainter p(&out);
+                p.setRenderHint(QPainter::SmoothPixmapTransform);
+                const QSizeF ball(pic.width() * 0.61, pic.height() * 0.61);
+                auto draw = [&](const QImage& i, QPointF to) {
+                    const QImage ownPart = i.copy(QRect(QPoint(0, 0), framePicture(i.size(), true)));
+                    p.drawImage(QRectF(to, ball), withoutWhite(ownPart), QRectF(ownPart.rect()));
+                };
+                draw(miss.last(), QPointF(pic.width() - ball.width(), pic.height() - ball.height()));
+                draw(have.last(), QPointF(0, 0));
+                return out;
+            }
+        }
+    }
+    return onWhite(name) ? withoutWhite(pic) : pic;
+}
+
 // The shared frame, drawn as wide as the picture's frame and in the shape of the tool bar picture
 // (128x107 from a 128 pixel frame for 48x40):
 // a rounded tile with a light backdrop, the picture centered in it with the same margin (a whole
 // picture gets softly rounded corners, a shape on white or clear is placed as it is), a light shine
 // over the top and one thin edge. All measures are fractions of the 128 pixel frame.
-QImage framedPicture(const QImage& pic, QSize shape) {
+// file: the picture's, for a dark tile's own picture of it (nightPicture)
+QImage framedPicture(const QImage& pic, QSize shape, const Tile& colors, const QString& file) {
     // The tile has the tool bar picture's shape (48x40), as wide as the source frame.
     const QSize sz(pic.width(), qRound(pic.width() * qreal(shape.height()) / shape.width()));
     const qreal u = sz.width() / 128.0;
@@ -49,8 +176,8 @@ QImage framedPicture(const QImage& pic, QSize shape) {
     tilePath.addRoundedRect(tile, radius, radius);
     p.setClipPath(tilePath);
     QLinearGradient back(0, 0, 0, sz.height());
-    back.setColorAt(0, QColor(246, 248, 251));
-    back.setColorAt(1, QColor(214, 220, 229));
+    back.setColorAt(0, colors.top);
+    back.setColorAt(1, colors.bottom);
     p.fillPath(tilePath, back);
 
     // The picture's own extent (what isn't clear), and whether it is a whole picture.
@@ -80,15 +207,15 @@ QImage framedPicture(const QImage& pic, QSize shape) {
         round.addRoundedRect(target, 7 * u, 7 * u);
         p.setClipPath(round, Qt::IntersectClip);
     }
-    p.drawImage(target, pic, box);
+    p.drawImage(target, colors.night ? nightPicture(pic, file) : pic, box); // (as big as in light mode)
     p.restore();
 
     QLinearGradient shine(0, 0, 0, sz.height() * 0.45);
-    shine.setColorAt(0, QColor(255, 255, 255, 60));
+    shine.setColorAt(0, QColor(255, 255, 255, colors.shine));
     shine.setColorAt(1, QColor(255, 255, 255, 0));
     p.fillRect(QRectF(0, 0, sz.width(), sz.height() * 0.45), shine);
     p.setClipping(false);
-    QPen edge(QColor(0, 0, 0, 120), 1.25 * u);
+    QPen edge(colors.edge, 1.25 * u);
     p.setPen(edge);
     p.setBrush(Qt::NoBrush);
     p.drawRoundedRect(tile.adjusted(0.6 * u, 0.6 * u, -0.6 * u, -0.6 * u), radius - 0.6 * u, radius - 0.6 * u);
@@ -183,7 +310,7 @@ QSize pictureSize(QSize iconSize) {
     return framePicture(iconSize, true);
 }
 
-QIcon make(const QString& file, const QString& overlayFile, QSize picture, bool cropCaption, bool frame) {
+QIcon make(const QString& file, const QString& overlayFile, QSize picture, bool cropCaption, bool frame, const Tile& tile) {
     frame = frame && gFramed;
     const QList<QImage> pics = frames(file);
     if (pics.isEmpty()) return {};
@@ -202,7 +329,7 @@ QIcon make(const QString& file, const QString& overlayFile, QSize picture, bool 
                 if (framePicture(f.size(), cropCaption).width() >= phys.width()) { src = f; break; }
         QImage img = src.copy(QRect(QPoint(0, 0), framePicture(src.size(), cropCaption)));
         if (frame) // the shared frame is drawn at the frame's size; the overlay goes on top of it
-            img = framedPicture(img, picture);
+            img = framedPicture(img, picture, tile, file);
         for (const QImage& o : overlays) // the drop-down frame, from the same frame size
             if (o.size() == src.size()) {
                 QPainter(&img).drawImage(0, 0, o.copy(img.rect()));

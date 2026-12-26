@@ -107,7 +107,7 @@ SplashCustomizeDialog::SplashCustomizeDialog(const QString& imagesFolder, const 
     effect_ = new QComboBox(this);
     for (const QString& k : QStringList{"none", "random"} + SplashSettings::effectKeys())
         effect_->addItem(SplashSettings::effectTitle(k), k);
-    effect_->setToolTip(tr("Played when EmuLoader starts. A click or a key skips it."));
+    effect_->setToolTip(tr("Played when EmuLoader ReLoaded starts. A click or a key skips it."));
     connect(effect_, &QComboBox::currentIndexChanged, this, &SplashCustomizeDialog::changed);
     insertCoin_ = check(tr("Insert Coin"));
     insertCoin_->setToolTip(tr("A blinking INSERT COIN after the effect (with any effect, or none)"));

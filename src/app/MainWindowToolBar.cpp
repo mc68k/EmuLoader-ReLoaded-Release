@@ -133,7 +133,7 @@ void MainWindow::setToolOrder(const QStringList& order, bool save) {
 void MainWindow::setupGuideButton() {
     auto* b = new ElButton(ui_->ToolBarButtons);
     b->setObjectName("ButtonGuide");
-    b->setProperty("elDesignText", tr("Guide-What's different, and how to use EmuLoader"));
+    b->setProperty("elDesignText", tr("Guide-What's different, and how to use EmuLoader ReLoaded"));
     b->setFlat(true);
     b->setFocusPolicy(Qt::NoFocus);
     b->setStyleSheet("QPushButton { border: none; background: transparent; }"
@@ -402,7 +402,7 @@ QIcon MainWindow::toolBarIcon(const QString& file, bool filters, int overlay) co
     // In the shared frame ([ToolBar] FramedIcons) every picture but the orb gets the same tile.
     const bool frame = file != "EmuLoader_Orb.ico";
     QSize pic = strip || (frame && ToolBarIcons::framed()) ? ToolBarIcons::pictureSize(toolIconSize_) : toolBarPictureSquare();
-    QIcon icon = ToolBarIcons::make(path, ov, pic, strip, frame);
+    QIcon icon = ToolBarIcons::make(path, ov, pic, strip, frame, toolBarTile());
     if (file != "EmuLoader_Orb.ico") return icon;
     // The orb fills its square to the edge, so its caption looked stuck to it: drawn a tenth
     // smaller in the same square, it gets the gap under it that the framed pictures have.
@@ -604,15 +604,32 @@ void MainWindow::setToolBarIconSize(int size) {
     layoutSearchPanel();
 }
 
+// The frames of the tool bar's and the search bar's buttons: dark in Night Mode, in the night
+// profile's button colors
+ToolBarIcons::Tile MainWindow::toolBarTile() const {
+    if (!nightOn_) return {};
+    return ToolBarIcons::Tile::dark(LightMode::qc(nightSettings_.buttonTop), LightMode::qc(nightSettings_.buttonBottom));
+}
+
+// Night Mode turned on or off, or its colors changed
+void MainWindow::updateTileIcons() {
+    setSearchBarIcons();
+    for (auto* b : ui_->ToolBarButtons->findChildren<ElButton*>())
+        if (const QString file = b->property("elIconFile").toString(); !file.isEmpty())
+            b->setIcon(toolBarIcon(file, b->property("elIconFilters").toBool(), b->property("elIconOverlay").toInt()));
+    updateProblemsIcon(); // (gray once seen)
+}
+
 // The search bar's buttons (search, controls, reset, settings): framed like the tool bar's pictures
 // ([ToolBar] FramedIcons), a size up so they sit level with the text box, or the original's icons.
 void MainWindow::setSearchBarIcons() {
     const bool small = fe_.ini().readBool("ListFilter", "SearchBarUseSmallIcons", false);
+    const ToolBarIcons::Tile tile = toolBarTile();
     for (auto [b, file] : {std::pair{ui_->ButtonFilterTitleApply_ToolBar, "search.ico"},
                            std::pair{ui_->ButtonFilterControls_ToolBar, "interface_classic.ico"},
                            std::pair{ui_->ButtonFilterTitleReset_ToolBar, "refresh.ico"},
                            std::pair{ui_->ButtonFilterTitleSettings_ToolBar, "settings.ico"}}) {
-        QIcon ic = ToolBarIcons::framed() ? ToolBarIcons::make(fe_.mainIcon(file), {}, searchIconSize(small), false, true)
+        QIcon ic = ToolBarIcons::framed() ? ToolBarIcons::make(fe_.mainIcon(file), {}, searchIconSize(small), false, true, tile)
                                           : resourceIcon(file, false);
         for (const QSize& sz : ic.availableSizes()) ic.addPixmap(ic.pixmap(sz), QIcon::Disabled);
         b->setIcon(ic);
@@ -871,7 +888,7 @@ void MainWindow::setupToolBar() {
         if (b->isRightToLeft() && arrows.contains(b->objectName())) {
             QIcon flipped;
             for (const QSize& sz : ic.availableSizes())
-                flipped.addPixmap(QPixmap::fromImage(ic.pixmap(sz).toImage().mirrored(true, false)));
+                flipped.addPixmap(QPixmap::fromImage(vcl::flipped(ic.pixmap(sz).toImage(), Qt::Horizontal)));
             ic = flipped;
         }
         for (const QSize& sz : ic.availableSizes()) ic.addPixmap(ic.pixmap(sz), QIcon::Disabled);
@@ -902,6 +919,14 @@ void MainWindow::updateFilterIcons() {
     setToolBarIcon(ui_->ButtonGameFilterHaveMiss, haveMissIcons[filter_->haveMiss()], true, 0);
     setToolBarIcon(ui_->ButtonGameFilterParentClone, parentCloneIcons[filter_->parentClone()], true, 0);
     setToolBarIcon(ui_->ButtonGameFilterDriverStatus, driverIcons[filter_->driver()], true, 0);
+    { // and the check marks in their menus (at the start, the filters are the ones saved)
+        static const char* haveMissMenus[] = {"PopupShowHaveMiss", "PopupShowHave", "PopupShowMiss", "PopupShowMissROMs",
+                                              "PopupShowHaveAndMissROMs", "PopupShowMissAndMissROMs"};
+        static const char* parentCloneMenus[] = {"PopupShowParentClone", "PopupShowParent", "PopupShowClone"};
+        static_assert(std::size(haveMissMenus) == GamesFilter::HaveMissCount && std::size(parentCloneMenus) == GamesFilter::ParentCloneCount);
+        for (const char* item : {haveMissMenus[filter_->haveMiss()], parentCloneMenus[filter_->parentClone()]})
+            if (QAction* a = menus_.action(item)) a->setChecked(true);
+    }
     { // SetMainToolBarIcon(ButtonArcadeGamesFilters): the filter's picture (no_icon.ico if it has none)
         QString name = filter_->arcadeFilter();
         QString file = "arcade_filters/" + name + ".ico";

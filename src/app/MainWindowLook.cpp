@@ -133,8 +133,9 @@ void MainWindow::showNight(bool on, const LightMode& look) {
         n.panelFrame = LightMode::qc(nightSettings_.panelsOuterFrame);
     }
     vcl::setNight(n);
-    QApplication::setPalette(nightPalette(on));
     if (on) {
+        vcl::setColorScheme(true);
+        QApplication::setPalette(nightPalette());
         QApplication::setStyle("Fusion");
         const QColor frame = LightMode::qc(nightSettings_.menuFrame);
         qApp->setStyleSheet(QString("QMenu { border: 1px solid %1; }"
@@ -149,19 +150,21 @@ void MainWindow::showNight(bool on, const LightMode& look) {
 #else
         QApplication::setStyle("Fusion");
 #endif
-        QApplication::setPalette(QApplication::style()->standardPalette());
+        vcl::setColorScheme(false);
         qApp->setStyleSheet(QString());
     }
     for (QWidget* w : QApplication::topLevelWidgets()) vcl::recolor(w);
     GameFonts f;
     f.setNight(on);
     f.load(gameFontsFile());
+    f.keepReadable(LightMode::qc(look.listBack));
     model_->setFonts(f);
     list_->setFont(ScriptFonts::shown(f.allSystems));
     if (iconView_) iconView_->setFont(ScriptFonts::shown(f.allSystems));
     if (listDelegate_) listDelegate_->setGroupColors(on ? QColor(0xff, 0xac, 0x00) : QColor(0x1e, 0x39, 0x87),
                                                      on ? QColor(0x50, 0x50, 0x50) : QColor(0xa0, 0xb8, 0xdc));
     applyLightMode(look);
+    updateTileIcons(); // (their frames: dark or light)
     list_->viewport()->update();
 }
 
@@ -190,8 +193,7 @@ void MainWindow::refreshIcons() {
     if (iconView_) iconView_->viewport()->update();
 }
 
-QPalette MainWindow::nightPalette(bool on) const {
-    if (!on) return QApplication::style()->standardPalette();
+QPalette MainWindow::nightPalette() const {
     const NightMode& nm = nightSettings_;
     const QColor text = LightMode::qc(nm.buttonFont);            // clCream
     const QColor window(30, 30, 30), base(LightMode::qc(nm.look.listBack).lighter(130));

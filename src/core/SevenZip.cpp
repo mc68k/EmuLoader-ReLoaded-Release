@@ -229,7 +229,7 @@ bool SevenZip::open(const QString& file) {
         if (SzBitWithVals_Check(&d.db.MTime, i)) {
             const CNtfsFileTime& t = d.db.MTime.Vals[i];
             const qint64 ticks = (qint64(t.High) << 32) | t.Low; // 100 ns since 1601
-            e.modified = QDateTime::fromMSecsSinceEpoch(ticks / 10000 - Q_INT64_C(11644473600000), Qt::UTC);
+            e.modified = QDateTime::fromMSecsSinceEpoch(ticks / 10000 - Q_INT64_C(11644473600000), QTimeZone::utc());
         }
         entries_ << e;
     }

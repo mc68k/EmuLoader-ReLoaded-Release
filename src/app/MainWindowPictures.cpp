@@ -209,6 +209,11 @@ void MainWindow::setupImagePanel() {
     menus_.on("MenuImagesManager", [this] { openImagesManager(); });
     // Video previews: Shift+V is the menu item's shortcut
     menus_.on("PopupVideoPreviewPlay", [this] { toggleVideoPreview(); });
+    if (QAction* play = menus_.action("PopupVideoPreviewPlay")) {
+        play->setShortcut(QKeySequence(Qt::SHIFT | Qt::Key_V));
+        play->setShortcutContext(Qt::WindowShortcut);
+        addAction(play); // the shortcut works without opening the menu (typed in the search box, it's a V)
+    }
     for (const char* n : {"PopupVideoPreviewSettings", "PopupImageVideoPreviewSettings", "MenuImageVideoPreviewSettings"})
         menus_.on(n, [this] { openSettings("Video"); });
     connect(ui_->ButtonVideoPreviewPlay, &QPushButton::clicked, this,
@@ -706,7 +711,7 @@ void MainWindow::addPicturesPage(SettingsDialog& s, QVector<std::function<void()
     else if (!internalVideo())
         v.videoOff = VideoPanel::available()
                          ? tr("Videos play in another media player (Settings > Video), so the Video category is left out.")
-                         : tr("EmuLoader's player (%1) isn't next to EmuLoader, so the Video category is left out.")
+                         : tr("EmuLoader ReLoaded's player (%1) isn't next to EmuLoader ReLoaded, so the Video category is left out.")
                                .arg(VideoPanel::libraryName());
     v.single = oneBackground_;
     v.singleColor = oneBackgroundColor_;

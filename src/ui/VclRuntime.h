@@ -11,6 +11,7 @@
 #include <QColor>
 #include <QString>
 #include <QVariant>
+#include <QImage>
 
 class QBoxLayout;
 class QPushButton;
@@ -99,6 +100,19 @@ struct NightLook {
     bool on = false;
     QColor panelTop, panelBottom, panelFrame;
 };
+// The picture mirrored: Qt 6.9 renamed QImage::mirrored()
+inline QImage flipped(const QImage& i, Qt::Orientation o) {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 9, 0)
+    return i.flipped(o);
+#else
+    return i.mirrored(o == Qt::Horizontal, o == Qt::Vertical);
+#endif
+}
+
+// The program is light or dark by its own Night Mode, not as the desktop is: the palette of the light
+// look, whatever the desktop's colors are (Qt gives a dark one as the standard on a dark desktop),
+// and the scheme for what the system draws. Call it before setting a palette of one's own.
+void setColorScheme(bool dark);
 void setNight(const NightLook& n);
 const NightLook& night();
 QColor nightColor(const QColor& c);   // a light-mode color as Night Mode draws it

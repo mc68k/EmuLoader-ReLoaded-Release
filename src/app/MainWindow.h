@@ -1,6 +1,7 @@
 // MainWindow - port of EmuLoader's TFormMain (uMain.pas) for the MAME family.
 #pragma once
 
+#include "ToolBarIcons.h"
 #include "UpdateCheck.h"
 #include "ElDatabase.h"
 #include "RomAudit.h"
@@ -140,6 +141,8 @@ private:
     void customizeHeaderFont(bool toDefault);
     void layoutSearchPanel();
     void setSearchBarIcons();
+    ToolBarIcons::Tile toolBarTile() const;
+    void updateTileIcons();
     QSize searchIconSize(bool small) const;                     // FilterSearchBarAdjustPanelControls
     void findManual();                            // the selected game's PDF manual: the button enabled
     void openManual();
@@ -234,6 +237,8 @@ private:
     void offerSevenZipConversion(bool atStart);
     bool sevenZipAsked_ = false;
     void setupUpdateCheck();
+    void setupAppMenu();
+    void setInAppMenu(bool on);
     bool updateChecking_ = false;
     // Install Update: the release's zip downloaded, checked and put in place, then EmuLoader
     // restarted on the new version (MainWindowUpdates.cpp)
@@ -436,7 +441,7 @@ private:
     void saveLook(const std::function<void(LightMode&)>& change);
     void applyNight(bool on, bool save = true);
     void showNight(bool on, const LightMode& look);
-    QPalette nightPalette(bool on) const;
+    QPalette nightPalette() const;
     MamuIcons mamu_;
     void refreshIcons();                          // the games' icons again (MAMu_ icons changed)
     QPixmap listBackground_;

@@ -30,7 +30,7 @@ bool safeAddress(const QString& address) {
     return address.startsWith(QLatin1String("https://"), Qt::CaseInsensitive) || qEnvironmentVariableIsSet("EMULOADER_UPDATE_URL");
 }
 
-Answer parse(const QByteArray& json, Release* out, QString* error) {
+Answer parse(const QByteArray& json, Release* out, QString* error, const QString& download) {
     QJsonParseError pe;
     const QJsonDocument doc = QJsonDocument::fromJson(json, &pe);
     if (!doc.isObject()) {
@@ -56,9 +56,9 @@ Answer parse(const QByteArray& json, Release* out, QString* error) {
         for (const QJsonValue v : o.value("assets").toArray()) {
             const QJsonObject a = v.toObject();
             const QString name = a.value("name").toString();
-            if (!name.endsWith("-windows.zip", Qt::CaseInsensitive)) continue;
+            if (!name.endsWith(download, Qt::CaseInsensitive)) continue;
             // a file's name and nothing else (it names the download in EmuLoader's folder), from
-            // a secure address: otherwise the release counts as having no zip to install
+            // a secure address: otherwise the release counts as having nothing to install
             const QString address = a.value("browser_download_url").toString();
             if (name.contains('/') || name.contains('\\') || name.contains(':') || !safeAddress(address)) continue;
             out->zip.name = name;

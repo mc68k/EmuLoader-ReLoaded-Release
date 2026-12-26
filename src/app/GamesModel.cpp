@@ -26,8 +26,10 @@ void GamesModel::reload() {
 }
 
 void GamesModel::setFonts(const GameFonts& f) {
+    // the same games, drawn and measured again: not reload(), which loses the selected game
+    emit layoutAboutToBeChanged();
     fonts_ = f;
-    reload();
+    emit layoutChanged();
 }
 
 int GamesModel::rowCount(const QModelIndex& p) const { return p.isValid() ? 0 : db_.games().size(); }

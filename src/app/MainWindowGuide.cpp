@@ -113,7 +113,7 @@ void MainWindow::chooseGuideLanguage() {
     dlg.setObjectName("GuideLanguage");
     dlg.setWindowTitle(tr("Guide Language"));
     auto* lay = new QVBoxLayout(&dlg);
-    auto* same = new QCheckBox(tr("Use EmuLoader's Language"));
+    auto* same = new QCheckBox(tr("Use EmuLoader ReLoaded's Language"));
     same->setObjectName("GuideLanguageSame");
     lay->addWidget(same);
     auto* list = new QListWidget;

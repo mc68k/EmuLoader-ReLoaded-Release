@@ -92,7 +92,7 @@ PreferencesDialog::PreferencesDialog(Frontend& fe, QWidget* parent)
     checkForUpdates_ = new QCheckBox(tr("Check for Updates Once a Week"), this);
     checkForUpdates_->setObjectName("CheckForUpdates");
     checkForUpdates_->setFont(ui_->DisableMinimize->font());
-    checkForUpdates_->setToolTip(tr("A few seconds after EmuLoader starts, once a week, asks GitHub whether there's a newer version"));
+    checkForUpdates_->setToolTip(tr("A few seconds after EmuLoader ReLoaded starts, once a week, asks GitHub whether there's a newer version"));
     // Language (lang\<Name>.ini), used from the next start.
     auto* langLabel = new QLabel(tr("Language"), this);
     langLabel->setObjectName("LanguageLabel");
@@ -105,7 +105,7 @@ PreferencesDialog::PreferencesDialog(Frontend& fe, QWidget* parent)
         language_->addItem(i.name, i.id);
         if (i.matches(cur)) language_->setCurrentIndex(language_->count() - 1);
     }
-    language_->setToolTip(tr("The language of EmuLoader's windows and messages (lang\\<language code>.ini).\n"
+    language_->setToolTip(tr("The language of EmuLoader ReLoaded's windows and messages (lang\\<language code>.ini).\n"
                              "It's used from the next start."));
     langLabel->setToolTip(language_->toolTip());
     initialLanguage_ = language_->currentData().toString();
@@ -123,7 +123,7 @@ PreferencesDialog::PreferencesDialog(Frontend& fe, QWidget* parent)
     // round its threads' trouble: the pictures are read in the background here. Both are gone.)
     // Enable Diagnostic Log (hidden in its form): EmuLoaderRL\diagnostic.log
     ui_->EnableDiagnosticLog->show();
-    ui_->EnableDiagnosticLog->setToolTip(tr("Write EmuLoaderRL\\diagnostic.log: what EmuLoader does, a line each. The --debug-log switch keeps it on whatever this setting says."));
+    ui_->EnableDiagnosticLog->setToolTip(tr("Write EmuLoaderRL\\diagnostic.log: what EmuLoader ReLoaded does, a line each. The --debug-log switch keeps it on whatever this setting says."));
     setupGameDocs();
     // MAMu_ icons folder: icons_directory (MAME's ui.ini, else sysimagefolders_arcade.ini)
     ui_->MAMu_IconsFolder->setText(fe_.iconsSetting());
@@ -199,8 +199,8 @@ PreferencesDialog::PreferencesDialog(Frontend& fe, QWidget* parent)
         {"GameMultilineCaptions", QT_TR_NOOP("Long titles on two lines in the games list (Large, Extra Large and Mega Large icons) and the Machines List panel (Mega Large)")},
         {"LeftAlignEmulatorGameTextMessageBox", QT_TR_NOOP("The game and emulator lines of the Run Game Confirmation Dialog on the left instead of centered")},
         {"DisableCloneIndent", QT_TR_NOOP("Grouped view: clones not indented under their parent")},
-        {"DisableMinimize", QT_TR_NOOP("Keep EmuLoader's window open while a game runs instead of minimizing it")},
-        {"AllowOnlyOneInstance", QT_TR_NOOP("Starting EmuLoader again brings the running window to the front instead of opening a second copy")},
+        {"DisableMinimize", QT_TR_NOOP("Keep EmuLoader ReLoaded's window open while a game runs instead of minimizing it")},
+        {"AllowOnlyOneInstance", QT_TR_NOOP("Starting EmuLoader ReLoaded again brings the running window to the front instead of opening a second copy")},
         {"IgnoreExitCode1InvalidFunction", QT_TR_NOOP("Don't report MAME's exit code 1 (\"invalid function\") as an error after a game ends")},
         {"HideDOSBoxEmuVersionCreateGames", QT_TR_NOOP("Hide MAME's command prompt window while reading its version and creating the games list")},
         {"HideDOSBoxRunGame", QT_TR_NOOP("Hide MAME's command prompt (console) window while a game runs.\n"
@@ -532,7 +532,7 @@ void PreferencesDialog::saveSettings() {
     ini.writeString("EmuLoaderRL", "Language", lang);
     if (lang != initialLanguage_) {
         initialLanguage_ = lang;
-        QMessageBox::information(this, tr("Language"), tr("The new language is used the next time EmuLoader starts."));
+        QMessageBox::information(this, tr("Language"), tr("The new language is used the next time EmuLoader ReLoaded starts."));
     }
     fe_.saveIni();
     if (ui_->MAMu_IconsFolder->text().trimmed() != fe_.iconsSetting()) {
