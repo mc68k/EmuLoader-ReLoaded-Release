@@ -102,8 +102,8 @@ Checking for updates
 =[[Check for Updates]]
 Troubleshooting
 =トラブルシューティング
-EmuLoader ReLoaded 1.3.3
-=EmuLoader ReLoaded 1.3.3
+EmuLoader ReLoaded 1.4.0
+=EmuLoader ReLoaded 1.4.0
 Build: dev
 =ビルド: dev
 User guide for EmuLoader ReLoaded, the C++/Qt continuation of EmuLoader, for MAME and HBMAME.
@@ -124,8 +124,8 @@ In this guide, <span class="tag new">New</span> marks something the original doe
 =このガイドでは、オリジナルにないものに<span class="tag new">新機能</span>、動作が異なるものに<span class="tag diff">変更</span>の印を付けています。すべての違いは<a href="#differences">オリジナルとの違い</a>にもまとめてあります。
 Everything of the original is ported, except a few features left out on purpose, listed under <a href="#notyet">Left out on purpose</a>.
 =オリジナルの機能は、意図的に省いたいくつかを除いてすべて移植されています。省いたものは<a href="#notyet">意図的に省いたもの</a>にあります。
-EmuLoader ReLoaded comes as a zip file (<code>EmuLoader-ReLoaded-1.3.3-windows.zip</code>) and, for those who'd rather not unzip, as a setup program (<code>EmuLoader-ReLoaded-1.3.3-setup.exe</code>). Both hold the same program.
-=EmuLoader ReLoadedは、zipファイル (<code>EmuLoader-ReLoaded-1.3.3-windows.zip</code>) と、展開の手間を省きたい方のためのセットアッププログラム (<code>EmuLoader-ReLoaded-1.3.3-setup.exe</code>) で配布しています。中身のプログラムは同じです。
+EmuLoader ReLoaded comes as a zip file (<code>EmuLoader-ReLoaded-1.4.0-windows.zip</code>) and, for those who'd rather not unzip, as a setup program (<code>EmuLoader-ReLoaded-1.4.0-setup.exe</code>). Both hold the same program.
+=EmuLoader ReLoadedは、zipファイル (<code>EmuLoader-ReLoaded-1.4.0-windows.zip</code>) と、展開の手間を省きたい方のためのセットアッププログラム (<code>EmuLoader-ReLoaded-1.4.0-setup.exe</code>) で配布しています。中身のプログラムは同じです。
 <span class="tag new">New</span> With the setup program
 =<span class="tag new">新機能</span> セットアッププログラムを使う
 Start the setup program. It looks for MAME on your drives and shows the MAME program it found; click <b>Browse...</b> to choose another, or leave the box empty. EmuLoader ReLoaded is set up to use it the first time it starts (unless it brings your settings over from another EmuLoader, which has its own).
@@ -142,8 +142,8 @@ Using your existing EmuLoader folder
 =既存のEmuLoaderのフォルダーを使う
 Make a backup copy of your EmuLoader folder.
 =EmuLoaderのフォルダーのバックアップを取ります。
-Unzip <code>EmuLoader-ReLoaded-1.3.3-windows.zip</code>. Then either:
-=<code>EmuLoader-ReLoaded-1.3.3-windows.zip</code>を展開します。その後、次のどちらかを行います。
+Unzip <code>EmuLoader-ReLoaded-1.4.0-windows.zip</code>. Then either:
+=<code>EmuLoader-ReLoaded-1.4.0-windows.zip</code>を展開します。その後、次のどちらかを行います。
 copy the <em>contents</em> of its <code>EmuLoader-ReLoaded</code> folder into your EmuLoader folder (nothing of the original is overwritten; the program is <code>EmuLoader-ReLoaded.exe</code>), or
 =中の<code>EmuLoader-ReLoaded</code>フォルダーの<em>中身</em>をEmuLoaderのフォルダーにコピーする (オリジナルのファイルは上書きされません。プログラムは<code>EmuLoader-ReLoaded.exe</code>です)。
 leave it where it is and start it with the data folder as a parameter:
@@ -172,8 +172,8 @@ Put it in a folder where it can stay, for example <code>Applications</code> in y
 =置いたままにできるフォルダー (たとえばホームフォルダーの<code>Applications</code>) に入れます。右クリックしてプロパティを開き、プログラムとしての実行を許可してから、ダブルクリックします。
 At the first start it asks whether to add itself to the applications menu: click <b>OK</b>. Help &gt; <b>Show in the Applications Menu</b> adds it or takes it out later.
 =最初の起動時に、アプリケーションメニューに追加するかどうかを尋ねるので、<b>OK</b>をクリックします。[[Help]] &gt; <b>[[Show in the Applications Menu]]</b>で、あとから追加したり外したりできます。
-Set up MAME as in <b>Starting fresh</b>, from step 3. The MAME of Ubuntu's own package is <code>/usr/games/mame</code>.
-=<b>新しく始める</b>の手順3からと同じようにMAMEを設定します。Ubuntu自身のパッケージのMAMEは<code>/usr/games/mame</code>です。
+Set up MAME as in <b>Starting fresh</b>, from step 3. The MAME of Ubuntu's own package is <code>/usr/games/mame</code>. Fedora's (<code>sudo dnf install mame</code>) is <code>/usr/bin/mame</code>; put your ROMs in <code>.local/share/mame/roms</code> in your home folder.
+=<b>新しく始める</b>の手順3からと同じようにMAMEを設定します。Ubuntu自身のパッケージのMAMEは<code>/usr/games/mame</code>です。FedoraのMAME（<code>sudo dnf install mame</code>）は<code>/usr/bin/mame</code>です。ROMはホームフォルダーの<code>.local/share/mame/roms</code>に置いてください。
 Your settings, games lists and favorites are in <code>.local/share/EmuLoader-ReLoaded</code> in your home folder. It's a hidden folder: <kbd>Ctrl</kbd>+<kbd>H</kbd> shows it in Ubuntu's file manager.
 =設定、ゲームリスト、お気に入りは、ホームフォルダーの<code>.local/share/EmuLoader-ReLoaded</code>にあります。隠しフォルダーなので、Ubuntuのファイルマネージャーでは<kbd>Ctrl</kbd>+<kbd>H</kbd>で表示します。
 The main window with Ms. Pac-Man selected.
@@ -1048,10 +1048,12 @@ The splash screen is the original's status window: the EmuLoader artwork with th
 =<b>[[Customize Splash Screen]]</b> ([[Menu Options]]) は、見本の文字が入ったスプラッシュ画面と、その設定を並べて表示します。
 Settings &gt; Splash Screen.
 =[[Settings]] &gt; [[Splash Screen]]。
-<b>Logo Image Settings</b>: Alternate Logo (<code>logo2.png</code>, the "Night Mode Edition" artwork), Alternate Text Layout (the title beside the timer, the progress bar above it), and Ultra Size, which makes the splash screen half as big again. On a high-resolution screen the sharper 4K artwork is used by itself.
-=<b>[[Logo Image Settings]]</b>: 「[[Alternate Logo]]」 (<code>logo2.png</code>、「Night Mode Edition」の絵)、「[[Alternate Text Layout]]」 (タイトルがタイマーの横、プログレスバーがその上)、スプラッシュ画面を1.5倍にする「[[Ultra Size (1.5x)]]」。高解像度の画面では、より鮮明な4Kの絵が自動で使われます。
+<b>Logo Image Settings</b>: Picture (Neon Sign, Original or Night Mode Edition), Alternate Text Layout (the title beside the timer, the progress bar above it), and Ultra Size, which makes the splash screen half as big again. On a high-resolution screen the sharper 4K artwork is used by itself. Choosing Original or Night Mode Edition also turns the Neon Sign effect off.
+=<b>[[Logo Image Settings]]</b>: 「[[Picture]]」 ([[Neon Sign]]、[[Original]]、[[Night Mode Edition]])、「[[Alternate Text Layout]]」 (タイトルがタイマーの横、プログレスバーがその上)、スプラッシュ画面を1.5倍にする「[[Ultra Size (1.5x)]]」。高解像度の画面では、より鮮明な4Kの絵が自動で使われます。「[[Original]]」か「[[Night Mode Edition]]」を選ぶと、「[[Neon Sign]]」の効果もオフになります。
 <b>Startup Effect</b> <span class="tag new">New</span>: an arcade effect played while EmuLoader ReLoaded starts:
 =<b>[[Startup Effect]]</b> <span class="tag new">新機能</span>: EmuLoader ReLoadedの起動中に流れる、アーケード風のエフェクトです。
+<b>Neon Sign</b>: the sign lights up piece by piece, and the tribute to Ciro comes on last;
+=<b>[[Neon Sign]]</b>: 看板が一つずつ点灯し、最後に Ciro への献辞が灯ります。
 <b>Vector Grid</b>: a neon grid scrolls toward you, and the splash screen rises above it and fills the window;
 =<b>[[Vector Grid]]</b>: ネオンの格子が手前に流れ、スプラッシュ画面がその上に昇ってウィンドウいっぱいに広がります。
 <b>Marquee Light-Up</b>: the artwork stutters on like a fluorescent marquee, then glows;
@@ -1064,8 +1066,8 @@ Settings &gt; Splash Screen.
 =<b>[[High Scores]]</b>: アーケードのハイスコア表が1文字ずつ表示されます。1位はCAC、19742021。EmuLoaderを作ったCiro Alfredo Consentino氏、1974–2021です。
 <b>Signal Glitch</b>: the picture comes in torn and out of sync, then snaps clean.
 =<b>[[Signal Glitch]]</b>: 絵が裂けて同期がずれたまま現れ、一瞬できれいになります。
-<b>Random</b> plays a different one each time (never the same twice in a row); <b>None</b> plays none. <b>Insert Coin</b> adds a blinking INSERT COIN after the effect, with any choice, Random and None included. <b>Preview</b> plays it in the window. The effect plays while the games list is read; after it, the splash screen stays about a second more, so you can see it. At startup, a click or a key skips the effect, and another one closes the splash screen.
-=<b>[[Random]]</b>は毎回違うものを流し (同じものが2回続くことはありません)、<b>[[None]]</b>は何も流しません。<b>[[Insert Coin]]</b>は、どれを選んでも、エフェクトの後に点滅するINSERT COINを加えます。<b>[[Preview]]</b>は、このウィンドウで再生します。エフェクトは、ゲームリストの読み込み中に流れます。終わった後もスプラッシュ画面は1秒ほど残るので、見ることができます。起動時にクリックするかキーを押すとエフェクトを飛ばし、もう一度でスプラッシュ画面を閉じます。
+<b>Random</b> plays a different one each time (never the same twice in a row); <b>None</b> plays none. <b>Insert Coin</b> adds a blinking INSERT COIN after the effect, with any choice, Random and None included. <b>Preview</b> plays it in the window. The effect plays while the games list is read; after it, the splash screen stays about a second more, so you can see it. At startup, a click or a key skips the effect, and another one closes the splash screen. <b>Only at the first start of the day</b> plays the effect once a day, and is on by default for the Neon Sign.
+=<b>[[Random]]</b>は毎回違うものを流し (同じものが2回続くことはありません)、<b>[[None]]</b>は何も流しません。<b>[[Insert Coin]]</b>は、どれを選んでも、エフェクトの後に点滅するINSERT COINを加えます。<b>[[Preview]]</b>は、このウィンドウで再生します。エフェクトは、ゲームリストの読み込み中に流れます。終わった後もスプラッシュ画面は1秒ほど残るので、見ることができます。起動時にクリックするかキーを押すとエフェクトを飛ばし、もう一度でスプラッシュ画面を閉じます。<b>[[Only at the first start of the day]]</b>にすると、エフェクトは1日1回だけ流れます。「[[Neon Sign]]」では初めからオンになっています。
 <b>Text Font Colors</b>: the color of the title, message, timer, count ("Software") and version, their shadows (one color for all, or one each) and the shadows' distance.
 =<b>[[Text Font Colors]]</b>: タイトル、メッセージ、タイマー、数 (「[[Software]]」)、バージョンの色と、その影 (共通の1色か、それぞれの色)、影の距離。
 <b>Version X / Y</b>: where the version is. You can also drag it on the picture. <span class="tag diff">Different</span> It's at the top right by default (640, 20), clear of both pictures' artwork, and a little larger than in the original. The original's default place (under the logo, where it overlaps the alternate picture) is moved there too; a place you chose yourself is kept. Default &gt; Version puts it back.
@@ -1076,8 +1078,8 @@ Settings &gt; Splash Screen.
 =<b>[[Progress Bar]]</b>: オリジナルの配色 ([[Desert]]、[[Grass]]、[[Silver]]など) か、カスタムの色。「[[Copy Current Colors To Custom]]」で、表示中の配色から自分の色を作り始められます。
 <b>Default</b>: Colors, Version and Progress put those back as they were.
 =<b>[[Default]]</b>: 「[[Colors]]」「[[Version]]」「[[Progress]]」で、それぞれを元に戻します。
-OK saves them in <code>ini_files\\splash.ini</code> [Splash], with the original's keys (the original's <code>splash.ini</code> is copied the first time), plus <code>Effect</code> and <code>InsertCoin</code>. The arcade lettering is <a href="https://fonts.google.com/specimen/Press+Start+2P">Press Start 2P</a> by CodeMan38 (zone38.net), built into the program; its license (SIL Open Font License) is in <code>licenses\\PressStart2P-OFL.txt</code>. The timer and count use Consolas, as the original does where Windows has no Terminal font.
-=「[[OK]]」で、オリジナルのキーと<code>Effect</code>、<code>InsertCoin</code>が<code>ini_files\\splash.ini</code> [Splash]に保存されます (オリジナルの<code>splash.ini</code>は最初にコピーされます)。アーケード風の文字は、CodeMan38氏 (zone38.net) の<a href="https://fonts.google.com/specimen/Press+Start+2P">Press Start 2P</a>で、プログラムに組み込まれています。ライセンス (SIL Open Font License) は<code>licenses\\PressStart2P-OFL.txt</code>にあります。タイマーと数はConsolasです。WindowsにTerminalフォントがないときのオリジナルと同じです。
+OK saves them in <code>ini_files\\splash.ini</code> [Splash], with the original's keys (the original's <code>splash.ini</code> is copied the first time), plus <code>Picture</code>, <code>Effect</code>, <code>EffectOncePerDay</code> and <code>InsertCoin</code>. The arcade lettering is <a href="https://fonts.google.com/specimen/Press+Start+2P">Press Start 2P</a> by CodeMan38 (zone38.net), built into the program; its license (SIL Open Font License) is in <code>licenses\\PressStart2P-OFL.txt</code>. The timer and count use Consolas, as the original does where Windows has no Terminal font.
+=「[[OK]]」で、オリジナルのキーと<code>Picture</code>、<code>Effect</code>、<code>EffectOncePerDay</code>、<code>InsertCoin</code>が<code>ini_files\\splash.ini</code> [Splash]に保存されます (オリジナルの<code>splash.ini</code>は最初にコピーされます)。アーケード風の文字は、CodeMan38氏 (zone38.net) の<a href="https://fonts.google.com/specimen/Press+Start+2P">Press Start 2P</a>で、プログラムに組み込まれています。ライセンス (SIL Open Font License) は<code>licenses\\PressStart2P-OFL.txt</code>にあります。タイマーと数はConsolasです。WindowsにTerminalフォントがないときのオリジナルと同じです。
 <span class="tag new">New</span> Every text in EmuLoader ReLoaded's windows, menus, messages and tooltips can be translated with a language file, a plain text file in the <code>lang</code> folder next to the program (or in the data folder's <code>lang</code> folder).
 =<span class="tag new">新機能</span> EmuLoader ReLoadedのウィンドウ、メニュー、メッセージ、ツールチップの文字は、すべて言語ファイルで翻訳できます。プログラムの隣の<code>lang</code>フォルダー (またはデータフォルダーの<code>lang</code>フォルダー) にある、普通のテキストファイルです。
 <b>Choosing it</b>: a clean install asks which language to use when there's more than English, with the Windows display language already selected when there's a file for it. Change it later in Settings &gt; General &gt; Language; the new language is used from the next start.
@@ -1130,10 +1132,12 @@ Most windows grow to fit their texts, so a translation longer than the English (
 =<b>ボタン、リストの項目、グループの見出しは、大きさが変わりません。</b>短い言葉にするのが最も大切な場所です (「[[Settings - Emulators|Select]]」「[[Reset]]」「[[Default]]」)。下に余裕のあるラベルとチェックボックスは、<code>\\n</code>で2行に分けられます。
 Checking a translation
 =翻訳を確認する
-<b>Checking a translation</b>: <code>langcheck.exe</code>, next to <code>EmuLoader-ReLoaded.exe</code>, builds the windows whose texts keep a fixed place (the main window, its picture selectors and MAME Settings) in English and with the translation, and lists each text that is too long (the other windows grow to fit their texts), with the pixels it needs and has. Run it from a command prompt in the EmuLoader ReLoaded folder:
-=<b>翻訳を確認する</b>: <code>EmuLoader-ReLoaded.exe</code>の隣の<code>langcheck.exe</code>は、文字の場所が決まっているウィンドウ (メインウィンドウ、その画像の選択、MAME設定) を英語と翻訳の両方で組み立て、長すぎる文字を、必要なピクセル数と実際のピクセル数とともに一覧にします (ほかのウィンドウは文字に合わせて広がります)。EmuLoader ReLoadedのフォルダーで、コマンドプロンプトから実行します。
-<code>langcheck lang\\de.ini\nlangcheck lang\\de.ini --grab pictures</code>
-=<code>langcheck lang\\de.ini\nlangcheck lang\\de.ini --grab pictures</code>
+The easy way: <b>Help &gt; Check a Language File...</b> Choose the file and click <b>Check</b>.
+=簡単な方法は<b>[[Help]] &gt; [[Check a Language File...]]</b>です。ファイルを選んで<b>[[Check a Language File|Check]]</b>をクリックします。
+<b>Checking a translation</b>: <code>EmuLoader-ReLoaded.exe --langcheck</code> builds the windows whose texts keep a fixed place (the main window, its picture selectors and MAME Settings) in English and with the translation, and lists each text that is too long (the other windows grow to fit their texts), with the pixels it needs and has. Run it from a command prompt in the EmuLoader ReLoaded folder:
+=<b>翻訳を確認する</b>: <code>EmuLoader-ReLoaded.exe --langcheck</code>は、文字の場所が決まっているウィンドウ (メインウィンドウ、その画像の選択、MAME設定) を英語と翻訳の両方で組み立て、長すぎる文字を、必要なピクセル数と実際のピクセル数とともに一覧にします (ほかのウィンドウは文字に合わせて広がります)。EmuLoader ReLoadedのフォルダーで、コマンドプロンプトから実行します。
+<code>EmuLoader-ReLoaded --langcheck lang\\de.ini\nEmuLoader-ReLoaded --langcheck lang\\de.ini --grab pictures</code>
+=<code>EmuLoader-ReLoaded --langcheck lang\\de.ini\nEmuLoader-ReLoaded --langcheck lang\\de.ini --grab pictures</code>
 <code>--grab</code> also saves a picture of each window with the translation in the folder\n<code>pictures</code>, to look over without opening every window. A text is reported when it doesn't fit\nwhere the English does, or when it's wider than an English text that already doesn't fit.
 =<code>--grab</code>は、翻訳した各ウィンドウの画像を<code>pictures</code>フォルダーに保存するので、\nウィンドウを1つずつ開かずに見渡せます。文字が報告されるのは、英語なら収まる場所に収まらないときか、\nすでに収まっていない英語の文字よりもさらに長いときです。
 File (in the <code>EmuLoaderRL</code> folder)
@@ -1406,6 +1410,8 @@ When there's a newer version, the Update Available window shows what's new in it
 =<b>[[Install Update]]</b>: EmuLoader ReLoadedが新しいバージョンをダウンロードし、完全で破損がないことを確認し (GitHubが示すチェックサムと照合します。ダウンロードは安全なhttpsのアドレスからだけです)、新しいファイルをフォルダーに入れて、新しいバージョンで起動し直します。GitHubのチェックサムがないときは、確認できないことを伝え、続けるかを尋ねます。<b>[[OK]]</b>ならそのままインストールし、<b>[[Cancel]]</b> (既定) なら何も変更しません。設定、ゲームリスト、お気に入りなどのデータはそのままで、プログラムのファイルだけが置き換わります。置き換えたバージョンは、どのバージョンかを書いたメモとともに<code>previous-version</code>フォルダーに残ります (直前の1つだけ)。戻すには、EmuLoader ReLoadedを閉じて、そのファイルをプログラムのフォルダーに上書きコピーします。
 <b>On Linux</b>, Install Update replaces the AppImage file, and the version it replaced is kept in <code>previous-version</code>, in the folder with your settings. A copy you built from the source shows the commands that get and install the new version instead; <b>Copy Commands</b> copies them.
 =<b>Linuxでは</b>、[[Install Update]]がAppImageファイルを置き換え、置き換えられたバージョンは設定のフォルダーの<code>previous-version</code>に残ります。ソースからビルドしたものでは、代わりに新しいバージョンを取得してインストールするコマンドが表示され、<b>[[Copy Commands]]</b>でコピーできます。
+<b>Windows</b>: Qt and the other libraries are now inside <code>EmuLoader-ReLoaded.exe</code>. The first time this version starts after an update, it moves the old DLLs to the <code>previous-version</code> folder.
+=<b>Windows</b>：Qtとその他のライブラリは<code>EmuLoader-ReLoaded.exe</code>の中に入りました。更新後に初めて起動したとき、このバージョンは古いDLLを<code>previous-version</code>フォルダーに移動します。
 <b>Download It Myself</b> opens the release's page in your web browser, with the zip. To update yourself, close EmuLoader ReLoaded, then unzip the new version over the old one.
 =<b>[[Download It Myself]]</b>は、zipのあるリリースのページをウェブブラウザーで開きます。ご自分で更新するには、EmuLoader ReLoadedを閉じて、新しいバージョンを古いものの上に展開します。
 <b>Skip This Version</b>: the weekly check doesn't mention that version again (Check for Updates still does).
@@ -1428,8 +1434,8 @@ Menu Options &gt; MAME/Arcade &gt; Create Arcade Games List after updating MAME,
 =MAMEを更新した後は[[Menu Options]] &gt; [[MAME/Arcade]] &gt; [[Create Arcade Games List]]、ROMを追加した後は[[Reload Arcade ROMs Folders]]を実行します。
 Windows won't start the program
 =Windowsでプログラムが起動しない
-The program isn't signed, so Windows SmartScreen may warn about it. Click More info &gt; Run anyway. Keep the DLLs and the <code>platforms</code>, <code>styles</code> and <code>imageformats</code> folders next to <code>EmuLoader-ReLoaded.exe</code>.
-=プログラムには署名がないため、Windows SmartScreenが警告することがあります。「詳細情報」 &gt; 「実行」をクリックしてください。DLLと<code>platforms</code>、<code>styles</code>、<code>imageformats</code>フォルダーは、<code>EmuLoader-ReLoaded.exe</code>の隣に置いたままにしてください。
+The program isn't signed, so Windows SmartScreen may warn about it. Click More info &gt; Run anyway.
+=プログラムには署名がないため、Windows SmartScreenが警告することがあります。「詳細情報」 &gt; 「実行」をクリックしてください。
 EmuLoader ReLoaded says its settings file couldn't be read
 =設定ファイルを読めないと表示される
 The file is there, but another program had it open at that moment (a backup or sync program, usually). EmuLoader ReLoaded closes without changing anything, so that empty settings are never saved over yours: close the other program, or wait a moment, and start EmuLoader ReLoaded again. The same care is taken with the smaller settings files and the favorites while EmuLoader ReLoaded runs: a file that can't be read is left as it is.

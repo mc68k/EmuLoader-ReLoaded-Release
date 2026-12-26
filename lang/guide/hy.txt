@@ -102,8 +102,8 @@ Checking for updates
 =[[Check for Updates]]
 Troubleshooting
 =Խնդիրների լուծում
-EmuLoader ReLoaded 1.3.3
-=EmuLoader ReLoaded 1.3.3
+EmuLoader ReLoaded 1.4.0
+=EmuLoader ReLoaded 1.4.0
 Build: dev
 =Build: dev
 User guide for EmuLoader ReLoaded, the C++/Qt continuation of EmuLoader, for MAME and HBMAME.
@@ -124,8 +124,8 @@ In this guide, <span class="tag new">New</span> marks something the original doe
 =Այս ուղեցույցում <span class="tag new">Նոր</span> նշանակում է այն, ինչ սկզբնականը չունի, իսկ <span class="tag diff">Տարբեր</span>՝ այն, ինչ այլ կերպ է աշխատում։ Բոլոր տարբերությունները թվարկված են նաև <a href="#differences">Տարբերություններ սկզբնականից</a> բաժնում։
 Everything of the original is ported, except a few features left out on purpose, listed under <a href="#notyet">Left out on purpose</a>.
 =Սկզբնականից փոխադրված է ամեն ինչ, բացի դիտմամբ բաց թողնված մի քանի հնարավորությունից, որոնք թվարկված են <a href="#notyet">Դիտմամբ բաց թողնված</a> բաժնում։
-EmuLoader ReLoaded comes as a zip file (<code>EmuLoader-ReLoaded-1.3.3-windows.zip</code>) and, for those who'd rather not unzip, as a setup program (<code>EmuLoader-ReLoaded-1.3.3-setup.exe</code>). Both hold the same program.
-=EmuLoader ReLoaded-ը տրամադրվում է zip ֆայլով (<code>EmuLoader-ReLoaded-1.3.3-windows.zip</code>), իսկ նրանց համար, ովքեր չեն ուզում արխիվ բացել՝ տեղադրման ծրագրով (<code>EmuLoader-ReLoaded-1.3.3-setup.exe</code>)։ Երկուսում էլ նույն ծրագիրն է։
+EmuLoader ReLoaded comes as a zip file (<code>EmuLoader-ReLoaded-1.4.0-windows.zip</code>) and, for those who'd rather not unzip, as a setup program (<code>EmuLoader-ReLoaded-1.4.0-setup.exe</code>). Both hold the same program.
+=EmuLoader ReLoaded-ը տրամադրվում է zip ֆայլով (<code>EmuLoader-ReLoaded-1.4.0-windows.zip</code>), իսկ նրանց համար, ովքեր չեն ուզում արխիվ բացել՝ տեղադրման ծրագրով (<code>EmuLoader-ReLoaded-1.4.0-setup.exe</code>)։ Երկուսում էլ նույն ծրագիրն է։
 <span class="tag new">New</span> With the setup program
 =<span class="tag new">Նոր</span> Տեղադրման ծրագրով
 Start the setup program. It looks for MAME on your drives and shows the MAME program it found; click <b>Browse...</b> to choose another, or leave the box empty. EmuLoader ReLoaded is set up to use it the first time it starts (unless it brings your settings over from another EmuLoader, which has its own).
@@ -142,8 +142,8 @@ Using your existing EmuLoader folder
 =EmuLoader-ի եղած պանակի օգտագործում
 Make a backup copy of your EmuLoader folder.
 =Ստեղծեք ձեր EmuLoader-ի պանակի պահուստային պատճենը։
-Unzip <code>EmuLoader-ReLoaded-1.3.3-windows.zip</code>. Then either:
-=Բացեք <code>EmuLoader-ReLoaded-1.3.3-windows.zip</code> արխիվը։ Այնուհետև կամ՝
+Unzip <code>EmuLoader-ReLoaded-1.4.0-windows.zip</code>. Then either:
+=Բացեք <code>EmuLoader-ReLoaded-1.4.0-windows.zip</code> արխիվը։ Այնուհետև կամ՝
 copy the <em>contents</em> of its <code>EmuLoader-ReLoaded</code> folder into your EmuLoader folder (nothing of the original is overwritten; the program is <code>EmuLoader-ReLoaded.exe</code>), or
 =դրա <code>EmuLoader-ReLoaded</code> պանակի <em>պարունակությունը</em> պատճենեք ձեր EmuLoader-ի պանակ (սկզբնականից ոչինչ չի վերագրվում. ծրագիրը <code>EmuLoader-ReLoaded.exe</code>-ն է), կամ
 leave it where it is and start it with the data folder as a parameter:
@@ -172,8 +172,8 @@ Put it in a folder where it can stay, for example <code>Applications</code> in y
 =Դրեք այն մի պանակում, որտեղ կարող է մնալ, օրինակ՝ <code>Applications</code> ձեր տնային պանակում։ Աջ սեղմեք դրա վրա, բացեք հատկությունները և թույլատրեք գործարկել որպես ծրագիր։ Ապա կրկնակի սեղմեք դրա վրա։
 At the first start it asks whether to add itself to the applications menu: click <b>OK</b>. Help &gt; <b>Show in the Applications Menu</b> adds it or takes it out later.
 =Առաջին մեկնարկին հարցնում է՝ ավելացնե՞լ ծրագիրը հավելվածների ընտրացանկում. սեղմեք <b>OK</b>։ [[Help]] &gt; <b>[[Show in the Applications Menu]]</b> այն ավելացնում կամ հանում է ավելի ուշ։
-Set up MAME as in <b>Starting fresh</b>, from step 3. The MAME of Ubuntu's own package is <code>/usr/games/mame</code>.
-=Կարգավորեք MAME-ը, ինչպես <b>Նորից սկսել</b> բաժնում, 3-րդ քայլից։ Ubuntu-ի սեփական փաթեթի MAME-ը <code>/usr/games/mame</code> ֆայլն է։
+Set up MAME as in <b>Starting fresh</b>, from step 3. The MAME of Ubuntu's own package is <code>/usr/games/mame</code>. Fedora's (<code>sudo dnf install mame</code>) is <code>/usr/bin/mame</code>; put your ROMs in <code>.local/share/mame/roms</code> in your home folder.
+=Կարգավորեք MAME-ը, ինչպես <b>Նորից սկսել</b> բաժնում, 3-րդ քայլից։ Ubuntu-ի սեփական փաթեթի MAME-ը <code>/usr/games/mame</code> ֆայլն է։ Fedora-ինը (<code>sudo dnf install mame</code>)՝ <code>/usr/bin/mame</code>․ ձեր ROM-երը դրեք ձեր անձնական պանակի <code>.local/share/mame/roms</code> պանակում։
 Your settings, games lists and favorites are in <code>.local/share/EmuLoader-ReLoaded</code> in your home folder. It's a hidden folder: <kbd>Ctrl</kbd>+<kbd>H</kbd> shows it in Ubuntu's file manager.
 =Ձեր կարգավորումները, խաղացանկերը և ընտրյալները <code>.local/share/EmuLoader-ReLoaded</code> պանակում են՝ ձեր տնային պանակում։ Դա թաքնված պանակ է. <kbd>Ctrl</kbd>+<kbd>H</kbd> ցույց է տալիս այն Ubuntu-ի ֆայլերի կառավարիչում։
 The main window with Ms. Pac-Man selected.
@@ -1048,10 +1048,12 @@ The splash screen is the original's status window: the EmuLoader artwork with th
 =<b>[[Customize Splash Screen]]</b> ([[Menu Options]])՝ մեկնարկի էկրանը ցույց է տալիս օրինակի տեքստերով, կողքին՝ դրա կարգավորումները՝
 Settings &gt; Splash Screen.
 =[[Settings]] &gt; [[Splash Screen]]։
-<b>Logo Image Settings</b>: Alternate Logo (<code>logo2.png</code>, the "Night Mode Edition" artwork), Alternate Text Layout (the title beside the timer, the progress bar above it), and Ultra Size, which makes the splash screen half as big again. On a high-resolution screen the sharper 4K artwork is used by itself.
-=<b>[[Logo Image Settings]]</b>՝ «[[Alternate Logo]]» (<code>logo2.png</code>, «Night Mode Edition» պատկերը), «[[Alternate Text Layout]]» (վերնագիրը ժամաչափի կողքին, ընթացքի գոտին դրա վերևում) և «[[Ultra Size (1.5x)]]», որը մեկնարկի էկրանը մեծացնում է մեկուկես անգամ։ Բարձր լուծաչափով էկրանին ինքնաբերաբար օգտագործվում է ավելի հստակ 4K պատկերը։
+<b>Logo Image Settings</b>: Picture (Neon Sign, Original or Night Mode Edition), Alternate Text Layout (the title beside the timer, the progress bar above it), and Ultra Size, which makes the splash screen half as big again. On a high-resolution screen the sharper 4K artwork is used by itself. Choosing Original or Night Mode Edition also turns the Neon Sign effect off.
+=<b>[[Logo Image Settings]]</b>՝ «[[Picture]]» ([[Neon Sign]], [[Original]], [[Night Mode Edition]]), «[[Alternate Text Layout]]» (վերնագիրը ժամաչափի կողքին, ընթացքի գոտին դրա վերևում) և «[[Ultra Size (1.5x)]]», որը մեկնարկի էկրանը մեծացնում է մեկուկես անգամ։ Բարձր լուծաչափով էկրանին ինքնաբերաբար օգտագործվում է ավելի հստակ 4K պատկերը։ [[Original]] կամ [[Night Mode Edition]] ընտրելիս [[Neon Sign]] էֆեկտը նույնպես անջատվում է։
 <b>Startup Effect</b> <span class="tag new">New</span>: an arcade effect played while EmuLoader ReLoaded starts:
 =<b>[[Startup Effect]]</b> <span class="tag new">Նոր</span>՝ արկադային էֆեկտ, որը ցուցադրվում է EmuLoader ReLoaded-ի մեկնարկի ընթացքում՝
+<b>Neon Sign</b>: the sign lights up piece by piece, and the tribute to Ciro comes on last;
+=<b>[[Neon Sign]]</b>՝ ցուցանակը վառվում է մաս առ մաս, իսկ վերջում լուսավորվում է Ciro-ին նվիրված մակագրությունը.
 <b>Vector Grid</b>: a neon grid scrolls toward you, and the splash screen rises above it and fills the window;
 =<b>[[Vector Grid]]</b>՝ նեոնային ցանցը սլանում է դեպի ձեզ, իսկ մեկնարկի էկրանը բարձրանում է դրա վրա և լցնում պատուհանը.
 <b>Marquee Light-Up</b>: the artwork stutters on like a fluorescent marquee, then glows;
@@ -1064,8 +1066,8 @@ Settings &gt; Splash Screen.
 =<b>[[High Scores]]</b>՝ արկադային ռեկորդների աղյուսակը գրվում է տառ առ տառ։ Առաջին գրառումը CAC, 19742021-ն է՝ Ciro Alfredo Consentino, 1974–2021, EmuLoader-ի ստեղծողը.
 <b>Signal Glitch</b>: the picture comes in torn and out of sync, then snaps clean.
 =<b>[[Signal Glitch]]</b>՝ պատկերը հայտնվում է պատառոտված և շեղված, ապա հանկարծ մաքրվում։
-<b>Random</b> plays a different one each time (never the same twice in a row); <b>None</b> plays none. <b>Insert Coin</b> adds a blinking INSERT COIN after the effect, with any choice, Random and None included. <b>Preview</b> plays it in the window. The effect plays while the games list is read; after it, the splash screen stays about a second more, so you can see it. At startup, a click or a key skips the effect, and another one closes the splash screen.
-=<b>[[Random]]</b>՝ ամեն անգամ ցույց է տալիս այլը (երբեք երկու անգամ անընդմեջ նույնը). <b>[[None]]</b>՝ ոչ մեկը։ <b>[[Insert Coin]]</b>՝ էֆեկտից հետո ավելացնում է թարթող INSERT COIN՝ ցանկացած ընտրության դեպքում։ <b>[[Preview]]</b>՝ ցույց է տալիս պատուհանում։ Էֆեկտը ցուցադրվում է խաղերի ցանկի կարդացվելու ընթացքում. դրանից հետո մեկնարկի էկրանը մնում է ևս մոտ մեկ վայրկյան, որ տեսնեք։ Մեկնարկին սեղմումը կամ ստեղնը բաց է թողնում էֆեկտը, իսկ ևս մեկը փակում է մեկնարկի էկրանը։
+<b>Random</b> plays a different one each time (never the same twice in a row); <b>None</b> plays none. <b>Insert Coin</b> adds a blinking INSERT COIN after the effect, with any choice, Random and None included. <b>Preview</b> plays it in the window. The effect plays while the games list is read; after it, the splash screen stays about a second more, so you can see it. At startup, a click or a key skips the effect, and another one closes the splash screen. <b>Only at the first start of the day</b> plays the effect once a day, and is on by default for the Neon Sign.
+=<b>[[Random]]</b>՝ ամեն անգամ ցույց է տալիս այլը (երբեք երկու անգամ անընդմեջ նույնը). <b>[[None]]</b>՝ ոչ մեկը։ <b>[[Insert Coin]]</b>՝ էֆեկտից հետո ավելացնում է թարթող INSERT COIN՝ ցանկացած ընտրության դեպքում։ <b>[[Preview]]</b>՝ ցույց է տալիս պատուհանում։ Էֆեկտը ցուցադրվում է խաղերի ցանկի կարդացվելու ընթացքում. դրանից հետո մեկնարկի էկրանը մնում է ևս մոտ մեկ վայրկյան, որ տեսնեք։ Մեկնարկին սեղմումը կամ ստեղնը բաց է թողնում էֆեկտը, իսկ ևս մեկը փակում է մեկնարկի էկրանը։ <b>[[Only at the first start of the day]]</b> ընտրանքը էֆեկտը ցույց է տալիս օրական մեկ անգամ․ «[[Neon Sign]]» էֆեկտի համար այն լռելյայն միացված է։
 <b>Text Font Colors</b>: the color of the title, message, timer, count ("Software") and version, their shadows (one color for all, or one each) and the shadows' distance.
 =<b>[[Text Font Colors]]</b>՝ վերնագրի, հաղորդագրության, ժամաչափի, հաշվիչի («[[Software]]») և տարբերակի գույները, դրանց ստվերները (մեկ գույն բոլորի համար կամ մեկական) և ստվերների հեռավորությունը։
 <b>Version X / Y</b>: where the version is. You can also drag it on the picture. <span class="tag diff">Different</span> It's at the top right by default (640, 20), clear of both pictures' artwork, and a little larger than in the original. The original's default place (under the logo, where it overlaps the alternate picture) is moved there too; a place you chose yourself is kept. Default &gt; Version puts it back.
@@ -1076,8 +1078,8 @@ Settings &gt; Splash Screen.
 =<b>[[Progress Bar]]</b>՝ սկզբնականի գունային սխեմաները ([[Desert]], [[Grass]], [[Silver]]...) կամ հարմարեցված գույներ։ «[[Copy Current Colors To Custom]]»-ը ձերն սկսում է ցուցադրված սխեմայից։
 <b>Default</b>: Colors, Version and Progress put those back as they were.
 =<b>[[Default]]</b>՝ «[[Colors]]»-ը, «[[Version]]»-ը և «[[Progress]]»-ը վերադարձնում են համապատասխանն իր սկզբնական վիճակին։
-OK saves them in <code>ini_files\\splash.ini</code> [Splash], with the original's keys (the original's <code>splash.ini</code> is copied the first time), plus <code>Effect</code> and <code>InsertCoin</code>. The arcade lettering is <a href="https://fonts.google.com/specimen/Press+Start+2P">Press Start 2P</a> by CodeMan38 (zone38.net), built into the program; its license (SIL Open Font License) is in <code>licenses\\PressStart2P-OFL.txt</code>. The timer and count use Consolas, as the original does where Windows has no Terminal font.
-=«[[OK]]»-ը դրանք պահում է <code>ini_files\\splash.ini</code> [Splash]-ում՝ սկզբնականի բանալիներով (սկզբնականի <code>splash.ini</code>-ն պատճենվում է առաջին անգամ), գումարած <code>Effect</code>-ը և <code>InsertCoin</code>-ը։ Արկադային տառերը <a href="https://fonts.google.com/specimen/Press+Start+2P">Press Start 2P</a>-ն են՝ CodeMan38-ի (zone38.net), ներկառուցված ծրագրում. արտոնագիրը (SIL Open Font License) <code>licenses\\PressStart2P-OFL.txt</code> ֆայլում է։ Ժամաչափն ու հաշվիչն օգտագործում են Consolas, ինչպես սկզբնականը, երբ Windows-ը Terminal տառատեսակ չունի։
+OK saves them in <code>ini_files\\splash.ini</code> [Splash], with the original's keys (the original's <code>splash.ini</code> is copied the first time), plus <code>Picture</code>, <code>Effect</code>, <code>EffectOncePerDay</code> and <code>InsertCoin</code>. The arcade lettering is <a href="https://fonts.google.com/specimen/Press+Start+2P">Press Start 2P</a> by CodeMan38 (zone38.net), built into the program; its license (SIL Open Font License) is in <code>licenses\\PressStart2P-OFL.txt</code>. The timer and count use Consolas, as the original does where Windows has no Terminal font.
+=«[[OK]]»-ը դրանք պահում է <code>ini_files\\splash.ini</code> [Splash]-ում՝ սկզբնականի բանալիներով (սկզբնականի <code>splash.ini</code>-ն պատճենվում է առաջին անգամ), գումարած <code>Picture</code>, <code>Effect</code>, <code>EffectOncePerDay</code>-ը և <code>InsertCoin</code>-ը։ Արկադային տառերը <a href="https://fonts.google.com/specimen/Press+Start+2P">Press Start 2P</a>-ն են՝ CodeMan38-ի (zone38.net), ներկառուցված ծրագրում. արտոնագիրը (SIL Open Font License) <code>licenses\\PressStart2P-OFL.txt</code> ֆայլում է։ Ժամաչափն ու հաշվիչն օգտագործում են Consolas, ինչպես սկզբնականը, երբ Windows-ը Terminal տառատեսակ չունի։
 <span class="tag new">New</span> Every text in EmuLoader ReLoaded's windows, menus, messages and tooltips can be translated with a language file, a plain text file in the <code>lang</code> folder next to the program (or in the data folder's <code>lang</code> folder).
 =<span class="tag new">Նոր</span> EmuLoader ReLoaded-ի պատուհանների, մենյուների, հաղորդագրությունների և հուշումների բոլոր տեքստերը կարելի է թարգմանել լեզվի ֆայլով՝ սովորական տեքստային ֆայլով ծրագրի կողքի <code>lang</code> պանակում (կամ տվյալների պանակի <code>lang</code> պանակում)։
 <b>Choosing it</b>: a clean install asks which language to use when there's more than English, with the Windows display language already selected when there's a file for it. Change it later in Settings &gt; General &gt; Language; the new language is used from the next start.
@@ -1130,10 +1132,12 @@ Most windows grow to fit their texts, so a translation longer than the English (
 =<b>Կոճակները, ցանկի կետերն ու խմբերի վերնագրերը պահպանում են իրենց չափը։</b> Այնտեղ կարճ բառերն ամենակարևորն են («[[Select]]», «[[Reset]]», «[[Default]]»)։ <code>\\n</code>-ը անվանումը կամ վանդակը բաժանում է երկու տողի, որտեղ ներքևում տեղ կա։
 Checking a translation
 =Թարգմանության ստուգում
-<b>Checking a translation</b>: <code>langcheck.exe</code>, next to <code>EmuLoader-ReLoaded.exe</code>, builds the windows whose texts keep a fixed place (the main window, its picture selectors and MAME Settings) in English and with the translation, and lists each text that is too long (the other windows grow to fit their texts), with the pixels it needs and has. Run it from a command prompt in the EmuLoader ReLoaded folder:
-=<b>Թարգմանության ստուգում</b>՝ <code>langcheck.exe</code>-ն, <code>EmuLoader-ReLoaded.exe</code>-ի կողքին, կառուցում է այն պատուհանները, որոնց տեքստերը հաստատուն տեղ ունեն (հիմնական պատուհանը, դրա պատկերների ընտրիչներն ու MAME-ի կարգավորումները)՝ անգլերենով և թարգմանությամբ, և թվարկում է ամեն չափազանց երկար տեքստ (մյուս պատուհանները մեծանում են տեքստերի չափով)՝ պահանջվող և եղած պիքսելներով։ Գործարկեք այն հրամանի տողից՝ EmuLoader ReLoaded-ի պանակում՝
-<code>langcheck lang\\de.ini\nlangcheck lang\\de.ini --grab pictures</code>
-=<code>langcheck lang\\de.ini\nlangcheck lang\\de.ini --grab pictures</code>
+The easy way: <b>Help &gt; Check a Language File...</b> Choose the file and click <b>Check</b>.
+=Հեշտ ձևը՝ <b>[[Help]] &gt; [[Check a Language File...]]</b>։ Ընտրեք ֆայլը և սեղմեք <b>[[Check a Language File|Check]]</b>։
+<b>Checking a translation</b>: <code>EmuLoader-ReLoaded.exe --langcheck</code> builds the windows whose texts keep a fixed place (the main window, its picture selectors and MAME Settings) in English and with the translation, and lists each text that is too long (the other windows grow to fit their texts), with the pixels it needs and has. Run it from a command prompt in the EmuLoader ReLoaded folder:
+=<b>Թարգմանության ստուգում</b>՝ <code>EmuLoader-ReLoaded.exe --langcheck</code>-ը կառուցում է այն պատուհանները, որոնց տեքստերը հաստատուն տեղ ունեն (հիմնական պատուհանը, դրա պատկերների ընտրիչներն ու MAME-ի կարգավորումները)՝ անգլերենով և թարգմանությամբ, և թվարկում է ամեն չափազանց երկար տեքստ (մյուս պատուհանները մեծանում են տեքստերի չափով)՝ պահանջվող և եղած պիքսելներով։ Գործարկեք այն հրամանի տողից՝ EmuLoader ReLoaded-ի պանակում՝
+<code>EmuLoader-ReLoaded --langcheck lang\\de.ini\nEmuLoader-ReLoaded --langcheck lang\\de.ini --grab pictures</code>
+=<code>EmuLoader-ReLoaded --langcheck lang\\de.ini\nEmuLoader-ReLoaded --langcheck lang\\de.ini --grab pictures</code>
 <code>--grab</code> also saves a picture of each window with the translation in the folder\n<code>pictures</code>, to look over without opening every window. A text is reported when it doesn't fit\nwhere the English does, or when it's wider than an English text that already doesn't fit.
 =<code>--grab</code>-ը նաև պահում է ամեն պատուհանի պատկերը թարգմանությամբ <code>pictures</code> պանակում,\nոր դիտեք առանց ամեն պատուհանը բացելու։ Տեքստը նշվում է, երբ չի տեղավորվում այնտեղ, որտեղ անգլերենը տեղավորվում է,\nկամ երբ ավելի լայն է, քան անգլերեն տեքստը, որն արդեն իսկ չի տեղավորվում։
 File (in the <code>EmuLoaderRL</code> folder)
@@ -1406,6 +1410,8 @@ When there's a newer version, the Update Available window shows what's new in it
 =<b>[[Install Update]]</b>՝ EmuLoader ReLoaded-ը ներբեռնում է նոր տարբերակը, ստուգում, որ լրիվ է և անվնաս (GitHub-ի տված ստուգիչ գումարով. ներբեռնում է միայն ապահով https հասցեից), նոր ֆայլերը դնում իր պանակում և վերամեկնարկում նոր տարբերակով։ Եթե GitHub-ը ստուգիչ գումար չի տալիս, EmuLoader ReLoaded-ն ասում է, որ չի կարող ստուգել ներբեռնվածը, և հարցնում է մինչև շարունակելը. <b>[[OK]]</b>-ն այնուամենայնիվ տեղադրում է, <b>[[Cancel]]</b>-ը (կանխադրվածը) ոչինչ չի փոխում։ Ձեր կարգավորումները, խաղերի ցանկերը, ընտրյալներն ու մնացած տվյալները մնում են անփոփոխ. փոխարինվում են միայն ծրագրի ֆայլերը։ Փոխարինված տարբերակը պահվում է <code>previous-version</code> պանակում (միայն վերջինը)՝ նշումով, թե որ տարբերակն է. վերադառնալու համար փակեք EmuLoader ReLoaded-ը և այդ ֆայլերը պատճենեք ծրագրի պանակի ֆայլերի վրա։
 <b>On Linux</b>, Install Update replaces the AppImage file, and the version it replaced is kept in <code>previous-version</code>, in the folder with your settings. A copy you built from the source shows the commands that get and install the new version instead; <b>Copy Commands</b> copies them.
 =<b>Linux-ում</b> [[Install Update]] հրամանը փոխարինում է AppImage ֆայլը, իսկ փոխարինված տարբերակը պահվում է <code>previous-version</code> պանակում՝ ձեր կարգավորումների պանակում։ Սկզբնական կոդից կառուցված պատճենը փոխարենը ցույց է տալիս նոր տարբերակը ստացող և տեղադրող հրամանները. <b>[[Copy Commands]]</b> պատճենում է դրանք։
+<b>Windows</b>: Qt and the other libraries are now inside <code>EmuLoader-ReLoaded.exe</code>. The first time this version starts after an update, it moves the old DLLs to the <code>previous-version</code> folder.
+=<b>Windows</b>: Qt-ն և մյուս գրադարաններն այժմ <code>EmuLoader-ReLoaded.exe</code> ֆայլի ներսում են։ Թարմացումից հետո առաջին գործարկման ժամանակ այս տարբերակը հին DLL ֆայլերը տեղափոխում է <code>previous-version</code> պանակ։
 <b>Download It Myself</b> opens the release's page in your web browser, with the zip. To update yourself, close EmuLoader ReLoaded, then unzip the new version over the old one.
 =<b>[[Download It Myself]]</b>՝ ձեր դիտարկիչում բացում է թողարկման էջը՝ zip-ով։ Ինքներդ թարմացնելու համար փակեք EmuLoader ReLoaded-ը, ապա նոր տարբերակը բացեք հնի վրա։
 <b>Skip This Version</b>: the weekly check doesn't mention that version again (Check for Updates still does).
@@ -1428,8 +1434,8 @@ Menu Options &gt; MAME/Arcade &gt; Create Arcade Games List after updating MAME,
 =MAME-ը թարմացնելուց հետո՝ [[Menu Options]] &gt; [[MAME/Arcade]] &gt; [[Create Arcade Games List]], իսկ ROM-եր ավելացնելուց հետո՝ [[Reload Arcade ROMs Folders]]։
 Windows won't start the program
 =Windows-ը չի մեկնարկում ծրագիրը
-The program isn't signed, so Windows SmartScreen may warn about it. Click More info &gt; Run anyway. Keep the DLLs and the <code>platforms</code>, <code>styles</code> and <code>imageformats</code> folders next to <code>EmuLoader-ReLoaded.exe</code>.
-=Ծրագիրն ստորագրված չէ, ուստի Windows SmartScreen-ը կարող է զգուշացնել։ Սեղմեք «More info» &gt; «Run anyway»։ DLL ֆայլերն ու <code>platforms</code>, <code>styles</code> և <code>imageformats</code> պանակները պահեք <code>EmuLoader-ReLoaded.exe</code>-ի կողքին։
+The program isn't signed, so Windows SmartScreen may warn about it. Click More info &gt; Run anyway.
+=Ծրագիրն ստորագրված չէ, ուստի Windows SmartScreen-ը կարող է զգուշացնել։ Սեղմեք «More info» &gt; «Run anyway»։
 EmuLoader ReLoaded says its settings file couldn't be read
 =EmuLoader ReLoaded-ն ասում է, որ կարգավորումների ֆայլը հնարավոր չեղավ կարդալ
 The file is there, but another program had it open at that moment (a backup or sync program, usually). EmuLoader ReLoaded closes without changing anything, so that empty settings are never saved over yours: close the other program, or wait a moment, and start EmuLoader ReLoaded again. The same care is taken with the smaller settings files and the favorites while EmuLoader ReLoaded runs: a file that can't be read is left as it is.

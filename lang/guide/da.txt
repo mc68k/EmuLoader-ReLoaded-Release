@@ -102,8 +102,8 @@ Checking for updates
 =[[Check for Updates]]
 Troubleshooting
 =Fejlfinding
-EmuLoader ReLoaded 1.3.3
-=EmuLoader ReLoaded 1.3.3
+EmuLoader ReLoaded 1.4.0
+=EmuLoader ReLoaded 1.4.0
 Build: dev
 =Build: dev
 User guide for EmuLoader ReLoaded, the C++/Qt continuation of EmuLoader, for MAME and HBMAME.
@@ -124,8 +124,8 @@ In this guide, <span class="tag new">New</span> marks something the original doe
 =I denne vejledning markerer <span class="tag new">Nyt</span> noget, som originalen ikke har, og <span class="tag diff">Anderledes</span> noget, der fungerer på en anden måde. Alle forskelle er også samlet i <a href="#differences">Forskelle fra originalen</a>.
 Everything of the original is ported, except a few features left out on purpose, listed under <a href="#notyet">Left out on purpose</a>.
 =Alt fra originalen er overført bortset fra nogle få funktioner, der er udeladt med vilje; de står under <a href="#notyet">Udeladt med vilje</a>.
-EmuLoader ReLoaded comes as a zip file (<code>EmuLoader-ReLoaded-1.3.3-windows.zip</code>) and, for those who'd rather not unzip, as a setup program (<code>EmuLoader-ReLoaded-1.3.3-setup.exe</code>). Both hold the same program.
-=EmuLoader ReLoaded fås som zip-fil (<code>EmuLoader-ReLoaded-1.3.3-windows.zip</code>) og, for dem, der helst vil være fri for at pakke ud, som installationsprogram (<code>EmuLoader-ReLoaded-1.3.3-setup.exe</code>). Begge indeholder samme program.
+EmuLoader ReLoaded comes as a zip file (<code>EmuLoader-ReLoaded-1.4.0-windows.zip</code>) and, for those who'd rather not unzip, as a setup program (<code>EmuLoader-ReLoaded-1.4.0-setup.exe</code>). Both hold the same program.
+=EmuLoader ReLoaded fås som zip-fil (<code>EmuLoader-ReLoaded-1.4.0-windows.zip</code>) og, for dem, der helst vil være fri for at pakke ud, som installationsprogram (<code>EmuLoader-ReLoaded-1.4.0-setup.exe</code>). Begge indeholder samme program.
 <span class="tag new">New</span> With the setup program
 =<span class="tag new">Nyt</span> Med installationsprogrammet
 Start the setup program. It looks for MAME on your drives and shows the MAME program it found; click <b>Browse...</b> to choose another, or leave the box empty. EmuLoader ReLoaded is set up to use it the first time it starts (unless it brings your settings over from another EmuLoader, which has its own).
@@ -142,8 +142,8 @@ Using your existing EmuLoader folder
 =Brug din eksisterende EmuLoader-mappe
 Make a backup copy of your EmuLoader folder.
 =Tag en sikkerhedskopi af din EmuLoader-mappe.
-Unzip <code>EmuLoader-ReLoaded-1.3.3-windows.zip</code>. Then either:
-=Pak <code>EmuLoader-ReLoaded-1.3.3-windows.zip</code> ud. Derefter kan du enten:
+Unzip <code>EmuLoader-ReLoaded-1.4.0-windows.zip</code>. Then either:
+=Pak <code>EmuLoader-ReLoaded-1.4.0-windows.zip</code> ud. Derefter kan du enten:
 copy the <em>contents</em> of its <code>EmuLoader-ReLoaded</code> folder into your EmuLoader folder (nothing of the original is overwritten; the program is <code>EmuLoader-ReLoaded.exe</code>), or
 =kopiere <em>indholdet</em> af dens mappe <code>EmuLoader-ReLoaded</code> til din EmuLoader-mappe (intet fra originalen overskrives; programmet hedder <code>EmuLoader-ReLoaded.exe</code>), eller
 leave it where it is and start it with the data folder as a parameter:
@@ -172,8 +172,8 @@ Put it in a folder where it can stay, for example <code>Applications</code> in y
 =Læg den i en mappe, hvor den kan blive, for eksempel <code>Applications</code> i din hjemmemappe. Højreklik på den, åbn dens egenskaber, og tillad, at den køres som et program. Dobbeltklik derefter på den.
 At the first start it asks whether to add itself to the applications menu: click <b>OK</b>. Help &gt; <b>Show in the Applications Menu</b> adds it or takes it out later.
 =Ved første start spørger den, om den skal føjes til programmenuen: klik på <b>OK</b>. [[Help]] &gt; <b>[[Show in the Applications Menu]]</b> tilføjer eller fjerner den senere.
-Set up MAME as in <b>Starting fresh</b>, from step 3. The MAME of Ubuntu's own package is <code>/usr/games/mame</code>.
-=Sæt MAME op som i <b>Begynd forfra</b>, fra trin 3. MAME fra Ubuntus egen pakke er <code>/usr/games/mame</code>.
+Set up MAME as in <b>Starting fresh</b>, from step 3. The MAME of Ubuntu's own package is <code>/usr/games/mame</code>. Fedora's (<code>sudo dnf install mame</code>) is <code>/usr/bin/mame</code>; put your ROMs in <code>.local/share/mame/roms</code> in your home folder.
+=Sæt MAME op som i <b>Begynd forfra</b>, fra trin 3. MAME fra Ubuntus egen pakke er <code>/usr/games/mame</code>. Fedoras (<code>sudo dnf install mame</code>) er <code>/usr/bin/mame</code>; læg dine ROM'er i <code>.local/share/mame/roms</code> i din hjemmemappe.
 Your settings, games lists and favorites are in <code>.local/share/EmuLoader-ReLoaded</code> in your home folder. It's a hidden folder: <kbd>Ctrl</kbd>+<kbd>H</kbd> shows it in Ubuntu's file manager.
 =Dine indstillinger, spillelister og favoritter er i <code>.local/share/EmuLoader-ReLoaded</code> i din hjemmemappe. Det er en skjult mappe: <kbd>Ctrl</kbd>+<kbd>H</kbd> viser den i Ubuntus filhåndtering.
 The main window with Ms. Pac-Man selected.
@@ -1048,10 +1048,12 @@ The splash screen is the original's status window: the EmuLoader artwork with th
 =<b>[[Customize Splash Screen]]</b> ([[Menu Options]]) viser opstartsskærmen med eksempeltekster og dens indstillinger ved siden af:
 Settings &gt; Splash Screen.
 =[[Settings]] &gt; [[Splash Screen]].
-<b>Logo Image Settings</b>: Alternate Logo (<code>logo2.png</code>, the "Night Mode Edition" artwork), Alternate Text Layout (the title beside the timer, the progress bar above it), and Ultra Size, which makes the splash screen half as big again. On a high-resolution screen the sharper 4K artwork is used by itself.
-=<b>[[Logo Image Settings]]</b>: „[[Alternate Logo]]“ (<code>logo2.png</code>, kunstværket „Night Mode Edition“), „[[Alternate Text Layout]]“ (titlen ved siden af uret, statusbjælken over) og „[[Ultra Size (1.5x)]]“, som gør opstartsskærmen halvanden gang så stor. På en skærm med høj opløsning bruges det skarpere 4K-kunstværk af sig selv.
+<b>Logo Image Settings</b>: Picture (Neon Sign, Original or Night Mode Edition), Alternate Text Layout (the title beside the timer, the progress bar above it), and Ultra Size, which makes the splash screen half as big again. On a high-resolution screen the sharper 4K artwork is used by itself. Choosing Original or Night Mode Edition also turns the Neon Sign effect off.
+=<b>[[Logo Image Settings]]</b>: „[[Picture]]“ ([[Neon Sign]], [[Original]], [[Night Mode Edition]]), „[[Alternate Text Layout]]“ (titlen ved siden af uret, statusbjælken over) og „[[Ultra Size (1.5x)]]“, som gør opstartsskærmen halvanden gang så stor. På en skærm med høj opløsning bruges det skarpere 4K-kunstværk af sig selv. Når du vælger [[Original]] eller [[Night Mode Edition]], slås effekten [[Neon Sign]] også fra.
 <b>Startup Effect</b> <span class="tag new">New</span>: an arcade effect played while EmuLoader ReLoaded starts:
 =<b>[[Startup Effect]]</b> <span class="tag new">Nyt</span>: en arkadeeffekt, der vises, mens EmuLoader ReLoaded starter:
+<b>Neon Sign</b>: the sign lights up piece by piece, and the tribute to Ciro comes on last;
+=<b>[[Neon Sign]]</b>: skiltet tændes stykke for stykke, og hyldesten til Ciro lyser op til sidst;
 <b>Vector Grid</b>: a neon grid scrolls toward you, and the splash screen rises above it and fills the window;
 =<b>[[Vector Grid]]</b>: et neongitter ruller mod dig, og opstartsskærmen stiger op over det og fylder vinduet;
 <b>Marquee Light-Up</b>: the artwork stutters on like a fluorescent marquee, then glows;
@@ -1064,8 +1066,8 @@ Settings &gt; Splash Screen.
 =<b>[[High Scores]]</b>: en arkadetabel med topscorer skrives bogstav for bogstav. Øverst står CAC, 19742021: Ciro Alfredo Consentino, 1974–2021, som skabte EmuLoader;
 <b>Signal Glitch</b>: the picture comes in torn and out of sync, then snaps clean.
 =<b>[[Signal Glitch]]</b>: billedet kommer ind flået og ude af synkronisering og falder så på plads.
-<b>Random</b> plays a different one each time (never the same twice in a row); <b>None</b> plays none. <b>Insert Coin</b> adds a blinking INSERT COIN after the effect, with any choice, Random and None included. <b>Preview</b> plays it in the window. The effect plays while the games list is read; after it, the splash screen stays about a second more, so you can see it. At startup, a click or a key skips the effect, and another one closes the splash screen.
-=<b>[[Random]]</b> viser en ny hver gang (aldrig den samme to gange i træk); <b>[[None]]</b> viser ingen. <b>[[Insert Coin]]</b> tilføjer et blinkende INSERT COIN efter effekten uanset valget. <b>[[Preview]]</b> viser den i vinduet. Effekten vises, mens spillisten læses; bagefter bliver opstartsskærmen omkring et sekund mere, så du kan se den. Under starten springer et klik eller en tast effekten over, og et mere lukker opstartsskærmen.
+<b>Random</b> plays a different one each time (never the same twice in a row); <b>None</b> plays none. <b>Insert Coin</b> adds a blinking INSERT COIN after the effect, with any choice, Random and None included. <b>Preview</b> plays it in the window. The effect plays while the games list is read; after it, the splash screen stays about a second more, so you can see it. At startup, a click or a key skips the effect, and another one closes the splash screen. <b>Only at the first start of the day</b> plays the effect once a day, and is on by default for the Neon Sign.
+=<b>[[Random]]</b> viser en ny hver gang (aldrig den samme to gange i træk); <b>[[None]]</b> viser ingen. <b>[[Insert Coin]]</b> tilføjer et blinkende INSERT COIN efter effekten uanset valget. <b>[[Preview]]</b> viser den i vinduet. Effekten vises, mens spillisten læses; bagefter bliver opstartsskærmen omkring et sekund mere, så du kan se den. Under starten springer et klik eller en tast effekten over, og et mere lukker opstartsskærmen. <b>[[Only at the first start of the day]]</b> afspiller effekten én gang om dagen; for "[[Neon Sign]]" er det slået til som standard.
 <b>Text Font Colors</b>: the color of the title, message, timer, count ("Software") and version, their shadows (one color for all, or one each) and the shadows' distance.
 =<b>[[Text Font Colors]]</b>: farven på titlen, meddelelsen, uret, tælleren („[[Software]]“) og versionen, deres skygger (én farve til alle eller hver sin) og skyggernes afstand.
 <b>Version X / Y</b>: where the version is. You can also drag it on the picture. <span class="tag diff">Different</span> It's at the top right by default (640, 20), clear of both pictures' artwork, and a little larger than in the original. The original's default place (under the logo, where it overlaps the alternate picture) is moved there too; a place you chose yourself is kept. Default &gt; Version puts it back.
@@ -1076,8 +1078,8 @@ Settings &gt; Splash Screen.
 =<b>[[Progress Bar]]</b>: originalens farveskemaer ([[Desert]], [[Grass]], [[Silver]]...) eller brugerdefinerede farver. „[[Copy Current Colors To Custom]]“ begynder dit eget ud fra det viste skema.
 <b>Default</b>: Colors, Version and Progress put those back as they were.
 =<b>[[Default]]</b>: „[[Colors]]“, „[[Version]]“ og „[[Progress]]“ stiller dem tilbage, som de var.
-OK saves them in <code>ini_files\\splash.ini</code> [Splash], with the original's keys (the original's <code>splash.ini</code> is copied the first time), plus <code>Effect</code> and <code>InsertCoin</code>. The arcade lettering is <a href="https://fonts.google.com/specimen/Press+Start+2P">Press Start 2P</a> by CodeMan38 (zone38.net), built into the program; its license (SIL Open Font License) is in <code>licenses\\PressStart2P-OFL.txt</code>. The timer and count use Consolas, as the original does where Windows has no Terminal font.
-=„[[OK]]“ gemmer dem i <code>ini_files\\splash.ini</code> [Splash] med originalens nøgler (originalens <code>splash.ini</code> kopieres første gang) plus <code>Effect</code> og <code>InsertCoin</code>. Arkadeskriften er <a href="https://fonts.google.com/specimen/Press+Start+2P">Press Start 2P</a> af CodeMan38 (zone38.net), indbygget i programmet; dens licens (SIL Open Font License) er i <code>licenses\\PressStart2P-OFL.txt</code>. Uret og tælleren bruger Consolas, som originalen gør, hvor Windows ikke har skrifttypen Terminal.
+OK saves them in <code>ini_files\\splash.ini</code> [Splash], with the original's keys (the original's <code>splash.ini</code> is copied the first time), plus <code>Picture</code>, <code>Effect</code>, <code>EffectOncePerDay</code> and <code>InsertCoin</code>. The arcade lettering is <a href="https://fonts.google.com/specimen/Press+Start+2P">Press Start 2P</a> by CodeMan38 (zone38.net), built into the program; its license (SIL Open Font License) is in <code>licenses\\PressStart2P-OFL.txt</code>. The timer and count use Consolas, as the original does where Windows has no Terminal font.
+=„[[OK]]“ gemmer dem i <code>ini_files\\splash.ini</code> [Splash] med originalens nøgler (originalens <code>splash.ini</code> kopieres første gang) plus <code>Picture</code>, <code>Effect</code>, <code>EffectOncePerDay</code> og <code>InsertCoin</code>. Arkadeskriften er <a href="https://fonts.google.com/specimen/Press+Start+2P">Press Start 2P</a> af CodeMan38 (zone38.net), indbygget i programmet; dens licens (SIL Open Font License) er i <code>licenses\\PressStart2P-OFL.txt</code>. Uret og tælleren bruger Consolas, som originalen gør, hvor Windows ikke har skrifttypen Terminal.
 <span class="tag new">New</span> Every text in EmuLoader ReLoaded's windows, menus, messages and tooltips can be translated with a language file, a plain text file in the <code>lang</code> folder next to the program (or in the data folder's <code>lang</code> folder).
 =<span class="tag new">Nyt</span> Alle tekster i EmuLoader ReLoadeds vinduer, menuer, meddelelser og værktøjstip kan oversættes med en sprogfil, en almindelig tekstfil i mappen <code>lang</code> ved siden af programmet (eller i datamappens mappe <code>lang</code>).
 <b>Choosing it</b>: a clean install asks which language to use when there's more than English, with the Windows display language already selected when there's a file for it. Change it later in Settings &gt; General &gt; Language; the new language is used from the next start.
@@ -1130,10 +1132,12 @@ Most windows grow to fit their texts, so a translation longer than the English (
 =<b>Knapper, listepunkter og gruppetitler beholder deres størrelse.</b> Der betyder korte ord mest („[[Select]]“, „[[Reset]]“, „[[Default]]“). Et <code>\\n</code> deler en etiket eller et afkrydsningsfelt over to linjer, hvor der er plads under den.
 Checking a translation
 =Kontrollér en oversættelse
-<b>Checking a translation</b>: <code>langcheck.exe</code>, next to <code>EmuLoader-ReLoaded.exe</code>, builds the windows whose texts keep a fixed place (the main window, its picture selectors and MAME Settings) in English and with the translation, and lists each text that is too long (the other windows grow to fit their texts), with the pixels it needs and has. Run it from a command prompt in the EmuLoader ReLoaded folder:
-=<b>Kontrollér en oversættelse</b>: <code>langcheck.exe</code>, ved siden af <code>EmuLoader-ReLoaded.exe</code>, bygger de vinduer, hvis tekster har en fast plads (hovedvinduet, dets billedvælgere og MAME-indstillingerne), på engelsk og med oversættelsen og viser hver tekst, der er for lang (de andre vinduer vokser efter deres tekster), med de pixel, den har brug for og har. Kør det fra en kommandoprompt i EmuLoader ReLoaded-mappen:
-<code>langcheck lang\\de.ini\nlangcheck lang\\de.ini --grab pictures</code>
-=<code>langcheck lang\\de.ini\nlangcheck lang\\de.ini --grab pictures</code>
+The easy way: <b>Help &gt; Check a Language File...</b> Choose the file and click <b>Check</b>.
+=Den nemme måde: <b>[[Help]] &gt; [[Check a Language File...]]</b> Vælg filen, og klik på <b>[[Check a Language File|Check]]</b>.
+<b>Checking a translation</b>: <code>EmuLoader-ReLoaded.exe --langcheck</code> builds the windows whose texts keep a fixed place (the main window, its picture selectors and MAME Settings) in English and with the translation, and lists each text that is too long (the other windows grow to fit their texts), with the pixels it needs and has. Run it from a command prompt in the EmuLoader ReLoaded folder:
+=<b>Kontrollér en oversættelse</b>: <code>EmuLoader-ReLoaded.exe --langcheck</code> bygger de vinduer, hvis tekster har en fast plads (hovedvinduet, dets billedvælgere og MAME-indstillingerne), på engelsk og med oversættelsen og viser hver tekst, der er for lang (de andre vinduer vokser efter deres tekster), med de pixel, den har brug for og har. Kør det fra en kommandoprompt i EmuLoader ReLoaded-mappen:
+<code>EmuLoader-ReLoaded --langcheck lang\\de.ini\nEmuLoader-ReLoaded --langcheck lang\\de.ini --grab pictures</code>
+=<code>EmuLoader-ReLoaded --langcheck lang\\de.ini\nEmuLoader-ReLoaded --langcheck lang\\de.ini --grab pictures</code>
 <code>--grab</code> also saves a picture of each window with the translation in the folder\n<code>pictures</code>, to look over without opening every window. A text is reported when it doesn't fit\nwhere the English does, or when it's wider than an English text that already doesn't fit.
 =<code>--grab</code> gemmer også et billede af hvert vindue med oversættelsen i mappen\n<code>pictures</code>, så du kan se dem igennem uden at åbne hvert vindue. En tekst rapporteres, når den ikke passer,\nhvor den engelske gør, eller når den er bredere end en engelsk tekst, der allerede ikke passer.
 File (in the <code>EmuLoaderRL</code> folder)
@@ -1406,6 +1410,8 @@ When there's a newer version, the Update Available window shows what's new in it
 =<b>[[Install Update]]</b>: EmuLoader ReLoaded downloader den nye version, kontrollerer, at den er komplet og ubeskadiget (mod den kontrolsum, GitHub giver; der downloades kun fra en sikker https-adresse), lægger de nye filer i sin mappe og genstarter med den nye version. Giver GitHub ingen kontrolsum, siger EmuLoader ReLoaded, at det ikke kan kontrollere filen, og spørger, før det fortsætter: <b>[[OK]]</b> installerer den alligevel, og <b>[[Cancel]]</b> (standard) ændrer intet. Dine indstillinger, spillister, favoritter og øvrige data forbliver, som de er: kun programmets filer erstattes. Den erstattede version gemmes i mappen <code>previous-version</code> (kun den seneste) med en note om, hvilken version det er; for at gå tilbage lukker du EmuLoader ReLoaded og kopierer de filer hen over dem i programmappen.
 <b>On Linux</b>, Install Update replaces the AppImage file, and the version it replaced is kept in <code>previous-version</code>, in the folder with your settings. A copy you built from the source shows the commands that get and install the new version instead; <b>Copy Commands</b> copies them.
 =<b>På Linux</b> erstatter [[Install Update]] AppImage-filen, og den erstattede version gemmes i <code>previous-version</code> i mappen med dine indstillinger. En kopi, du selv har bygget fra kildekoden, viser i stedet de kommandoer, der henter og installerer den nye version; <b>[[Copy Commands]]</b> kopierer dem.
+<b>Windows</b>: Qt and the other libraries are now inside <code>EmuLoader-ReLoaded.exe</code>. The first time this version starts after an update, it moves the old DLLs to the <code>previous-version</code> folder.
+=<b>Windows</b>: Qt og de andre biblioteker ligger nu inde i <code>EmuLoader-ReLoaded.exe</code>. Første gang denne version starter efter en opdatering, flytter den de gamle DLL-filer til mappen <code>previous-version</code>.
 <b>Download It Myself</b> opens the release's page in your web browser, with the zip. To update yourself, close EmuLoader ReLoaded, then unzip the new version over the old one.
 =<b>[[Download It Myself]]</b> åbner versionens side i din webbrowser med zip-filen. For selv at opdatere lukker du EmuLoader ReLoaded og pakker den nye version ud hen over den gamle.
 <b>Skip This Version</b>: the weekly check doesn't mention that version again (Check for Updates still does).
@@ -1428,8 +1434,8 @@ Menu Options &gt; MAME/Arcade &gt; Create Arcade Games List after updating MAME,
 =[[Menu Options]] &gt; [[MAME/Arcade]] &gt; [[Create Arcade Games List]] efter opdatering af MAME og [[Reload Arcade ROMs Folders]] efter tilføjelse af ROM'er.
 Windows won't start the program
 =Windows vil ikke starte programmet
-The program isn't signed, so Windows SmartScreen may warn about it. Click More info &gt; Run anyway. Keep the DLLs and the <code>platforms</code>, <code>styles</code> and <code>imageformats</code> folders next to <code>EmuLoader-ReLoaded.exe</code>.
-=Programmet er ikke signeret, så Windows SmartScreen kan advare om det. Klik på „Flere oplysninger“ &gt; „Kør alligevel“. Behold DLL-filerne og mapperne <code>platforms</code>, <code>styles</code> og <code>imageformats</code> ved siden af <code>EmuLoader-ReLoaded.exe</code>.
+The program isn't signed, so Windows SmartScreen may warn about it. Click More info &gt; Run anyway.
+=Programmet er ikke signeret, så Windows SmartScreen kan advare om det. Klik på „Flere oplysninger“ &gt; „Kør alligevel“.
 EmuLoader ReLoaded says its settings file couldn't be read
 =EmuLoader ReLoaded siger, at dets indstillingsfil ikke kunne læses
 The file is there, but another program had it open at that moment (a backup or sync program, usually). EmuLoader ReLoaded closes without changing anything, so that empty settings are never saved over yours: close the other program, or wait a moment, and start EmuLoader ReLoaded again. The same care is taken with the smaller settings files and the favorites while EmuLoader ReLoaded runs: a file that can't be read is left as it is.

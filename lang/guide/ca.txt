@@ -102,8 +102,8 @@ Checking for updates
 =[[Check for Updates]]
 Troubleshooting
 =Resolució de problemes
-EmuLoader ReLoaded 1.3.3
-=EmuLoader ReLoaded 1.3.3
+EmuLoader ReLoaded 1.4.0
+=EmuLoader ReLoaded 1.4.0
 Build: dev
 =Build: dev
 User guide for EmuLoader ReLoaded, the C++/Qt continuation of EmuLoader, for MAME and HBMAME.
@@ -124,8 +124,8 @@ In this guide, <span class="tag new">New</span> marks something the original doe
 =En aquesta guia, <span class="tag new">Nou</span> assenyala una cosa que l'original no té i <span class="tag diff">Diferent</span>, una que funciona d'una altra manera. Totes les diferències també es recullen a <a href="#differences">Diferències respecte de l'original</a>.
 Everything of the original is ported, except a few features left out on purpose, listed under <a href="#notyet">Left out on purpose</a>.
 =S'ha adaptat tot el que hi ha a l'original, tret d'unes quantes funcions omeses expressament; són a <a href="#notyet">Omès expressament</a>.
-EmuLoader ReLoaded comes as a zip file (<code>EmuLoader-ReLoaded-1.3.3-windows.zip</code>) and, for those who'd rather not unzip, as a setup program (<code>EmuLoader-ReLoaded-1.3.3-setup.exe</code>). Both hold the same program.
-=EmuLoader ReLoaded es distribueix com a fitxer zip (<code>EmuLoader-ReLoaded-1.3.3-windows.zip</code>) i, per a qui s'estimi més no descomprimir res, com a programa d'instal·lació (<code>EmuLoader-ReLoaded-1.3.3-setup.exe</code>). Tots dos contenen el mateix programa.
+EmuLoader ReLoaded comes as a zip file (<code>EmuLoader-ReLoaded-1.4.0-windows.zip</code>) and, for those who'd rather not unzip, as a setup program (<code>EmuLoader-ReLoaded-1.4.0-setup.exe</code>). Both hold the same program.
+=EmuLoader ReLoaded es distribueix com a fitxer zip (<code>EmuLoader-ReLoaded-1.4.0-windows.zip</code>) i, per a qui s'estimi més no descomprimir res, com a programa d'instal·lació (<code>EmuLoader-ReLoaded-1.4.0-setup.exe</code>). Tots dos contenen el mateix programa.
 <span class="tag new">New</span> With the setup program
 =<span class="tag new">Nou</span> Amb el programa d'instal·lació
 Start the setup program. It looks for MAME on your drives and shows the MAME program it found; click <b>Browse...</b> to choose another, or leave the box empty. EmuLoader ReLoaded is set up to use it the first time it starts (unless it brings your settings over from another EmuLoader, which has its own).
@@ -142,8 +142,8 @@ Using your existing EmuLoader folder
 =Fer servir la vostra carpeta d'EmuLoader
 Make a backup copy of your EmuLoader folder.
 =Feu una còpia de seguretat de la vostra carpeta d'EmuLoader.
-Unzip <code>EmuLoader-ReLoaded-1.3.3-windows.zip</code>. Then either:
-=Descomprimiu <code>EmuLoader-ReLoaded-1.3.3-windows.zip</code>. Després podeu:
+Unzip <code>EmuLoader-ReLoaded-1.4.0-windows.zip</code>. Then either:
+=Descomprimiu <code>EmuLoader-ReLoaded-1.4.0-windows.zip</code>. Després podeu:
 copy the <em>contents</em> of its <code>EmuLoader-ReLoaded</code> folder into your EmuLoader folder (nothing of the original is overwritten; the program is <code>EmuLoader-ReLoaded.exe</code>), or
 =copiar el <em>contingut</em> de la seva carpeta <code>EmuLoader-ReLoaded</code> a la vostra carpeta d'EmuLoader (no se sobreescriu res de l'original; el programa és <code>EmuLoader-ReLoaded.exe</code>), o bé
 leave it where it is and start it with the data folder as a parameter:
@@ -172,8 +172,8 @@ Put it in a folder where it can stay, for example <code>Applications</code> in y
 =Poseu-lo en una carpeta on es pugui quedar, per exemple <code>Applications</code> a la vostra carpeta personal. Feu-hi clic dret, obriu-ne les propietats i permeteu executar-lo com a programa. Després feu-hi doble clic.
 At the first start it asks whether to add itself to the applications menu: click <b>OK</b>. Help &gt; <b>Show in the Applications Menu</b> adds it or takes it out later.
 =El primer cop pregunta si s'ha d'afegir al menú d'aplicacions: feu clic a <b>OK</b>. [[Help]] &gt; <b>[[Show in the Applications Menu]]</b> l'afegeix o el treu més endavant.
-Set up MAME as in <b>Starting fresh</b>, from step 3. The MAME of Ubuntu's own package is <code>/usr/games/mame</code>.
-=Configureu MAME com a <b>Començar de nou</b>, a partir del pas 3. El MAME del paquet propi d'Ubuntu és <code>/usr/games/mame</code>.
+Set up MAME as in <b>Starting fresh</b>, from step 3. The MAME of Ubuntu's own package is <code>/usr/games/mame</code>. Fedora's (<code>sudo dnf install mame</code>) is <code>/usr/bin/mame</code>; put your ROMs in <code>.local/share/mame/roms</code> in your home folder.
+=Configureu MAME com a <b>Començar de nou</b>, a partir del pas 3. El MAME del paquet propi d'Ubuntu és <code>/usr/games/mame</code>. El de Fedora (<code>sudo dnf install mame</code>) és <code>/usr/bin/mame</code>; poseu les ROM a <code>.local/share/mame/roms</code>, a la vostra carpeta personal.
 Your settings, games lists and favorites are in <code>.local/share/EmuLoader-ReLoaded</code> in your home folder. It's a hidden folder: <kbd>Ctrl</kbd>+<kbd>H</kbd> shows it in Ubuntu's file manager.
 =La configuració, les llistes de jocs i els preferits són a <code>.local/share/EmuLoader-ReLoaded</code>, a la vostra carpeta personal. És una carpeta oculta: <kbd>Ctrl</kbd>+<kbd>H</kbd> la mostra al gestor de fitxers d'Ubuntu.
 The main window with Ms. Pac-Man selected.
@@ -1048,10 +1048,12 @@ The splash screen is the original's status window: the EmuLoader artwork with th
 =<b>[[Customize Splash Screen]]</b> ([[Menu Options]]) mostra la pantalla d'inici amb textos de mostra i, al costat, la seva configuració:
 Settings &gt; Splash Screen.
 =[[Settings]] &gt; [[Splash Screen]].
-<b>Logo Image Settings</b>: Alternate Logo (<code>logo2.png</code>, the "Night Mode Edition" artwork), Alternate Text Layout (the title beside the timer, the progress bar above it), and Ultra Size, which makes the splash screen half as big again. On a high-resolution screen the sharper 4K artwork is used by itself.
-=<b>[[Logo Image Settings]]</b>: «[[Alternate Logo]]» (<code>logo2.png</code>, la imatge «Night Mode Edition»), «[[Alternate Text Layout]]» (el títol al costat del temporitzador, la barra de progrés a sobre) i «[[Ultra Size (1.5x)]]», que fa la pantalla d'inici una vegada i mitja més gran. En una pantalla d'alta resolució es fa servir sola la imatge 4K, més nítida.
+<b>Logo Image Settings</b>: Picture (Neon Sign, Original or Night Mode Edition), Alternate Text Layout (the title beside the timer, the progress bar above it), and Ultra Size, which makes the splash screen half as big again. On a high-resolution screen the sharper 4K artwork is used by itself. Choosing Original or Night Mode Edition also turns the Neon Sign effect off.
+=<b>[[Logo Image Settings]]</b>: «[[Picture]]» ([[Neon Sign]], [[Original]], [[Night Mode Edition]]), «[[Alternate Text Layout]]» (el títol al costat del temporitzador, la barra de progrés a sobre) i «[[Ultra Size (1.5x)]]», que fa la pantalla d'inici una vegada i mitja més gran. En una pantalla d'alta resolució es fa servir sola la imatge 4K, més nítida. Triar [[Original]] o [[Night Mode Edition]] també desactiva l'efecte [[Neon Sign]].
 <b>Startup Effect</b> <span class="tag new">New</span>: an arcade effect played while EmuLoader ReLoaded starts:
 =<b>[[Startup Effect]]</b> <span class="tag new">Nou</span>: un efecte d'arcade que es mostra mentre s'inicia EmuLoader ReLoaded:
+<b>Neon Sign</b>: the sign lights up piece by piece, and the tribute to Ciro comes on last;
+=<b>[[Neon Sign]]</b>: el rètol s'encén peça a peça, i l'homenatge a Ciro s'il·lumina l'últim;
 <b>Vector Grid</b>: a neon grid scrolls toward you, and the splash screen rises above it and fills the window;
 =<b>[[Vector Grid]]</b>: una quadrícula de neó avança cap a vosaltres, i la pantalla d'inici s'hi eleva i omple la finestra;
 <b>Marquee Light-Up</b>: the artwork stutters on like a fluorescent marquee, then glows;
@@ -1064,8 +1066,8 @@ Settings &gt; Splash Screen.
 =<b>[[High Scores]]</b>: una taula de puntuacions d'arcade s'escriu lletra per lletra. A dalt hi ha CAC, 19742021: Ciro Alfredo Consentino, 1974–2021, que va crear EmuLoader;
 <b>Signal Glitch</b>: the picture comes in torn and out of sync, then snaps clean.
 =<b>[[Signal Glitch]]</b>: la imatge arriba esquinçada i desincronitzada, i de cop es veu clara.
-<b>Random</b> plays a different one each time (never the same twice in a row); <b>None</b> plays none. <b>Insert Coin</b> adds a blinking INSERT COIN after the effect, with any choice, Random and None included. <b>Preview</b> plays it in the window. The effect plays while the games list is read; after it, the splash screen stays about a second more, so you can see it. At startup, a click or a key skips the effect, and another one closes the splash screen.
-=<b>[[Random]]</b> en mostra un de nou cada vegada (mai el mateix dues vegades seguides); <b>[[None]]</b> no en mostra cap. <b>[[Insert Coin]]</b> afegeix un INSERT COIN que parpelleja després de l'efecte, trieu el que trieu. <b>[[Preview]]</b> el mostra a la finestra. L'efecte es veu mentre es llegeix la llista de jocs; després la pantalla d'inici es queda aproximadament un segon més, perquè la pugueu veure. En iniciar, un clic o una tecla omet l'efecte, i un altre tanca la pantalla d'inici.
+<b>Random</b> plays a different one each time (never the same twice in a row); <b>None</b> plays none. <b>Insert Coin</b> adds a blinking INSERT COIN after the effect, with any choice, Random and None included. <b>Preview</b> plays it in the window. The effect plays while the games list is read; after it, the splash screen stays about a second more, so you can see it. At startup, a click or a key skips the effect, and another one closes the splash screen. <b>Only at the first start of the day</b> plays the effect once a day, and is on by default for the Neon Sign.
+=<b>[[Random]]</b> en mostra un de nou cada vegada (mai el mateix dues vegades seguides); <b>[[None]]</b> no en mostra cap. <b>[[Insert Coin]]</b> afegeix un INSERT COIN que parpelleja després de l'efecte, trieu el que trieu. <b>[[Preview]]</b> el mostra a la finestra. L'efecte es veu mentre es llegeix la llista de jocs; després la pantalla d'inici es queda aproximadament un segon més, perquè la pugueu veure. En iniciar, un clic o una tecla omet l'efecte, i un altre tanca la pantalla d'inici. <b>[[Only at the first start of the day]]</b> mostra l'efecte un cop al dia; per a «[[Neon Sign]]» està activat per defecte.
 <b>Text Font Colors</b>: the color of the title, message, timer, count ("Software") and version, their shadows (one color for all, or one each) and the shadows' distance.
 =<b>[[Text Font Colors]]</b>: el color del títol, el missatge, el temporitzador, el comptador («[[Software]]») i la versió, les seves ombres (un color per a totes o un per a cadascuna) i la distància de les ombres.
 <b>Version X / Y</b>: where the version is. You can also drag it on the picture. <span class="tag diff">Different</span> It's at the top right by default (640, 20), clear of both pictures' artwork, and a little larger than in the original. The original's default place (under the logo, where it overlaps the alternate picture) is moved there too; a place you chose yourself is kept. Default &gt; Version puts it back.
@@ -1076,8 +1078,8 @@ Settings &gt; Splash Screen.
 =<b>[[Progress Bar]]</b>: els esquemes de color de l'original ([[Desert]], [[Grass]], [[Silver]]...) o colors personalitzats. «[[Copy Current Colors To Custom]]» comença el vostre a partir de l'esquema que es mostra.
 <b>Default</b>: Colors, Version and Progress put those back as they were.
 =<b>[[Default]]</b>: «[[Colors]]», «[[Version]]» i «[[Progress]]» els tornen a deixar com eren.
-OK saves them in <code>ini_files\\splash.ini</code> [Splash], with the original's keys (the original's <code>splash.ini</code> is copied the first time), plus <code>Effect</code> and <code>InsertCoin</code>. The arcade lettering is <a href="https://fonts.google.com/specimen/Press+Start+2P">Press Start 2P</a> by CodeMan38 (zone38.net), built into the program; its license (SIL Open Font License) is in <code>licenses\\PressStart2P-OFL.txt</code>. The timer and count use Consolas, as the original does where Windows has no Terminal font.
-=«[[OK]]» els desa a <code>ini_files\\splash.ini</code> [Splash], amb les claus de l'original (el <code>splash.ini</code> de l'original es copia la primera vegada), més <code>Effect</code> i <code>InsertCoin</code>. Les lletres d'arcade són <a href="https://fonts.google.com/specimen/Press+Start+2P">Press Start 2P</a> de CodeMan38 (zone38.net), incorporades al programa; la llicència (SIL Open Font License) és a <code>licenses\\PressStart2P-OFL.txt</code>. El temporitzador i el comptador fan servir Consolas, com l'original quan Windows no té el tipus de lletra Terminal.
+OK saves them in <code>ini_files\\splash.ini</code> [Splash], with the original's keys (the original's <code>splash.ini</code> is copied the first time), plus <code>Picture</code>, <code>Effect</code>, <code>EffectOncePerDay</code> and <code>InsertCoin</code>. The arcade lettering is <a href="https://fonts.google.com/specimen/Press+Start+2P">Press Start 2P</a> by CodeMan38 (zone38.net), built into the program; its license (SIL Open Font License) is in <code>licenses\\PressStart2P-OFL.txt</code>. The timer and count use Consolas, as the original does where Windows has no Terminal font.
+=«[[OK]]» els desa a <code>ini_files\\splash.ini</code> [Splash], amb les claus de l'original (el <code>splash.ini</code> de l'original es copia la primera vegada), més <code>Picture</code>, <code>Effect</code>, <code>EffectOncePerDay</code> i <code>InsertCoin</code>. Les lletres d'arcade són <a href="https://fonts.google.com/specimen/Press+Start+2P">Press Start 2P</a> de CodeMan38 (zone38.net), incorporades al programa; la llicència (SIL Open Font License) és a <code>licenses\\PressStart2P-OFL.txt</code>. El temporitzador i el comptador fan servir Consolas, com l'original quan Windows no té el tipus de lletra Terminal.
 <span class="tag new">New</span> Every text in EmuLoader ReLoaded's windows, menus, messages and tooltips can be translated with a language file, a plain text file in the <code>lang</code> folder next to the program (or in the data folder's <code>lang</code> folder).
 =<span class="tag new">Nou</span> Tots els textos de les finestres, els menús, els missatges i els indicadors d'EmuLoader ReLoaded es poden traduir amb un fitxer de llengua, un fitxer de text normal a la carpeta <code>lang</code> al costat del programa (o a la carpeta <code>lang</code> de la carpeta de dades).
 <b>Choosing it</b>: a clean install asks which language to use when there's more than English, with the Windows display language already selected when there's a file for it. Change it later in Settings &gt; General &gt; Language; the new language is used from the next start.
@@ -1130,10 +1132,12 @@ Most windows grow to fit their texts, so a translation longer than the English (
 =<b>Els botons, els elements de llista i els títols dels grups mantenen la mida.</b> Allà és on més importen les paraules curtes («[[Select]]», «[[Reset]]», «[[Default]]»). Un <code>\\n</code> parteix una etiqueta o una casella en dues línies quan hi ha espai a sota.
 Checking a translation
 =Comprovar una traducció
-<b>Checking a translation</b>: <code>langcheck.exe</code>, next to <code>EmuLoader-ReLoaded.exe</code>, builds the windows whose texts keep a fixed place (the main window, its picture selectors and MAME Settings) in English and with the translation, and lists each text that is too long (the other windows grow to fit their texts), with the pixels it needs and has. Run it from a command prompt in the EmuLoader ReLoaded folder:
-=<b>Comprovar una traducció</b>: <code>langcheck.exe</code>, al costat d'<code>EmuLoader-ReLoaded.exe</code>, construeix les finestres amb textos de lloc fix (la finestra principal, el seu selector d'imatges i la configuració de MAME) en anglès i amb la traducció, i enumera cada text massa llarg (les altres finestres creixen segons els seus textos) amb els píxels que necessita i els que té. Executeu-lo des d'un indicador d'ordres a la carpeta d'EmuLoader ReLoaded:
-<code>langcheck lang\\de.ini\nlangcheck lang\\de.ini --grab pictures</code>
-=<code>langcheck lang\\de.ini\nlangcheck lang\\de.ini --grab pictures</code>
+The easy way: <b>Help &gt; Check a Language File...</b> Choose the file and click <b>Check</b>.
+=La manera fàcil: <b>[[Help]] &gt; [[Check a Language File...]]</b> Trieu el fitxer i feu clic a <b>[[Check a Language File|Check]]</b>.
+<b>Checking a translation</b>: <code>EmuLoader-ReLoaded.exe --langcheck</code> builds the windows whose texts keep a fixed place (the main window, its picture selectors and MAME Settings) in English and with the translation, and lists each text that is too long (the other windows grow to fit their texts), with the pixels it needs and has. Run it from a command prompt in the EmuLoader ReLoaded folder:
+=<b>Comprovar una traducció</b>: <code>EmuLoader-ReLoaded.exe --langcheck</code> construeix les finestres amb textos de lloc fix (la finestra principal, el seu selector d'imatges i la configuració de MAME) en anglès i amb la traducció, i enumera cada text massa llarg (les altres finestres creixen segons els seus textos) amb els píxels que necessita i els que té. Executeu-lo des d'un indicador d'ordres a la carpeta d'EmuLoader ReLoaded:
+<code>EmuLoader-ReLoaded --langcheck lang\\de.ini\nEmuLoader-ReLoaded --langcheck lang\\de.ini --grab pictures</code>
+=<code>EmuLoader-ReLoaded --langcheck lang\\de.ini\nEmuLoader-ReLoaded --langcheck lang\\de.ini --grab pictures</code>
 <code>--grab</code> also saves a picture of each window with the translation in the folder\n<code>pictures</code>, to look over without opening every window. A text is reported when it doesn't fit\nwhere the English does, or when it's wider than an English text that already doesn't fit.
 =<code>--grab</code> també desa una imatge de cada finestra amb la traducció a la carpeta\n<code>pictures</code>, per repassar-les sense obrir cada finestra. S'informa d'un text quan no cap\non sí que cap l'anglès, o quan és més ample que un d'anglès que ja no hi cap.
 File (in the <code>EmuLoaderRL</code> folder)
@@ -1406,6 +1410,8 @@ When there's a newer version, the Update Available window shows what's new in it
 =<b>[[Install Update]]</b>: EmuLoader ReLoaded baixa la versió nova, comprova que sigui completa i no estigui malmesa (amb la suma de comprovació que dona GitHub; només baixa d'una adreça https segura), posa els fitxers nous a la seva carpeta i es torna a iniciar com a versió nova. Si GitHub no dona cap suma de comprovació, EmuLoader ReLoaded diu que no pot comprovar la baixada i pregunta abans de continuar: <b>[[OK]]</b> la instal·la igualment i <b>[[Cancel]]</b> (per defecte) no canvia res. La vostra configuració, les llistes de jocs, els preferits i les altres dades es queden com estan: només se substitueixen els fitxers del programa. La versió substituïda es guarda a la carpeta <code>previous-version</code> (només l'última), amb una nota que diu quina és; per tornar-hi, tanqueu EmuLoader ReLoaded i copieu aquells fitxers damunt dels de la carpeta del programa.
 <b>On Linux</b>, Install Update replaces the AppImage file, and the version it replaced is kept in <code>previous-version</code>, in the folder with your settings. A copy you built from the source shows the commands that get and install the new version instead; <b>Copy Commands</b> copies them.
 =<b>A Linux</b>, [[Install Update]] substitueix el fitxer AppImage, i la versió substituïda es conserva a <code>previous-version</code>, a la carpeta de la vostra configuració. Una còpia compilada des del codi font mostra, en canvi, les ordres que obtenen i instal·len la versió nova; <b>[[Copy Commands]]</b> les copia.
+<b>Windows</b>: Qt and the other libraries are now inside <code>EmuLoader-ReLoaded.exe</code>. The first time this version starts after an update, it moves the old DLLs to the <code>previous-version</code> folder.
+=<b>Windows</b>: Qt i les altres biblioteques ara són dins de <code>EmuLoader-ReLoaded.exe</code>. El primer cop que s'inicia després d'una actualització, aquesta versió mou les DLL antigues a la carpeta <code>previous-version</code>.
 <b>Download It Myself</b> opens the release's page in your web browser, with the zip. To update yourself, close EmuLoader ReLoaded, then unzip the new version over the old one.
 =<b>[[Download It Myself]]</b> obre la pàgina de la versió al navegador, amb el fitxer zip. Per actualitzar vosaltres mateixos, tanqueu EmuLoader ReLoaded i descomprimiu la versió nova damunt de l'antiga.
 <b>Skip This Version</b>: the weekly check doesn't mention that version again (Check for Updates still does).
@@ -1428,8 +1434,8 @@ Menu Options &gt; MAME/Arcade &gt; Create Arcade Games List after updating MAME,
 =[[Menu Options]] &gt; [[MAME/Arcade]] &gt; [[Create Arcade Games List]] després d'actualitzar MAME, i [[Reload Arcade ROMs Folders]] després d'afegir ROM.
 Windows won't start the program
 =Windows no inicia el programa
-The program isn't signed, so Windows SmartScreen may warn about it. Click More info &gt; Run anyway. Keep the DLLs and the <code>platforms</code>, <code>styles</code> and <code>imageformats</code> folders next to <code>EmuLoader-ReLoaded.exe</code>.
-=El programa no està signat, de manera que l'SmartScreen de Windows pot avisar-ne. Feu clic a «Més informació» &gt; «Executa igualment». Deixeu els fitxers DLL i les carpetes <code>platforms</code>, <code>styles</code> i <code>imageformats</code> al costat d'<code>EmuLoader-ReLoaded.exe</code>.
+The program isn't signed, so Windows SmartScreen may warn about it. Click More info &gt; Run anyway.
+=El programa no està signat, de manera que l'SmartScreen de Windows pot avisar-ne. Feu clic a «Més informació» &gt; «Executa igualment».
 EmuLoader ReLoaded says its settings file couldn't be read
 =EmuLoader ReLoaded diu que no s'ha pogut llegir el seu fitxer de configuració
 The file is there, but another program had it open at that moment (a backup or sync program, usually). EmuLoader ReLoaded closes without changing anything, so that empty settings are never saved over yours: close the other program, or wait a moment, and start EmuLoader ReLoaded again. The same care is taken with the smaller settings files and the favorites while EmuLoader ReLoaded runs: a file that can't be read is left as it is.

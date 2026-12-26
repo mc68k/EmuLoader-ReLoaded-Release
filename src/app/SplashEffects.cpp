@@ -2,7 +2,10 @@
 
 #include "VclRuntime.h"
 
+#include <QDir>
+#include <QFileInfo>
 #include <QFontDatabase>
+#include <QImageReader>
 #include <QLinearGradient>
 #include <QPainter>
 #include <QPainterPath>
@@ -23,6 +26,67 @@ double clamp01(double v) { return std::clamp(v, 0.0, 1.0); }
 double easeOut(double t) { return 1 - std::pow(1 - clamp01(t), 3); }
 double smooth(double t) { t = clamp01(t); return t * t * (3 - 2 * t); }
 double phase(double t, double from, double to) { return clamp01((t - from) / (to - from)); }
+
+// ------------------------------------------------------------------ neon sign
+
+enum NeonPart { NeonEmu, NeonLoader, NeonSpiral, NeonReLoaded, NeonCiro, NeonParts };
+const char* const kNeonFiles[NeonParts] = {"emu.jpg", "loader.jpg", "spiral.jpg", "reloaded.jpg", "ciro.jpg"};
+constexpr double kNeonLength = 2.5, kNeonCiroLit = 2.2; // seconds: all of it, and until the tribute is lit
+
+struct NeonStep { double t, light; }; // straight lines between the steps
+
+double neonLight(const NeonStep* s, int n, double t) {
+    if (t <= s[0].t) return s[0].light;
+    for (int i = 1; i < n; ++i)
+        if (t < s[i].t) return s[i - 1].light + (s[i].light - s[i - 1].light) * phase(t, s[i - 1].t, s[i].t);
+    return s[n - 1].light;
+}
+
+// "Emu" and "Loader" snap on, the spiral and "ReLoaded" flicker to life, then the sign dims while
+// the tribute, "For Ciro 1974-2021", comes up without a flicker, and all of it stays lit.
+double neonLight(int part, double t) {
+    static const NeonStep emu[] = {{0.10, 0}, {0.15, 1}};
+    static const NeonStep loader[] = {{0.35, 0}, {0.40, 1}};
+    static const NeonStep spiral[] = {{0.60, 0}, {0.63, 0.75}, {0.70, 0.7}, {0.73, 0.08}, {0.86, 0.08}, {0.89, 0.9},
+                                      {0.95, 0.85}, {0.98, 0.2}, {1.10, 0.25}, {1.13, 1}};
+    static const NeonStep reloaded[] = {{0.88, 0}, {0.91, 0.65}, {0.97, 0.6}, {1.00, 0.06}, {1.15, 0.1}, {1.18, 0.85},
+                                        {1.24, 0.8}, {1.27, 0.2}, {1.36, 0.25}, {1.40, 1}};
+    static const NeonStep ciro[] = {{1.50, 0}, {kNeonCiroLit, 1}};
+    static const NeonStep dim[] = {{1.45, 1}, {1.65, 0.5}, {kNeonCiroLit, 0.5}, {kNeonLength, 1}};
+    const double others = neonLight(dim, int(std::size(dim)), t);
+    switch (part) {
+    case NeonEmu: return neonLight(emu, int(std::size(emu)), t) * others;
+    case NeonLoader: return neonLight(loader, int(std::size(loader)), t) * others;
+    case NeonSpiral: return neonLight(spiral, int(std::size(spiral)), t) * others;
+    case NeonReLoaded: return neonLight(reloaded, int(std::size(reloaded)), t) * others;
+    default: return neonLight(ciro, int(std::size(ciro)), t);
+    }
+}
+
+void neon(QPainter& p, double t, const QImage& base, const SplashEffectCache& c) {
+    if (c.neonDark.isNull()) { // no pictures: the splash screen as it is
+        p.drawImage(kFull, base);
+        return;
+    }
+    p.drawImage(kFull, c.neonDark);
+    p.save();
+    p.setCompositionMode(QPainter::CompositionMode_Plus);
+    for (int i = 0; i < NeonParts; ++i) {
+        const double light = neonLight(i, t);
+        if (light <= 0.001 || c.neonLight[i].isNull()) continue;
+        p.setOpacity(light);
+        p.drawImage(kFull, c.neonLight[i]);
+    }
+    p.restore();
+    // into the finished splash screen: the same sign, or the picture chosen in its place
+    const double end = smooth(phase(t, kNeonCiroLit, kNeonLength));
+    if (end > 0) {
+        p.save();
+        p.setOpacity(end);
+        p.drawImage(kFull, base);
+        p.restore();
+    }
+}
 
 // ------------------------------------------------------------------ vector grid
 
@@ -324,7 +388,33 @@ QFont arcadeFont(int pixelSize) {
     return f;
 }
 
+bool loadNeon(SplashEffectCache& c, const QStringList& folders, const QSize& px) {
+    if (!c.neonDark.isNull() && c.neonDark.size() == px) return true; // (played before, in Customize Splash Screen)
+    c.neonDark = {};
+    auto read = [&](const QString& name) {
+        for (const QString& folder : folders) {
+            const QString file = QDir(folder).filePath("neon/" + name);
+            if (!QFileInfo::exists(file)) continue;
+            QImageReader r(file);
+            r.setScaledSize(px); // (a JPEG is made smaller as it's read, which is quicker)
+            QImage img = r.read();
+            if (!img.isNull()) img = img.convertToFormat(QImage::Format_RGB32);
+            if (!img.isNull()) return img;
+        }
+        return QImage();
+    };
+    const QImage dark = read("dark.jpg");
+    if (dark.isNull()) return false;
+    for (int i = 0; i < NeonParts; ++i) {
+        c.neonLight[i] = read(kNeonFiles[i]);
+        if (c.neonLight[i].isNull()) return false;
+    }
+    c.neonDark = dark; // last: set only when all of them are there
+    return true;
+}
+
 double splashEffectDuration(const QString& key) {
+    if (key == "neon") return kNeonLength;
     if (key == "grid") return 2.2;
     if (key == "marquee") return 1.7;
     if (key == "card") return 1.5;
@@ -339,7 +429,8 @@ void paintSplashEffect(QPainter& p, const QString& key, double t, const QImage& 
     // number) is the start, so it can't pick from before a table.
     if (!(t >= 0)) t = 0;
     p.save();
-    if (key == "grid") grid(p, t, base);
+    if (key == "neon") neon(p, t, base, c);
+    else if (key == "grid") grid(p, t, base);
     else if (key == "marquee") marquee(p, t, base, c);
     else if (key == "card") cardFlip(p, t, base);
     else if (key == "stars") starfield(p, t, base, c);
@@ -355,10 +446,10 @@ void paintAfterEffect(QPainter& p, const QString& key, const QImage& base, Splas
     p.drawImage(kFull, base);
 }
 
-void paintInsertCoin(QPainter& p, double t) {
+void paintInsertCoin(QPainter& p, double t, bool underSign) {
     if (std::fmod(t, 0.64) >= 0.4) return;
     p.save();
-    arcadeText(p, "INSERT COIN", 32, 536, QColor(255, 220, 40));
+    arcadeText(p, "INSERT COIN", underSign ? 16 : 32, underSign ? 572 : 536, QColor(255, 220, 40));
     p.restore();
 }
 

@@ -1,12 +1,8 @@
-## Nytt i 1.3.3
+## Nytt i 1.4.0
 
-EmuLoader ReLoaded för Linux, ett mjukare nattläge och rättningar. (Det fanns ingen 1.3.2.)
+En ny startskärm, färre filer i Windows och en kontroll av språkfiler.
 
-- **Linux**: EmuLoader ReLoaded finns nu även som AppImage, en enda fil som fungerar på Ubuntu 24.04 och nyare utan att något annat än MAME installeras. Det kan lägga till sig i programmenyn, spelar videorna i sitt eget fönster, hittar MAME:s inställningar i `~/.mame`, och ”Installera uppdateringen” fungerar där också.
-- **Nattläge**: färgerna tonar in och ut. Hela verktygsfältet är mörkt, liksom knapparna vid sökrutan. Speltitlar vars teckensnitt var sparat i svart visas i nattfärgerna och går att läsa.
-- **Videor**: i en panel inställd på Video pausar ett klick (eller Shift+V) videon och ett till spelar vidare. I slutet visar panelen första bilden igen i stället för att bli svart. **Shift+V** fungerar i huvudfönstret, som guiden säger; tidigare hände ingenting.
-- **Ingen video** visar hela sin bild, inte längre avskuren nedtill.
-- **Filterknapparna** för tillgängliga/saknade spel och för föräldrar/kloner markerar filtret som används i sin meny vid starten. Tidigare var det alltid det första, vad listan än visade.
-- **Det valda spelet förblir valt** när nattläge slås på eller av, spelens teckensnitt ändras eller ROM-mapparna kontrolleras igen.
-- **Spel från programvarulistor** läses in på en bråkdel av en sekund. Det kunde ta en halv minut, medan fönstret var låst.
-- **Det fullständiga namnet**, EmuLoader ReLoaded, finns i alla meddelanden och i guiden på alla språk. Enbart EmuLoader betyder nu alltid originalet.
+- **En ny startskärm**: en neonskylt som tänds bit för bit vid start, med en hyllning till Ciro, som skapade EmuLoader. Den tänds vid den första starten varje dag. Originalets bilder finns kvar (**Menyn Alternativ > Anpassa startskärmen**).
+- **Färre filer i Windows**: Qt och de andra biblioteken ligger nu inuti `EmuLoader-ReLoaded.exe`. Bara videospelaren, `mpv-2.dll`, ligger kvar bredvid. Första gången den här versionen startar efter en uppdatering flyttar den de gamla DLL-filerna till mappen `previous-version`.
+- **Hjälp > Kontrollera en språkfil** (för översättare): listar de översatta texter som är för långa för sin plats och kan spara en bild av varje fönster. Ersätter `langcheck.exe`.
+- **Linux**: guiden berättar nu var Fedoras MAME finns och var du lägger dina ROM-filer där.

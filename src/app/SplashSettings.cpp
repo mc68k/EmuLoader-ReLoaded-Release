@@ -6,6 +6,7 @@
 #include <QCoreApplication>
 #include <QDir>
 #include <QFileInfo>
+#include <QRandomGenerator>
 #include <algorithm>
 
 namespace eld {
@@ -58,7 +59,8 @@ SplashSettings SplashSettings::load(const QString& iniFile) {
         s.versionX = defaultVersionX;
         s.versionY = defaultVersionY;
     }
-    s.alternateLogo = ini.readBool(kSection, "EnableAlternateLogoFile", false);
+    s.picture = ini.readString(kSection, "Picture").toLower();
+    if (!pictureKeys().contains(s.picture)) s.picture = ini.readBool(kSection, "EnableAlternateLogoFile", false) ? "night" : "neon";
     s.alternateLayout = ini.readBool(kSection, "EnableTextsAlternateLayout", false);
     s.largeSize = ini.readBool(kSection, "UltraSize_4Kx2", false);
     s.scheme = std::clamp(ini.readInteger(kSection, "ProgressBarColorScheme", 1), 0, 12);
@@ -67,10 +69,12 @@ SplashSettings SplashSettings::load(const QString& iniFile) {
     s.custom.border = ini.readInteger(kSection, "ProgressBarCustomBackBorder", s.custom.border);
     s.custom.foreFace = ini.readInteger(kSection, "ProgressBarCustomBarTop", s.custom.foreFace);
     s.custom.foreGrad = ini.readInteger(kSection, "ProgressBarCustomBarDown", s.custom.foreGrad);
-    s.effect = ini.readString(kSection, "Effect", "none").toLower();
+    s.effect = ini.readString(kSection, "Effect", s.picture == "neon" ? s.effect : QString("none")).toLower();
     if (s.effect != "none" && s.effect != "random" && !effectKeys().contains(s.effect)) s.effect = "none";
     s.insertCoin = ini.readBool(kSection, "InsertCoin", false);
     s.lastRandom = ini.readString(kSection, "LastRandomEffect");
+    s.oncePerDay = ini.readBool(kSection, "EffectOncePerDay", s.effect == "neon");
+    s.lastEffectDay = ini.readString(kSection, "LastEffectDay");
     return s;
 }
 
@@ -81,7 +85,8 @@ bool SplashSettings::save(const QString& iniFile) const {
         ini.writeInteger(kSection, kTextKeys[t], textColor[t]);
         ini.writeInteger(kSection, kShadowKeys[t], shadowColor[t]);
     }
-    ini.writeInteger(kSection, "EnableAlternateLogoFile", alternateLogo);
+    ini.writeString(kSection, "Picture", picture);
+    ini.writeInteger(kSection, "EnableAlternateLogoFile", picture == "night"); // (what the original reads)
     ini.writeInteger(kSection, "EnableTextsAlternateLayout", alternateLayout);
     ini.writeInteger(kSection, "ShowTextShadows", shadows);
     ini.writeInteger(kSection, "TextShadow_OneColor", oneShadowColor);
@@ -99,8 +104,32 @@ bool SplashSettings::save(const QString& iniFile) const {
     ini.writeString(kSection, "Effect", effect);
     ini.writeInteger(kSection, "InsertCoin", insertCoin);
     ini.writeString(kSection, "LastRandomEffect", lastRandom);
+    ini.writeInteger(kSection, "EffectOncePerDay", oncePerDay);
+    ini.writeString(kSection, "LastEffectDay", lastEffectDay);
     QDir().mkpath(QFileInfo(iniFile).absolutePath());
     return ini.save(iniFile);
+}
+
+QString SplashSettings::startEffect(const QString& iniFile, const QDate& today) {
+    if (effect == "none") return effect;
+    const QString day = today.toString(Qt::ISODate);
+    if (oncePerDay && lastEffectDay == day) return "none";
+    QString play = effect;
+    if (effect == "random") { // a different one each time
+        QStringList keys = effectKeys();
+        if (keys.size() > 1) keys.removeAll(lastRandom);
+        play = lastRandom = keys.at(int(QRandomGenerator::global()->bounded(keys.size())));
+    } else if (!oncePerDay) {
+        return play; // (nothing to remember)
+    }
+    lastEffectDay = day;
+    WinIni ini;
+    ini.load(iniFile);
+    ini.writeString(kSection, "LastRandomEffect", lastRandom);
+    ini.writeString(kSection, "LastEffectDay", lastEffectDay);
+    QDir().mkpath(QFileInfo(iniFile).absolutePath());
+    ini.save(iniFile);
+    return play;
 }
 
 QColor SplashSettings::shadowFor(int text) const {
@@ -137,12 +166,22 @@ QStringList SplashSettings::schemeNames() {
             QCoreApplication::translate("SplashSettings", "Toxic")};
 }
 
+QStringList SplashSettings::pictureKeys() { return {"neon", "original", "night"}; }
+
+QString SplashSettings::pictureTitle(const QString& key) {
+    if (key == "neon") return QCoreApplication::translate("SplashSettings", "Neon Sign");
+    if (key == "original") return QCoreApplication::translate("SplashSettings", "Original");
+    if (key == "night") return QCoreApplication::translate("SplashSettings", "Night Mode Edition");
+    return key;
+}
+
 // (CRT Power-On was taken out: its curved, darkened picture made the splash screen's texts hard to read.)
-QStringList SplashSettings::effectKeys() { return {"grid", "marquee", "card", "stars", "scores", "glitch"}; }
+QStringList SplashSettings::effectKeys() { return {"neon", "grid", "marquee", "card", "stars", "scores", "glitch"}; }
 
 QString SplashSettings::effectTitle(const QString& key) {
     if (key == "none") return QCoreApplication::translate("SplashSettings", "None");
     if (key == "random") return QCoreApplication::translate("SplashSettings", "Random");
+    if (key == "neon") return QCoreApplication::translate("SplashSettings", "Neon Sign");
     if (key == "grid") return QCoreApplication::translate("SplashSettings", "Vector Grid");
     if (key == "marquee") return QCoreApplication::translate("SplashSettings", "Marquee Light-Up");
     if (key == "card") return QCoreApplication::translate("SplashSettings", "Card Flip");

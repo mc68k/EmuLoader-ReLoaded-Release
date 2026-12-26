@@ -81,6 +81,7 @@
 {"eld::ExportGamesDialog", "Export Games List"},
 {"FormArcadeExportGamesList", "Export Games List"},
 {"eld::FileVersionsDialog", "File Versions"},
+{"eld::LanguageCheckDialog", "Check a Language File"},
 {"FormArcadeFileVersionsLarge", "File Versions"},
 {"eld::RomsFoldersDialog", "ROMs Folders"},
 {"FormArcadeROMsFolders", "ROMs Folders"},

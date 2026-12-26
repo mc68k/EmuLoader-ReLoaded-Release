@@ -9,7 +9,6 @@
 #include <QEventLoop>
 #include <QGuiApplication>
 #include <QPointer>
-#include <QRandomGenerator>
 #include <QScreen>
 #include <QThread>
 #include <QTimer>
@@ -69,14 +68,7 @@ QString imagesFolder(const Frontend& fe) { return fe.resourcesFolder() + "images
 
 void show(Frontend& fe) {
     SplashSettings s = SplashSettings::load(settingsFile(fe));
-    QString effect = s.effect;
-    if (effect == "random") { // a different one each start
-        QStringList keys = SplashSettings::effectKeys();
-        if (keys.size() > 1) keys.removeAll(s.lastRandom);
-        effect = keys.at(int(QRandomGenerator::global()->bounded(keys.size())));
-        s.lastRandom = effect;
-        s.save(settingsFile(fe));
-    }
+    const QString effect = s.startEffect(settingsFile(fe), QDate::currentDate());
     gSplash = new SplashWindow(imagesFolder(fe), s);
     gSplash->setAttribute(Qt::WA_DeleteOnClose);
     gSplash->setWindowFlag(Qt::WindowStaysOnTopHint);

@@ -1,12 +1,8 @@
-## Jaunumi versijā 1.3.3
+## Jaunumi versijā 1.4.0
 
-EmuLoader ReLoaded Linux sistēmai, plūstošāks nakts režīms un labojumi. (Versijas 1.3.2 nebija.)
+Jauns sākuma logs, mazāk failu sistēmā Windows un valodas failu pārbaude.
 
-- **Linux**: EmuLoader ReLoaded tagad ir pieejams arī kā AppImage, viens fails, kas darbojas Ubuntu 24.04 un jaunākās versijās, un bez MAME nekas cits nav jāinstalē. Tas var pievienot sevi lietotņu izvēlnei, atskaņo video savā logā, atrod MAME iestatījumus mapē `~/.mame`, un arī tur darbojas “Instalēt atjauninājumu”.
-- **Nakts režīms**: krāsas pāriet pakāpeniski. Visa rīkjosla ir tumša, tāpat arī pogas pie meklēšanas lodziņa. Spēļu nosaukumi, kuru fonts bija saglabāts melns, tiek rādīti nakts krāsās, tāpēc tos var izlasīt.
-- **Video**: panelī, kas iestatīts uz video, klikšķis (vai Shift+V) aptur video un vēl viens to turpina. Beigās panelis atkal rāda pirmo kadru, nevis kļūst melns. **Shift+V** darbojas galvenajā logā, kā teikts rokasgrāmatā; agrāk tas neko nedarīja.
-- **Nav video** rāda visu attēlu, tas vairs nav nogriezts apakšā.
-- **Filtru pogas** pieejamajām/trūkstošajām spēlēm un vecākiem/kloniem palaižot atzīmē savā izvēlnē izmantoto filtru. Agrāk vienmēr bija atzīmēts pirmais, lai ko saraksts rādītu.
-- **Atlasītā spēle paliek atlasīta**, kad nakts režīms tiek ieslēgts vai izslēgts, mainās spēļu fonti vai ROM mapes tiek pārbaudītas vēlreiz.
-- **Programmatūras sarakstu spēles** ielādējas sekundes daļā. Agrāk tas varēja ilgt pusminūti, logam nereaģējot.
-- **Pilnais nosaukums**, EmuLoader ReLoaded, ir visos ziņojumos un rokasgrāmatā, visās valodās. Tikai EmuLoader tagad vienmēr nozīmē oriģinālu.
+- **Jauns sākuma logs**: neona izkārtne, kas palaišanas laikā iedegas pa daļām, ar veltījumu Ciro, EmuLoader radītājam. Tā iedegas katras dienas pirmajā palaišanas reizē. Oriģināla attēli joprojām ir pieejami (**Izvēlne Opcijas > Pielāgot sākuma logu**).
+- **Mazāk failu sistēmā Windows**: Qt un pārējās bibliotēkas tagad ir failā `EmuLoader-ReLoaded.exe`. Blakus paliek tikai video atskaņotājs, `mpv-2.dll`. Pirmajā palaišanas reizē pēc atjaunināšanas šī versija pārvieto vecos DLL failus uz mapi `previous-version`.
+- **Palīdzība > Pārbaudīt valodas failu** (tulkotājiem): uzskaita iztulkotos tekstus, kas ir pārāk gari savai vietai, un var saglabāt katra loga attēlu. Aizstāj `langcheck.exe`.
+- **Linux**: rokasgrāmatā tagad teikts, kur ir Fedora MAME un kur tur likt ROM.

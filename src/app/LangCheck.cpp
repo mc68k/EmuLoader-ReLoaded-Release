@@ -1,8 +1,5 @@
-// langcheck - development tool: checks a language file against the windows' fixed layouts.
-//
-//   langcheck <lang.ini> [--grab <folder>]
-//
-// --grab also saves a picture of every window with the translation, to look over.
+// LangCheck - EmuLoader-ReLoaded --langcheck <lang.ini> [--grab <folder>]: checks a language file
+// against the windows' fixed layouts (LangCheck.h).
 //
 // Builds the windows whose texts don't make room by themselves (the main window's designed parts,
 // its picture selectors, and MAME Settings as it's laid out) twice, in English and with the language file, and lists
@@ -11,7 +8,8 @@
 // list opens as wide as its longest entry) (the control's width, or for an AutoSize label
 // the free space up to the next control on the side it grows to), where the English text
 // fits - or is wider than an English text that already doesn't fit. Fonts missing on this system
-// are replaced, but in both runs, so the comparison holds. Exit code: the number of problems.
+// are replaced, but in both runs, so the comparison holds.
+#include "LangCheck.h"
 #include "Language.h"
 #include "ScriptFonts.h"
 #include "VclRuntime.h"
@@ -24,7 +22,6 @@
 #include <QAbstractButton>
 #include <QApplication>
 #include <QLayout>
-#include <QLoggingCategory>
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDir>
@@ -37,6 +34,13 @@
 #include <QTextStream>
 #include <functional>
 #include <memory>
+#ifdef Q_OS_WIN
+#include <windows.h>
+#else
+#include <cstdio>
+#endif
+
+namespace eld {
 
 namespace {
 
@@ -127,13 +131,13 @@ QHash<QString, Measure> build(const char* name) {
     QWidget w;
     Ui ui;
     ui.setupUi(&w);
-    eld::vcl::apply(&w);
+    vcl::apply(&w);
     // windows whose pages EmuLoader lays out from their design (vcl::autoLayout): measured so
     if (QStringList{"FormMAMESettings"}.contains(name))
         for (QObject* o : w.children())
             if (auto* page = qobject_cast<QWidget*>(o); page && page->property("vclClass").toString().startsWith("TPanel") &&
                                                         page->property("vclAlign").toString() != "alTop") {
-                eld::vcl::autoLayout(page);
+                vcl::autoLayout(page);
                 if (page->layout()) {
                     page->layout()->activate();
                     page->resize(page->layout()->minimumSize().expandedTo(page->size()));
@@ -151,28 +155,36 @@ QHash<QString, Measure> build(const char* name) {
     return out;
 }
 
+// What it found, to the command prompt it was started from, or to where its output goes (> file,
+// | program). EmuLoader is a window program, which Windows gives no command prompt of its own.
+void print(const QString& text) {
+#ifdef Q_OS_WIN
+    HANDLE out = GetStdHandle(STD_OUTPUT_HANDLE);
+    const DWORD type = out && out != INVALID_HANDLE_VALUE ? GetFileType(out) : FILE_TYPE_UNKNOWN;
+    DWORD done = 0;
+    if (type == FILE_TYPE_DISK || type == FILE_TYPE_PIPE) {
+        const QByteArray b = QString(text).replace("\n", "\r\n").toUtf8();
+        WriteFile(out, b.constData(), DWORD(b.size()), &done, nullptr);
+        return;
+    }
+    if (!GetConsoleWindow() && !AttachConsole(ATTACH_PARENT_PROCESS)) return;
+    HANDLE console = CreateFileW(L"CONOUT$", GENERIC_READ | GENERIC_WRITE, FILE_SHARE_READ | FILE_SHARE_WRITE, nullptr, OPEN_EXISTING, 0, nullptr);
+    if (console == INVALID_HANDLE_VALUE) return;
+    // (the prompt doesn't wait for a window program, so it's there already: the results start under it)
+    const QString shown = "\r\n" + QString(text).replace("\n", "\r\n");
+    for (qsizetype at = 0; at < shown.size(); at += 8000) // (a console takes only so much at a time)
+        WriteConsoleW(console, reinterpret_cast<const wchar_t*>(shown.utf16()) + at, DWORD(std::min<qsizetype>(8000, shown.size() - at)), &done, nullptr);
+    CloseHandle(console);
+#else
+    std::fputs(text.toLocal8Bit().constData(), stdout);
+    std::fflush(stdout);
+#endif
+}
+
 } // namespace
 
-int main(int argc, char** argv) {
-#ifdef Q_OS_WIN
-    // With the real Windows fonts and style, as EmuLoader looks; no window shows on screen.
-    QApplication app(argc, argv);
-    // The original's .ico files hold PNG pictures with extra bytes after the image; Qt reads them
-    // fine, but libpng warns about each one ("IDAT: Extra compressed data").
-    QLoggingCategory::setFilterRules("qt.gui.imageio=false");
-    app.setStyle("windowsvista");
-#else
-    qputenv("QT_QPA_PLATFORM", "offscreen");
-    QApplication app(argc, argv);
-    // The original's .ico files hold PNG pictures with extra bytes after the image; Qt reads them
-    // fine, but libpng warns about each one ("IDAT: Extra compressed data").
-    QLoggingCategory::setFilterRules("qt.gui.imageio=false");
-    app.setStyle("Fusion");
-#endif
-    if (argc < 2) {
-        QTextStream(stderr) << "usage: langcheck <lang.ini>\n";
-        return 255;
-    }
+int checkLanguageFile(const QString& file, const QString& grab) {
+    grabFolder = grab;
     // The windows whose designed texts keep their room (the main window, the picture selectors), and
     // MAME Settings' pages as they're laid out here. The windows in layouts and the Settings tabs give their texts the room they need.
     struct Form { const char* name; std::function<QHash<QString, Measure>()> make; };
@@ -182,29 +194,28 @@ int main(int argc, char** argv) {
         {"FormImageLayoutSelector", [] { return build<Ui::FormImageLayoutSelector>("FormImageLayoutSelector"); }},
         {"FormImageCategorySelector", [] { return build<Ui::FormImageCategorySelector>("FormImageCategorySelector"); }},
     };
-    for (int i = 2; i + 1 < argc; ++i)
-        if (QString(argv[i]) == "--grab") grabFolder = QString::fromLocal8Bit(argv[i + 1]);
     if (!grabFolder.isEmpty()) QDir().mkpath(grabFolder);
     QHash<QString, QHash<QString, Measure>> english;
     for (const Form& f : forms) english[f.name] = f.make();
-    auto* lf = new eld::LanguageFile;
-    if (!lf->load(QString::fromLocal8Bit(argv[1]))) {
-        QTextStream(stderr) << "cannot read " << argv[1] << "\n";
+    auto lf = std::make_unique<LanguageFile>();
+    if (!lf->load(file)) {
+        print("Cannot read " + QDir::toNativeSeparators(file) + "\n");
         return 255;
     }
-    QCoreApplication::installTranslator(lf);
-    app.setProperty("translated", true);
+    QCoreApplication::installTranslator(lf.get());
+    qApp->setProperty("translated", true);
     // the language's fonts (Font=, FontSize=), as EmuLoader uses them
-    const eld::LanguageFile::Info info = eld::LanguageFile::readInfo(QString::fromLocal8Bit(argv[1]));
-    eld::ScriptFonts::setup(info.locale.isEmpty() ? info.id : info.locale, info.font, info.fontSize);
-    if (!eld::ScriptFonts::uiFamily().isEmpty() || eld::ScriptFonts::sizeDelta() != 0) {
+    const LanguageFile::Info info = LanguageFile::readInfo(file);
+    ScriptFonts::setup(info.locale.isEmpty() ? info.id : info.locale, info.font, info.fontSize);
+    if (!ScriptFonts::uiFamily().isEmpty() || ScriptFonts::sizeDelta() != 0) {
         QFont af = QApplication::font();
-        if (!eld::ScriptFonts::uiFamily().isEmpty()) af.setFamily(eld::ScriptFonts::uiFamily());
-        QApplication::setFont(eld::ScriptFonts::shown(af));
+        if (!ScriptFonts::uiFamily().isEmpty()) af.setFamily(ScriptFonts::uiFamily());
+        QApplication::setFont(ScriptFonts::shown(af));
     }
     // a larger size: every text is checked, the untranslated ones too
-    const bool sized = eld::ScriptFonts::sizeDelta() != 0 || !eld::ScriptFonts::uiFamily().isEmpty();
-    QTextStream out(stdout);
+    const bool sized = ScriptFonts::sizeDelta() != 0 || !ScriptFonts::uiFamily().isEmpty();
+    QString report;
+    QTextStream out(&report);
     int problems = 0, checked = 0;
     for (const Form& f : forms) {
         auto tr = f.make();
@@ -223,5 +234,10 @@ int main(int argc, char** argv) {
     }
     out << checked << (sized ? " texts checked (with the language's font size), " : " translated texts checked, ")
         << problems << " too long\n";
+    out.flush();
+    print(report);
+    QCoreApplication::removeTranslator(lf.get());
     return std::min(problems, 254);
 }
+
+} // namespace eld

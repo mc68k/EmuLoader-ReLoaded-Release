@@ -4,9 +4,11 @@ EmuLoader ReLoaded is built with Qt 6.4.2 (https://www.qt.io), by The Qt Company
 Qt is used under the GNU Lesser General Public License, version 3 (`Qt-LGPL-3.0.txt`, which adds to the GNU
 General Public License, version 3: `Qt-GPL-3.0.txt`).
 
-Qt's libraries are separate files next to EmuLoader-ReLoaded.exe (`Qt6Core.dll`, `Qt6Gui.dll`, `Qt6Widgets.dll`
-and the plugins in the `platforms`, `styles` and `imageformats` folders). They can be replaced with other builds
-of the same Qt version, built from the same source with changes of your own.
+On Windows, Qt is built into EmuLoader-ReLoaded.exe. To use a changed Qt, build the program again with it: EmuLoader
+ReLoaded's source code has everything that takes (https://github.com/mc68k/EmuLoader-ReLoaded-Release). In an MSYS2
+CLANG64 shell, `tools/build-qt-clang64.sh static` builds Qt from its source, and `make -f Makefile.clang64` builds
+EmuLoader ReLoaded with it. With a Qt in DLLs, the same Makefile builds a program that has them beside it, where they
+can be replaced. On Linux, Qt's libraries are separate files (in the AppImage, or the system's own).
 
 Qt's source code: https://download.qt.io/archive/qt/6.4/6.4.2/single/ and https://code.qt.io. EmuLoader
 ReLoaded uses Qt as it is, without changes.

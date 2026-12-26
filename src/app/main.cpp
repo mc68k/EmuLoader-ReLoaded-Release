@@ -13,7 +13,9 @@
 #include "FirstStart.h"
 #include "SplashScreen.h"
 #include "Frontend.h"
+#include "LangCheck.h"
 #include "Language.h"
+#include "OldRuntime.h"
 #include "MainWindow.h"
 
 #include "CrashLog.h"
@@ -62,8 +64,16 @@ int main(int argc, char** argv) {
     const bool useX11 = !qEnvironmentVariableIsSet("QT_QPA_PLATFORM") && !qEnvironmentVariableIsEmpty("WAYLAND_DISPLAY") &&
                         !qEnvironmentVariableIsEmpty("DISPLAY");
     if (useX11) qputenv("QT_QPA_PLATFORM", "xcb;wayland");
+    // --langcheck shows no windows: it needs no desktop either
+    for (int i = 1; i < argc; ++i)
+        if (qstrncmp(argv[i], "--langcheck", 11) == 0) qputenv("QT_QPA_PLATFORM", "offscreen");
 #endif
     eld::setUserFolderVariables();
+#ifdef QT_STATIC
+    // Qt is in the program: none of its parts from DLLs beside it (platforms\, styles\ of a version before this one),
+    // which would bring a second Qt with them
+    QCoreApplication::setLibraryPaths({});
+#endif
     QApplication app(argc, argv);
 #if defined(Q_OS_UNIX) && !defined(Q_OS_MACOS)
     if (useX11) qunsetenv("QT_QPA_PLATFORM");
@@ -88,7 +98,10 @@ int main(int argc, char** argv) {
     cli.addOption({"debug-log", "Write EmuLoaderRL\\diagnostic.log, whatever Preferences says."});
     // Install Update starts the new version with this, while the old one is still closing
     cli.addOption({"after-update", "Started by Install Update: waits for the version it replaced to close."});
+    cli.addOption({"langcheck", "For translators: lists the texts of a language file that are too long for their places, and exits.", "language file"});
+    cli.addOption({"grab", "With --langcheck: also saves a picture of each window with the translation in this folder.", "folder"});
     cli.process(app);
+    if (cli.isSet("langcheck")) return eld::checkLanguageFile(cli.value("langcheck"), cli.value("grab"));
 
     QString appDir = QCoreApplication::applicationDirPath();
     const QString files = eld::programFolder(); // data_template, lang: next to the program, or in the app bundle's Resources
@@ -188,6 +201,11 @@ int main(int argc, char** argv) {
     // The first start after an update from before 1.3.1: the documents this version doesn't have
     if (const int n = eld::moveRetiredDocs(appDir, data))
         eld::DiagnosticLog::write("update", QString("%1 old documents moved to previous-version").arg(n));
+#if defined(Q_OS_WIN) && defined(QT_STATIC)
+    // The first start after an update from a version that had Qt in DLLs beside it
+    if (const int n = eld::moveOldRuntime(appDir))
+        eld::DiagnosticLog::write("update", QString("%1 files of the version before (Qt's and the compiler's DLLs) moved to previous-version").arg(n));
+#endif
     // The splash screen (TFormStatus) while the main window is built and the games list read;
     // its effect plays to its end before the main window shows.
     eld::StartupSplash::show(fe);

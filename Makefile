@@ -15,7 +15,7 @@
 #   DLLs it uses are then gathered by make dist) or MPV_DLL=/path/to/mpv-2.dll (a single-file
 #   build, such as the one in a release's zip: make dist MPV_DLL=/g/EmuLoader-ReLoaded/mpv-2.dll).
 #   (Makefile.clang64 is another Windows build: clang, without CMake.)
-# Linux: Ubuntu, Debian, Mint, Fedora, Arch or openSUSE; `sudo apt install make` first.
+# Linux: Ubuntu, Debian, Mint, Fedora, Arch or openSUSE; install make first (`sudo apt install make`, `sudo dnf install make`, ...).
 #   build-linux/, dist-linux/. make deps installs mpv's library too.
 #   make install     installs it for you, with its icon in the applications menu (make uninstall)
 #   make appimage    dist-linux/EmuLoader-ReLoaded-x86_64.AppImage, one file to give others

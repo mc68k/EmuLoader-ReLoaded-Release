@@ -1,12 +1,8 @@
-## Novità della versione 1.3.3
+## Novità della versione 1.4.0
 
-EmuLoader ReLoaded per Linux, una modalità notte più graduale e correzioni. (Non c'è stata una versione 1.3.2.)
+Una nuova schermata iniziale, meno file su Windows e un controllo dei file di lingua.
 
-- **Linux**: EmuLoader ReLoaded ora è disponibile anche come AppImage, un solo file che funziona su Ubuntu 24.04 e successivi senza installare altro che MAME. Può aggiungersi al menu delle applicazioni, riproduce le anteprime video nella propria finestra, trova le impostazioni di MAME in `~/.mame`, e anche lì funziona "Installa aggiornamento".
-- **Modalità notte**: i colori appaiono e scompaiono in dissolvenza. Tutta la barra degli strumenti è scura, come i pulsanti accanto alla casella di ricerca. I titoli dei giochi il cui carattere era salvato in nero appaiono nei colori notturni e sono leggibili.
-- **Video**: in un pannello impostato su Video, un clic (o Maiusc+V) mette in pausa il video e un altro lo riprende. Alla fine il pannello mostra di nuovo la prima immagine invece di diventare nero. **Maiusc+V** funziona nella finestra principale, come dice la guida; prima non faceva nulla.
-- **Nessun video** mostra l'immagine intera, non più tagliata in basso.
-- **I pulsanti dei filtri** dei giochi disponibili/mancanti e dei genitori/cloni segnano all'avvio il filtro in uso nel loro menu. Prima era segnato sempre il primo, qualunque cosa mostrasse l'elenco.
-- **Il gioco selezionato resta selezionato** quando la modalità notte viene attivata o disattivata, i caratteri dei giochi cambiano o le cartelle delle ROM vengono ricontrollate.
-- **I giochi delle liste software** si caricano in una frazione di secondo. Prima poteva volerci mezzo minuto, con la finestra bloccata.
-- **Il nome completo**, EmuLoader ReLoaded, è in tutti i messaggi e nella guida, in ogni lingua. EmuLoader da solo ora indica sempre l'originale.
+- **Una nuova schermata iniziale**: un'insegna al neon che si accende pezzo per pezzo all'avvio, con un omaggio a Ciro, il creatore di EmuLoader. Si accende al primo avvio di ogni giorno. Le immagini dell'originale ci sono ancora (**Menu Opzioni > Personalizza schermata iniziale**).
+- **Meno file su Windows**: Qt e le altre librerie ora sono dentro `EmuLoader-ReLoaded.exe`. Accanto resta solo il lettore video, `mpv-2.dll`. Al primo avvio dopo un aggiornamento, questa versione sposta le vecchie DLL nella cartella `previous-version`.
+- **Aiuto > Controlla un file di lingua** (per i traduttori): elenca i testi tradotti troppo lunghi per il loro posto e può salvare un'immagine di ogni finestra. Sostituisce `langcheck.exe`.
+- **Linux**: la guida ora dice dov'è il MAME di Fedora e dove mettere lì le ROM.

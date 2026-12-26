@@ -3,6 +3,7 @@
 
 #include "ElWidgets.h"
 #include "SplashEffects.h"
+#include "TextFile.h"
 
 #include <QCoreApplication>
 #include <QDir>
@@ -33,7 +34,7 @@ SplashView::SplashView(const QString& imagesFolder, const SplashSettings& s, QWi
 SplashView::~SplashView() = default;
 
 void SplashView::setSettings(const SplashSettings& s) {
-    bool logo = s.alternateLogo != s_.alternateLogo;
+    bool logo = s.picture != s_.picture;
     s_ = s;
     if (logo) artworkDpr_ = 0;
     invalidate();
@@ -79,7 +80,18 @@ void SplashView::changeEvent(QEvent* e) {
     QWidget::changeEvent(e);
 }
 
-// LoadImageLogo: logo.png / logo2.png, or the 4K pictures (logo-4K.png, logo-4K_extra.png) when
+// The pictures in the data folder, where people put their own; then the ones that came with the
+// program, for a data folder made by an earlier version, which hasn't the newer pictures.
+QStringList SplashView::imageFolders() const {
+    return {imagesFolder_, QDir(programFolder()).filePath("data_template/resources/images")};
+}
+
+QSize SplashView::devicePixels() const {
+    const qreal k = devicePixelRatioF() * scale_;
+    return QSize(int(std::round(ArtW * k)), int(std::round(ArtH * k)));
+}
+
+// LoadImageLogo: neon.png / logo.png / logo2.png, or the 4K pictures (logo-4K.png, logo-4K_extra.png) when
 // the screen shows more pixels than the plain picture has.
 void SplashView::loadArtwork() {
     const qreal dpr = devicePixelRatioF();
@@ -89,25 +101,25 @@ void SplashView::loadArtwork() {
     QStringList names = need > 1960 * 1.05 ? QStringList{"logo-4K_extra.png", "logo-4K.png", "logo.png"}
                       : need > 980 * 1.05  ? QStringList{"logo-4K.png", "logo-4K_extra.png", "logo.png"}
                                            : QStringList{"logo.png"};
-    if (s_.alternateLogo) { // logo2-4K.png ..., else logo2.png, else the usual picture
-        QStringList alt;
-        for (const QString& n : names) alt << QString(n).replace("logo", "logo2");
-        alt.removeDuplicates();
-        if (!alt.contains("logo2.png")) alt << "logo2.png";
-        names = alt + names;
+    if (s_.picture != "original") { // neon-4K.png ... or logo2-4K.png ..., else neon.png or logo2.png, else the original's
+        const QString stem = s_.picture == "night" ? "logo2" : "neon";
+        QStringList chosen;
+        for (const QString& n : names) chosen << QString(n).replace("logo", stem);
+        names = chosen + names;
     }
     artwork_ = {};
-    for (const QString& n : names) {
-        QString f = QDir(imagesFolder_).filePath(n);
-        if (QFileInfo::exists(f) && artwork_.load(f)) break;
-    }
+    for (const QString& n : names)
+        for (const QString& folder : imageFolders()) {
+            const QString f = QDir(folder).filePath(n);
+            if (QFileInfo::exists(f) && artwork_.load(f)) return;
+        }
 }
 
 const QImage& SplashView::base() {
     if (baseValid_) return base_;
     loadArtwork();
     const qreal dpr = devicePixelRatioF() * scale_;
-    QSize px(int(std::round(ArtW * dpr)), int(std::round(ArtH * dpr)));
+    const QSize px = devicePixels();
     if (base_.size() != px) base_ = QImage(px, QImage::Format_RGB32);
     // painted scaled by hand, in artwork pixels: at a ratio of 1 while painting (a painter on an image
     // with a ratio scales by it too, which zoomed Ultra Size's picture by 1.5 twice and cut it off),
@@ -216,6 +228,9 @@ QRect SplashView::versionRect() const {
     int w = std::max(fm.horizontalAdvance(version_), fb.horizontalAdvance(buildText())) + 6;
     int h = fm.height() + 2 + fb.height() + 1;
     // -1: against the right edge (the left one, right to left)
+    // over the neon sign, the default place is the top left corner: the spiral is at the top right
+    if (s_.picture == "neon" && s_.versionX == SplashSettings::defaultVersionX && s_.versionY == SplashSettings::defaultVersionY)
+        return QRect(10, 8, w, h);
     int x = s_.versionX < 0 ? (rightToLeft() ? 10 : ArtW - w - 10) : std::clamp(s_.versionX, 0, ArtW - w);
     int y = std::clamp(s_.versionY, 0, ArtH - h);
     return QRect(x, y, w, h);
@@ -245,6 +260,8 @@ void SplashView::drawProgress(QPainter& p) const {
 
 void SplashView::play(const QString& effect, bool insertCoin) {
     effect_ = SplashSettings::effectKeys().contains(effect) ? effect : QString("none");
+    // (its pictures can't be read: none, rather than a moment of nothing)
+    if (effect_ == "neon" && !loadNeon(*cache_, imageFolders(), devicePixels())) effect_ = "none";
     insertCoin_ = insertCoin;
     cache_->reset();
     skippedAt_ = -1;
@@ -324,11 +341,12 @@ void SplashView::paintEvent(QPaintEvent*) {
     const QImage& img = base();
     if (effectRunning()) {
         paintSplashEffect(p, effect_, effectTime(), img, *cache_);
+        if (effect_ == "neon") drawTexts(p); // readable from the start, as the sign lights up behind them
     } else {
         paintAfterEffect(p, playing_ ? effect_ : QString("none"), img, *cache_);
         if (insertCoin_ && playing_) {
             double end = finishedAt_ >= 0 ? finishedAt_ : splashEffectDuration(effect_);
-            paintInsertCoin(p, std::max(0.0, effectTime() - end));
+            paintInsertCoin(p, std::max(0.0, effectTime() - end), s_.picture == "neon");
         }
     }
 }

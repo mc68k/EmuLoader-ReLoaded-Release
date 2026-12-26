@@ -102,8 +102,8 @@ Checking for updates
 =Rechercher des mises à jour
 Troubleshooting
 =Dépannage
-EmuLoader ReLoaded 1.3.3
-=EmuLoader ReLoaded 1.3.3
+EmuLoader ReLoaded 1.4.0
+=EmuLoader ReLoaded 1.4.0
 Build: dev
 =Build : dev
 User guide for EmuLoader ReLoaded, the C++/Qt continuation of EmuLoader, for MAME and HBMAME.
@@ -124,8 +124,8 @@ In this guide, <span class="tag new">New</span> marks something the original doe
 =Dans ce guide, <span class="tag new">Nouveau</span> signale ce que l'original n'a pas et <span class="tag diff">Différent</span> ce qui fonctionne autrement. Toutes les différences sont aussi regroupées dans <a href="#differences">Différences avec l'original</a>.
 Everything of the original is ported, except a few features left out on purpose, listed under <a href="#notyet">Left out on purpose</a>.
 =Tout ce que contient l'original a été porté, sauf quelques fonctions laissées de côté volontairement, énumérées dans <a href="#notyet">Laissé de côté volontairement</a>.
-EmuLoader ReLoaded comes as a zip file (<code>EmuLoader-ReLoaded-1.3.3-windows.zip</code>) and, for those who'd rather not unzip, as a setup program (<code>EmuLoader-ReLoaded-1.3.3-setup.exe</code>). Both hold the same program.
-=EmuLoader ReLoaded est fourni sous forme de fichier zip (<code>EmuLoader-ReLoaded-1.3.3-windows.zip</code>) et, pour ceux qui préfèrent ne pas décompresser, de programme d'installation (<code>EmuLoader-ReLoaded-1.3.3-setup.exe</code>). Les deux contiennent le même programme.
+EmuLoader ReLoaded comes as a zip file (<code>EmuLoader-ReLoaded-1.4.0-windows.zip</code>) and, for those who'd rather not unzip, as a setup program (<code>EmuLoader-ReLoaded-1.4.0-setup.exe</code>). Both hold the same program.
+=EmuLoader ReLoaded est fourni sous forme de fichier zip (<code>EmuLoader-ReLoaded-1.4.0-windows.zip</code>) et, pour ceux qui préfèrent ne pas décompresser, de programme d'installation (<code>EmuLoader-ReLoaded-1.4.0-setup.exe</code>). Les deux contiennent le même programme.
 <span class="tag new">New</span> With the setup program
 =<span class="tag new">Nouveau</span> Avec le programme d'installation
 Start the setup program. It looks for MAME on your drives and shows the MAME program it found; click <b>Browse...</b> to choose another, or leave the box empty. EmuLoader ReLoaded is set up to use it the first time it starts (unless it brings your settings over from another EmuLoader, which has its own).
@@ -142,8 +142,8 @@ Using your existing EmuLoader folder
 =Utiliser votre dossier EmuLoader existant
 Make a backup copy of your EmuLoader folder.
 =Faites une copie de sauvegarde de votre dossier EmuLoader.
-Unzip <code>EmuLoader-ReLoaded-1.3.3-windows.zip</code>. Then either:
-=Décompressez <code>EmuLoader-ReLoaded-1.3.3-windows.zip</code>. Ensuite, au choix :
+Unzip <code>EmuLoader-ReLoaded-1.4.0-windows.zip</code>. Then either:
+=Décompressez <code>EmuLoader-ReLoaded-1.4.0-windows.zip</code>. Ensuite, au choix :
 copy the <em>contents</em> of its <code>EmuLoader-ReLoaded</code> folder into your EmuLoader folder (nothing of the original is overwritten; the program is <code>EmuLoader-ReLoaded.exe</code>), or
 =copiez le <em>contenu</em> de son dossier <code>EmuLoader-ReLoaded</code> dans votre dossier EmuLoader (rien de l'original n'est remplacé ; le programme est <code>EmuLoader-ReLoaded.exe</code>), ou
 leave it where it is and start it with the data folder as a parameter:
@@ -172,8 +172,8 @@ Put it in a folder where it can stay, for example <code>Applications</code> in y
 =Mettez-le dans un dossier où il peut rester, par exemple <code>Applications</code> dans votre dossier personnel. Faites un clic droit dessus, ouvrez ses propriétés et autorisez son exécution comme programme. Double-cliquez ensuite dessus.
 At the first start it asks whether to add itself to the applications menu: click <b>OK</b>. Help &gt; <b>Show in the Applications Menu</b> adds it or takes it out later.
 =Au premier démarrage, il demande s'il doit s'ajouter au menu des applications : cliquez sur <b>OK</b>. [[Help]] &gt; <b>[[Show in the Applications Menu]]</b> permet de l'ajouter ou de le retirer plus tard.
-Set up MAME as in <b>Starting fresh</b>, from step 3. The MAME of Ubuntu's own package is <code>/usr/games/mame</code>.
-=Configurez MAME comme dans <b>Partir de zéro</b>, à partir de l'étape 3. Le MAME du paquet d'Ubuntu est <code>/usr/games/mame</code>.
+Set up MAME as in <b>Starting fresh</b>, from step 3. The MAME of Ubuntu's own package is <code>/usr/games/mame</code>. Fedora's (<code>sudo dnf install mame</code>) is <code>/usr/bin/mame</code>; put your ROMs in <code>.local/share/mame/roms</code> in your home folder.
+=Configurez MAME comme dans <b>Partir de zéro</b>, à partir de l'étape 3. Le MAME du paquet d'Ubuntu est <code>/usr/games/mame</code>. Celui de Fedora (<code>sudo dnf install mame</code>) est <code>/usr/bin/mame</code> ; mettez vos ROM dans <code>.local/share/mame/roms</code>, dans votre dossier personnel.
 Your settings, games lists and favorites are in <code>.local/share/EmuLoader-ReLoaded</code> in your home folder. It's a hidden folder: <kbd>Ctrl</kbd>+<kbd>H</kbd> shows it in Ubuntu's file manager.
 =Vos paramètres, listes des jeux et favoris sont dans <code>.local/share/EmuLoader-ReLoaded</code>, dans votre dossier personnel. C'est un dossier caché : <kbd>Ctrl</kbd>+<kbd>H</kbd> l'affiche dans le gestionnaire de fichiers d'Ubuntu.
 The main window with Ms. Pac-Man selected.
@@ -1048,10 +1048,12 @@ The splash screen is the original's status window: the EmuLoader artwork with th
 =<b>[[Customize Splash Screen]]</b> ([[Menu Options]]) montre l'écran de démarrage avec des textes d'exemple et ses réglages à côté :
 Settings &gt; Splash Screen.
 =Paramètres &gt; [[Splash Screen]].
-<b>Logo Image Settings</b>: Alternate Logo (<code>logo2.png</code>, the "Night Mode Edition" artwork), Alternate Text Layout (the title beside the timer, the progress bar above it), and Ultra Size, which makes the splash screen half as big again. On a high-resolution screen the sharper 4K artwork is used by itself.
-=<b>[[Logo Image Settings]]</b> : « [[Alternate Logo]] » (<code>logo2.png</code>, l'illustration « Night Mode Edition »), « [[Alternate Text Layout]] » (le titre à côté de la minuterie, la barre de progression au-dessus) et « [[Ultra Size (1.5x)]] », qui agrandit l'écran de démarrage de moitié. Sur un écran haute résolution, l'illustration 4K, plus nette, est utilisée d'elle-même.
+<b>Logo Image Settings</b>: Picture (Neon Sign, Original or Night Mode Edition), Alternate Text Layout (the title beside the timer, the progress bar above it), and Ultra Size, which makes the splash screen half as big again. On a high-resolution screen the sharper 4K artwork is used by itself. Choosing Original or Night Mode Edition also turns the Neon Sign effect off.
+=<b>[[Logo Image Settings]]</b> : « [[Picture]] » ([[Neon Sign]], [[Original]], [[Night Mode Edition]]), « [[Alternate Text Layout]] » (le titre à côté de la minuterie, la barre de progression au-dessus) et « [[Ultra Size (1.5x)]] », qui agrandit l'écran de démarrage de moitié. Sur un écran haute résolution, l'illustration 4K, plus nette, est utilisée d'elle-même. Choisir [[Original]] ou [[Night Mode Edition]] désactive aussi l'effet [[Neon Sign]].
 <b>Startup Effect</b> <span class="tag new">New</span>: an arcade effect played while EmuLoader ReLoaded starts:
 =<b>[[Startup Effect]]</b> <span class="tag new">Nouveau</span> : un effet d'arcade joué pendant le démarrage d'EmuLoader ReLoaded :
+<b>Neon Sign</b>: the sign lights up piece by piece, and the tribute to Ciro comes on last;
+=<b>[[Neon Sign]]</b> : l'enseigne s'allume morceau par morceau, et l'hommage à Ciro s'illumine en dernier ;
 <b>Vector Grid</b>: a neon grid scrolls toward you, and the splash screen rises above it and fills the window;
 =<b>[[Vector Grid]]</b> : une grille au néon défile vers vous, et l'écran de démarrage s'élève au-dessus et remplit la fenêtre ;
 <b>Marquee Light-Up</b>: the artwork stutters on like a fluorescent marquee, then glows;
@@ -1064,8 +1066,8 @@ Settings &gt; Splash Screen.
 =<b>[[High Scores]]</b> : un tableau des meilleurs scores s'écrit. La première ligne est CAC, 19742021 : Ciro Alfredo Consentino, 1974–2021, le créateur d'EmuLoader ;
 <b>Signal Glitch</b>: the picture comes in torn and out of sync, then snaps clean.
 =<b>[[Signal Glitch]]</b> : l'image arrive déchirée et désynchronisée, puis devient nette d'un coup.
-<b>Random</b> plays a different one each time (never the same twice in a row); <b>None</b> plays none. <b>Insert Coin</b> adds a blinking INSERT COIN after the effect, with any choice, Random and None included. <b>Preview</b> plays it in the window. The effect plays while the games list is read; after it, the splash screen stays about a second more, so you can see it. At startup, a click or a key skips the effect, and another one closes the splash screen.
-=<b>[[Random]]</b> en joue un différent à chaque fois (jamais le même deux fois de suite) ; <b>[[None]]</b> n'en joue aucun. <b>[[Insert Coin]]</b> ajoute après l'effet un INSERT COIN clignotant, quel que soit le choix. <b>[[Preview]]</b> le joue dans la fenêtre. L'effet dure pendant la lecture de la liste des jeux ; après lui, l'écran de démarrage reste encore environ une seconde pour que vous puissiez le voir. Au démarrage, un clic ou une touche passe l'effet, et un autre ferme l'écran de démarrage.
+<b>Random</b> plays a different one each time (never the same twice in a row); <b>None</b> plays none. <b>Insert Coin</b> adds a blinking INSERT COIN after the effect, with any choice, Random and None included. <b>Preview</b> plays it in the window. The effect plays while the games list is read; after it, the splash screen stays about a second more, so you can see it. At startup, a click or a key skips the effect, and another one closes the splash screen. <b>Only at the first start of the day</b> plays the effect once a day, and is on by default for the Neon Sign.
+=<b>[[Random]]</b> en joue un différent à chaque fois (jamais le même deux fois de suite) ; <b>[[None]]</b> n'en joue aucun. <b>[[Insert Coin]]</b> ajoute après l'effet un INSERT COIN clignotant, quel que soit le choix. <b>[[Preview]]</b> le joue dans la fenêtre. L'effet dure pendant la lecture de la liste des jeux ; après lui, l'écran de démarrage reste encore environ une seconde pour que vous puissiez le voir. Au démarrage, un clic ou une touche passe l'effet, et un autre ferme l'écran de démarrage. <b>[[Only at the first start of the day]]</b> joue l'effet une fois par jour ; pour « [[Neon Sign]] », c'est activé par défaut.
 <b>Text Font Colors</b>: the color of the title, message, timer, count ("Software") and version, their shadows (one color for all, or one each) and the shadows' distance.
 =<b>[[Text Font Colors]]</b> : la couleur du titre, du message, de la minuterie, du compteur (« [[Software]] ») et de la version, leurs ombres (une couleur pour toutes, ou une chacune) et la distance des ombres.
 <b>Version X / Y</b>: where the version is. You can also drag it on the picture. <span class="tag diff">Different</span> It's at the top right by default (640, 20), clear of both pictures' artwork, and a little larger than in the original. The original's default place (under the logo, where it overlaps the alternate picture) is moved there too; a place you chose yourself is kept. Default &gt; Version puts it back.
@@ -1076,8 +1078,8 @@ Settings &gt; Splash Screen.
 =<b>[[Progress Bar]]</b> : les jeux de couleurs de l'original (désert, herbe, argent...), ou des couleurs personnalisées. « [[Copy Current Colors To Custom]] » commence le vôtre à partir de celui affiché.
 <b>Default</b>: Colors, Version and Progress put those back as they were.
 =<b>[[Default]]</b> : « [[Colors]] », « [[Version]] » et « [[Progress]] » les remettent comme au départ.
-OK saves them in <code>ini_files\\splash.ini</code> [Splash], with the original's keys (the original's <code>splash.ini</code> is copied the first time), plus <code>Effect</code> and <code>InsertCoin</code>. The arcade lettering is <a href="https://fonts.google.com/specimen/Press+Start+2P">Press Start 2P</a> by CodeMan38 (zone38.net), built into the program; its license (SIL Open Font License) is in <code>licenses\\PressStart2P-OFL.txt</code>. The timer and count use Consolas, as the original does where Windows has no Terminal font.
-=« [[OK]] » les enregistre dans <code>ini_files\\splash.ini</code> [Splash], avec les clés de l'original (son <code>splash.ini</code> est copié la première fois), plus <code>Effect</code> et <code>InsertCoin</code>. Le lettrage d'arcade est <a href="https://fonts.google.com/specimen/Press+Start+2P">Press Start 2P</a> de CodeMan38 (zone38.net), intégré au programme ; sa licence (SIL Open Font License) est dans <code>licenses\\PressStart2P-OFL.txt</code>. La minuterie et le compteur utilisent Consolas, comme l'original quand Windows n'a pas de police Terminal.
+OK saves them in <code>ini_files\\splash.ini</code> [Splash], with the original's keys (the original's <code>splash.ini</code> is copied the first time), plus <code>Picture</code>, <code>Effect</code>, <code>EffectOncePerDay</code> and <code>InsertCoin</code>. The arcade lettering is <a href="https://fonts.google.com/specimen/Press+Start+2P">Press Start 2P</a> by CodeMan38 (zone38.net), built into the program; its license (SIL Open Font License) is in <code>licenses\\PressStart2P-OFL.txt</code>. The timer and count use Consolas, as the original does where Windows has no Terminal font.
+=« [[OK]] » les enregistre dans <code>ini_files\\splash.ini</code> [Splash], avec les clés de l'original (son <code>splash.ini</code> est copié la première fois), plus <code>Picture</code>, <code>Effect</code>, <code>EffectOncePerDay</code> et <code>InsertCoin</code>. Le lettrage d'arcade est <a href="https://fonts.google.com/specimen/Press+Start+2P">Press Start 2P</a> de CodeMan38 (zone38.net), intégré au programme ; sa licence (SIL Open Font License) est dans <code>licenses\\PressStart2P-OFL.txt</code>. La minuterie et le compteur utilisent Consolas, comme l'original quand Windows n'a pas de police Terminal.
 <span class="tag new">New</span> Every text in EmuLoader ReLoaded's windows, menus, messages and tooltips can be translated with a language file, a plain text file in the <code>lang</code> folder next to the program (or in the data folder's <code>lang</code> folder).
 =<span class="tag new">Nouveau</span> Tous les textes des fenêtres, menus, messages et info-bulles d'EmuLoader ReLoaded peuvent être traduits avec un fichier de langue, un simple fichier texte dans le dossier <code>lang</code> à côté du programme (ou dans le dossier <code>lang</code> du dossier de données).
 <b>Choosing it</b>: a clean install asks which language to use when there's more than English, with the Windows display language already selected when there's a file for it. Change it later in Settings &gt; General &gt; Language; the new language is used from the next start.
@@ -1130,10 +1132,12 @@ Most windows grow to fit their texts, so a translation longer than the English (
 =<b>Les boutons, les éléments de liste et les titres de cadres gardent leur taille.</b> C'est là que les mots courts comptent le plus (« [[Select]] », « [[Reset]] », « [[Default]] »). Un <code>\\n</code> répartit un libellé ou une case à cocher sur deux lignes quand il y a la place en dessous.
 Checking a translation
 =Vérifier une traduction
-<b>Checking a translation</b>: <code>langcheck.exe</code>, next to <code>EmuLoader-ReLoaded.exe</code>, builds the windows whose texts keep a fixed place (the main window, its picture selectors and MAME Settings) in English and with the translation, and lists each text that is too long (the other windows grow to fit their texts), with the pixels it needs and has. Run it from a command prompt in the EmuLoader ReLoaded folder:
-=<b>Vérifier une traduction</b> : <code>langcheck.exe</code>, à côté de <code>EmuLoader-ReLoaded.exe</code>, construit les fenêtres dont les textes ont une place fixe (la fenêtre principale, ses sélecteurs d'images et les réglages de MAME) en anglais et avec la traduction, et énumère chaque texte trop long (les autres fenêtres s'adaptent), avec les pixels qu'il lui faut et ceux qu'il a. Lancez-le depuis une invite de commandes dans le dossier d'EmuLoader ReLoaded :
-<code>langcheck lang\\de.ini\nlangcheck lang\\de.ini --grab pictures</code>
-=<code>langcheck lang\\de.ini\nlangcheck lang\\de.ini --grab pictures</code>
+The easy way: <b>Help &gt; Check a Language File...</b> Choose the file and click <b>Check</b>.
+=Le plus simple : <b>[[Help]] &gt; [[Check a Language File...]]</b> Choisissez le fichier et cliquez sur <b>[[Check a Language File|Check]]</b>.
+<b>Checking a translation</b>: <code>EmuLoader-ReLoaded.exe --langcheck</code> builds the windows whose texts keep a fixed place (the main window, its picture selectors and MAME Settings) in English and with the translation, and lists each text that is too long (the other windows grow to fit their texts), with the pixels it needs and has. Run it from a command prompt in the EmuLoader ReLoaded folder:
+=<b>Vérifier une traduction</b> : <code>EmuLoader-ReLoaded.exe --langcheck</code> construit les fenêtres dont les textes ont une place fixe (la fenêtre principale, ses sélecteurs d'images et les réglages de MAME) en anglais et avec la traduction, et énumère chaque texte trop long (les autres fenêtres s'adaptent), avec les pixels qu'il lui faut et ceux qu'il a. Lancez-le depuis une invite de commandes dans le dossier d'EmuLoader ReLoaded :
+<code>EmuLoader-ReLoaded --langcheck lang\\de.ini\nEmuLoader-ReLoaded --langcheck lang\\de.ini --grab pictures</code>
+=<code>EmuLoader-ReLoaded --langcheck lang\\de.ini\nEmuLoader-ReLoaded --langcheck lang\\de.ini --grab pictures</code>
 <code>--grab</code> also saves a picture of each window with the translation in the folder\n<code>pictures</code>, to look over without opening every window. A text is reported when it doesn't fit\nwhere the English does, or when it's wider than an English text that already doesn't fit.
 =<code>--grab</code> enregistre aussi une image de chaque fenêtre avec la traduction dans le dossier\n<code>pictures</code>, à parcourir sans ouvrir chaque fenêtre. Un texte est signalé quand il ne tient pas\nlà où l'anglais tient, ou quand il est plus large qu'un texte anglais qui ne tient déjà pas.
 File (in the <code>EmuLoaderRL</code> folder)
@@ -1406,6 +1410,8 @@ When there's a newer version, the Update Available window shows what's new in it
 =<b>[[Install Update]]</b> : EmuLoader ReLoaded télécharge la nouvelle version, vérifie que le téléchargement est complet et intact (d'après la somme de contrôle que donne GitHub ; il ne télécharge que depuis une adresse https sécurisée), place les nouveaux fichiers dans son dossier et redémarre sur la nouvelle version. Si GitHub ne donne pas de somme de contrôle, EmuLoader ReLoaded dit qu'il ne peut pas vérifier le téléchargement et demande avant de continuer : <b>[[OK]]</b> l'installe quand même, et <b>[[Cancel]]</b> (par défaut) ne change rien. Vos réglages, listes des jeux, favoris et autres données restent tels quels : seuls les fichiers du programme sont remplacés. La version remplacée est gardée dans le dossier <code>previous-version</code> (seulement la dernière), avec une note disant de quelle version il s'agit ; pour y revenir, fermez EmuLoader ReLoaded et copiez ces fichiers sur ceux du dossier du programme.
 <b>On Linux</b>, Install Update replaces the AppImage file, and the version it replaced is kept in <code>previous-version</code>, in the folder with your settings. A copy you built from the source shows the commands that get and install the new version instead; <b>Copy Commands</b> copies them.
 =<b>Sous Linux</b>, [[Install Update]] remplace le fichier AppImage, et la version remplacée est conservée dans <code>previous-version</code>, dans le dossier de vos paramètres. Une copie compilée à partir des sources montre plutôt les commandes qui récupèrent et installent la nouvelle version ; <b>[[Copy Commands]]</b> les copie.
+<b>Windows</b>: Qt and the other libraries are now inside <code>EmuLoader-ReLoaded.exe</code>. The first time this version starts after an update, it moves the old DLLs to the <code>previous-version</code> folder.
+=<b>Windows</b> : Qt et les autres bibliothèques sont maintenant dans <code>EmuLoader-ReLoaded.exe</code>. Au premier démarrage après une mise à jour, cette version déplace les anciennes DLL dans le dossier <code>previous-version</code>.
 <b>Download It Myself</b> opens the release's page in your web browser, with the zip. To update yourself, close EmuLoader ReLoaded, then unzip the new version over the old one.
 =<b>[[Download It Myself]]</b> ouvre la page de la version dans votre navigateur, avec le zip. Pour faire la mise à jour vous-même, fermez EmuLoader ReLoaded, puis décompressez la nouvelle version par-dessus l'ancienne.
 <b>Skip This Version</b>: the weekly check doesn't mention that version again (Check for Updates still does).
@@ -1428,8 +1434,8 @@ Menu Options &gt; MAME/Arcade &gt; Create Arcade Games List after updating MAME,
 =[[Menu Options]] &gt; [[MAME/Arcade]] &gt; [[Create Arcade Games List]] après une mise à jour de MAME, et [[Reload Arcade ROMs Folders]] après avoir ajouté des ROM.
 Windows won't start the program
 =Windows ne veut pas démarrer le programme
-The program isn't signed, so Windows SmartScreen may warn about it. Click More info &gt; Run anyway. Keep the DLLs and the <code>platforms</code>, <code>styles</code> and <code>imageformats</code> folders next to <code>EmuLoader-ReLoaded.exe</code>.
-=Le programme n'est pas signé ; Windows SmartScreen peut donc afficher un avertissement. Cliquez sur « Informations complémentaires » &gt; « Exécuter quand même ». Laissez les DLL et les dossiers <code>platforms</code>, <code>styles</code> et <code>imageformats</code> à côté de <code>EmuLoader-ReLoaded.exe</code>.
+The program isn't signed, so Windows SmartScreen may warn about it. Click More info &gt; Run anyway.
+=Le programme n'est pas signé ; Windows SmartScreen peut donc afficher un avertissement. Cliquez sur « Informations complémentaires » &gt; « Exécuter quand même ».
 EmuLoader ReLoaded says its settings file couldn't be read
 =EmuLoader ReLoaded dit que son fichier de réglages n'a pas pu être lu
 The file is there, but another program had it open at that moment (a backup or sync program, usually). EmuLoader ReLoaded closes without changing anything, so that empty settings are never saved over yours: close the other program, or wait a moment, and start EmuLoader ReLoaded again. The same care is taken with the smaller settings files and the favorites while EmuLoader ReLoaded runs: a file that can't be read is left as it is.

@@ -31,7 +31,7 @@ struct Release {
     QString page;     // the release's page (html_url)
     QString notes;    // what's new (the release's text, Markdown)
     bool prerelease = false;
-    // the download: the Windows zip ("EmuLoader-ReLoaded-1.3.3-windows.zip"), or the file whose
+    // the download: the Windows zip ("EmuLoader-ReLoaded-1.4.0-windows.zip"), or the file whose
     // name ends as parse() was told to look for. Empty url when there's none
     struct Zip {
         QString name;

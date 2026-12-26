@@ -2,15 +2,20 @@
 # shell (pacman -S make git), the llvm-mingw compiler and a Qt built with it.
 # (The file named Makefile is the other MSYS2 build: MSYS2's own GCC and Qt, through CMake.)
 #
-#   make -f Makefile.clang64            builds build-make/EmuLoader-ReLoaded.exe (-j8: eight at a time)
-#   make -f Makefile.clang64 deploy     also puts Qt's and the compiler's DLLs beside it, so it runs from anywhere
+#   make -f Makefile.clang64            builds build-static/EmuLoader-ReLoaded.exe (-j8: eight at a time)
+#                                       (build-make/ with a Qt that is DLLs)
+#   make -f Makefile.clang64 deploy     with those, also puts Qt's and the compiler's DLLs beside it, so it runs from anywhere
 #   make -f Makefile.clang64 run        builds, deploys and starts it
-#   make -f Makefile.clang64 clean      deletes build-make, for a build from nothing
+#   make -f Makefile.clang64 clean      deletes that folder, for a build from nothing
 #
 # Where things are (make QT=... LLVM=... to say otherwise):
-QT    ?= F:/msys64/EmuLoader/qt6-clang
-LLVM  ?= F:/msys64/EmuLoader/llvm-mingw
-BUILD ?= build-make
+ROOT  ?= F:/msys64/EmuLoader
+# (a static Qt, tools/build-qt-clang64.sh static, when it's there: Qt and the compiler's libraries are then in the
+# program, and it needs no DLLs; else the one with DLLs)
+QT    ?= $(firstword $(wildcard $(ROOT)/qt6-clang-static) $(ROOT)/qt6-clang)
+LLVM  ?= $(ROOT)/llvm-mingw
+STATIC := $(if $(wildcard $(QT)/bin/Qt6Core.dll),,1)
+BUILD ?= $(if $(STATIC),build-static,build-make)
 #
 # CMakeLists.txt stays the build the releases are made with. This file takes its list
 # of sources from the folders themselves (every .cpp in src/core, src/ui and src/app, every
@@ -56,6 +61,16 @@ LIBS     := -L$(QT)/lib -lQt6Widgets -lQt6Gui -ld3d11 -ldxgi -ldxguid -lQt6Core 
             -lmingw32 -lQt6EntryPoint -pthread -lshlwapi -lshell32 -lwinhttp -lkernel32 -luser32 \
             -lgdi32 -lwinspool -lole32 -loleaut32 -luuid -lcomdlg32 -ladvapi32
 
+ifdef STATIC
+# what Qt's own lists (.prl) say its libraries and plugins need, each once, and those plugins
+PLUGINS := platforms/qwindows styles/qwindowsvistastyle imageformats/qgif imageformats/qico imageformats/qjpeg
+PRL     := $(QT)/lib/Qt6Widgets.prl $(PLUGINS:%=$(QT)/plugins/%.prl)
+QTLIBS  := $(sort $(shell sed -n 's/^QMAKE_PRL_LIBS = //p' $(PRL) | tr -d '\r' | \
+             sed -e 's|$$$$\[QT_INSTALL_LIBS\]|$(QT)/lib|g' -e 's|$$$$\[QT_INSTALL_PLUGINS\]|$(QT)/plugins|g' -e 's|$$$$\[QT_INSTALL_PREFIX\]|$(QT)|g'))
+LIBS    := -static $(foreach p,$(PLUGINS),$(QT)/plugins/$(dir $(p))lib$(notdir $(p)).a) $(QTLIBS) \
+           -lmingw32 $(QT)/lib/libQt6EntryPoint.a -lshlwapi -lwinhttp -lcomdlg32 -lwinspool -loleaut32 -limm32
+endif
+
 CPP  := $(wildcard src/core/*.cpp src/ui/*.cpp src/app/*.cpp)
 C    := $(wildcard third_party/lzma/*.c) third_party/miniz/miniz.c
 UI   := $(wildcard forms/*.ui)
@@ -64,7 +79,7 @@ UI   := $(wildcard forms/*.ui)
 MOCH := $(shell grep -l Q_OBJECT src/app/*.h src/ui/*.h)
 MOCS := $(patsubst %.h,$(GEN)/moc_%.cpp,$(notdir $(MOCH)))
 UIH  := $(patsubst forms/%.ui,$(GEN)/ui_%.h,$(UI))
-QRCS := $(GEN)/qrc_fonts.cpp $(GEN)/qrc_menus.cpp
+QRCS := $(GEN)/qrc_fonts.cpp $(GEN)/qrc_menus.cpp $(if $(STATIC),$(GEN)/plugins.cpp)
 OBJS := $(patsubst %.cpp,$(OBJ)/%.o,$(CPP)) $(patsubst %.c,$(OBJ)/%.o,$(C)) \
         $(patsubst $(GEN)/%.cpp,$(OBJ)/gen/%.o,$(MOCS) $(QRCS)) $(OBJ)/emuloader_rc.o
 vpath %.h src/app src/ui
@@ -116,6 +131,12 @@ $(GEN)/qrc_menus.cpp: forms/menus.qrc forms/FormMain.menus.json
 	@mkdir -p $(GEN)
 	@$(RCC) --no-zstd -name menus $< -o $@
 
+# (a static Qt's plugins: named, so that they're linked in)
+$(GEN)/plugins.cpp: Makefile.clang64
+	@mkdir -p $(GEN)
+	@printf '#include <QtPlugin>\n' > $@
+	@for p in QWindowsIntegrationPlugin QWindowsVistaStylePlugin QGifPlugin QICOPlugin QJpegPlugin; do echo "Q_IMPORT_PLUGIN($$p)"; done >> $@
+
 # The build's name and the file properties: looked at on every make, rewritten only when they
 # say something new (so a make that changed nothing compiles nothing)
 $(GEN)/BuildRev.h: FORCE
@@ -134,13 +155,16 @@ $(OBJ)/emuloader_rc.o: $(GEN)/emuloader.rc data_template/EmuLoader.ico
 
 # Qt's and the compiler's DLLs beside the program: it then starts from anywhere (Explorer too),
 # whatever is on the path. mpv-2.dll (the video player) is not here: copy yours beside it.
+# (with a static Qt there are none)
 deploy: all
+ifndef STATIC
 	@mkdir -p $(BUILD)/platforms $(BUILD)/styles $(BUILD)/imageformats
 	@cp $(QT)/bin/Qt6Core.dll $(QT)/bin/Qt6Gui.dll $(QT)/bin/Qt6Widgets.dll $(BUILD)/
 	@cp $(RUNTIME)/libc++.dll $(RUNTIME)/libunwind.dll $(BUILD)/
 	@cp $(QT)/plugins/platforms/qwindows.dll $(BUILD)/platforms/
 	@cp $(QT)/plugins/styles/*.dll $(BUILD)/styles/
 	@cp $(QT)/plugins/imageformats/qgif.dll $(QT)/plugins/imageformats/qico.dll $(QT)/plugins/imageformats/qjpeg.dll $(BUILD)/imageformats/
+endif
 	@echo "Ready to run: $(EXE)"
 
 run: deploy

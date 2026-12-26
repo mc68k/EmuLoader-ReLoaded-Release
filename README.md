@@ -79,7 +79,9 @@ using `EmuLoader.exe` as before.
 Nothing else has to be installed. Your settings, games lists and favorites are in
 `.local/share/EmuLoader-ReLoaded` in your home folder, a hidden folder (**Ctrl+H** shows it in the file manager).
 
-On a Mac, EmuLoader ReLoaded can be built from the source (see `BUILDING.md`). This hasn't been tried on a Mac yet.
+On a Mac, EmuLoader ReLoaded can be built from the source: see
+[`BUILDING.md`](https://github.com/mc68k/EmuLoader-ReLoaded-Release/blob/main/BUILDING.md).
+This hasn't been tried on a Mac yet.
 
 ### Windows warns about the program
 
@@ -102,6 +104,20 @@ On Linux, Install Update replaces the AppImage file itself; the version it repla
 folder with your settings.
 
 The weekly check can be turned off in **Settings > General**.
+
+## What's new in 1.4.0
+
+A new splash screen, fewer files on Windows, and a check for language files.
+
+- **A new splash screen**: a neon sign that lights up piece by piece, with a tribute to Ciro, who created EmuLoader. It
+  lights up at the first start of each day. The original's pictures are still there (**Menu Options > Customize Splash
+  Screen**).
+- **Fewer files on Windows**: Qt and the other libraries are now inside `EmuLoader-ReLoaded.exe`. Only the video
+  player, `mpv-2.dll`, is still beside it. The first time this version starts after an update, it moves the old DLLs
+  to the `previous-version` folder.
+- **Help > Check a Language File**: for translators, it lists the translated texts that are too long for their places,
+  and can save a picture of each window. It replaces `langcheck.exe`.
+- **Linux**: the guide now says where Fedora's MAME is and where to put your ROMs there.
 
 ## What's new in 1.3.3
 
@@ -283,8 +299,8 @@ Start `EmuLoader.exe`: its files are as it left them. Changes made in one progra
 ## Source code
 
 The source code of every version is on GitHub, at https://github.com/mc68k/EmuLoader-ReLoaded-Release, next
-to its download: each release is tagged with its version (v1.0.0, ...). `BUILDING.md` there explains how to
-build it.
+to its download: each release is tagged with its version (v1.0.0, ...). [`BUILDING.md`](https://github.com/mc68k/EmuLoader-ReLoaded-Release/blob/main/BUILDING.md)
+there explains how to build it.
 
 ## License and credits
 

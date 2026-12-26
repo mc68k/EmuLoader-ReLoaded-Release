@@ -36,7 +36,8 @@ private:
     SplashSettings s_;
     bool filling_ = false;
     SplashView* view_ = nullptr;
-    QCheckBox *altLogo_, *altLayout_, *large_, *shadows_, *oneColor_, *insertCoin_;
+    QComboBox* picture_;
+    QCheckBox *altLayout_, *large_, *shadows_, *oneColor_, *insertCoin_, *oncePerDay_;
     QComboBox *effect_, *scheme_;
     ElColorBox* shadowAll_;
     ElColorBox* text_[SplashSettings::TextCount];

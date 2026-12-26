@@ -102,8 +102,8 @@ Checking for updates
 =[[Check for Updates]]
 Troubleshooting
 =Hibaelhárítás
-EmuLoader ReLoaded 1.3.3
-=EmuLoader ReLoaded 1.3.3
+EmuLoader ReLoaded 1.4.0
+=EmuLoader ReLoaded 1.4.0
 Build: dev
 =Build: dev
 User guide for EmuLoader ReLoaded, the C++/Qt continuation of EmuLoader, for MAME and HBMAME.
@@ -124,8 +124,8 @@ In this guide, <span class="tag new">New</span> marks something the original doe
 =Ebben az útmutatóban az <span class="tag new">Új</span> jelzés azt jelöli, ami az eredetiben nincs meg, az <span class="tag diff">Eltérő</span> pedig azt, ami másképp működik. Az összes eltérés megtalálható itt is: <a href="#differences">Eltérések az eredetitől</a>.
 Everything of the original is ported, except a few features left out on purpose, listed under <a href="#notyet">Left out on purpose</a>.
 =Az eredeti minden funkciója átkerült, néhány szándékosan kihagyott kivételével; ezek itt vannak felsorolva: <a href="#notyet">Szándékosan kihagyva</a>.
-EmuLoader ReLoaded comes as a zip file (<code>EmuLoader-ReLoaded-1.3.3-windows.zip</code>) and, for those who'd rather not unzip, as a setup program (<code>EmuLoader-ReLoaded-1.3.3-setup.exe</code>). Both hold the same program.
-=Az EmuLoader ReLoaded zip-fájlként (<code>EmuLoader-ReLoaded-1.3.3-windows.zip</code>) kapható, és azoknak, akik nem szeretnének kicsomagolással bajlódni, telepítőprogramként is (<code>EmuLoader-ReLoaded-1.3.3-setup.exe</code>). A kettő ugyanazt a programot tartalmazza.
+EmuLoader ReLoaded comes as a zip file (<code>EmuLoader-ReLoaded-1.4.0-windows.zip</code>) and, for those who'd rather not unzip, as a setup program (<code>EmuLoader-ReLoaded-1.4.0-setup.exe</code>). Both hold the same program.
+=Az EmuLoader ReLoaded zip-fájlként (<code>EmuLoader-ReLoaded-1.4.0-windows.zip</code>) kapható, és azoknak, akik nem szeretnének kicsomagolással bajlódni, telepítőprogramként is (<code>EmuLoader-ReLoaded-1.4.0-setup.exe</code>). A kettő ugyanazt a programot tartalmazza.
 <span class="tag new">New</span> With the setup program
 =<span class="tag new">Új</span> A telepítőprogrammal
 Start the setup program. It looks for MAME on your drives and shows the MAME program it found; click <b>Browse...</b> to choose another, or leave the box empty. EmuLoader ReLoaded is set up to use it the first time it starts (unless it brings your settings over from another EmuLoader, which has its own).
@@ -142,8 +142,8 @@ Using your existing EmuLoader folder
 =Meglévő EmuLoader-mappa használata
 Make a backup copy of your EmuLoader folder.
 =Készítsen biztonsági másolatot az EmuLoader-mappájáról.
-Unzip <code>EmuLoader-ReLoaded-1.3.3-windows.zip</code>. Then either:
-=Csomagolja ki az <code>EmuLoader-ReLoaded-1.3.3-windows.zip</code> fájlt. Ezután vagy:
+Unzip <code>EmuLoader-ReLoaded-1.4.0-windows.zip</code>. Then either:
+=Csomagolja ki az <code>EmuLoader-ReLoaded-1.4.0-windows.zip</code> fájlt. Ezután vagy:
 copy the <em>contents</em> of its <code>EmuLoader-ReLoaded</code> folder into your EmuLoader folder (nothing of the original is overwritten; the program is <code>EmuLoader-ReLoaded.exe</code>), or
 =másolja a benne lévő <code>EmuLoader-ReLoaded</code> mappa <em>tartalmát</em> az EmuLoader-mappájába (az eredetiből semmi nem íródik felül; a program neve <code>EmuLoader-ReLoaded.exe</code>), vagy
 leave it where it is and start it with the data folder as a parameter:
@@ -172,8 +172,8 @@ Put it in a folder where it can stay, for example <code>Applications</code> in y
 =Tegye olyan mappába, ahol maradhat, például a saját mappájában lévő <code>Applications</code> mappába. Kattintson rá a jobb gombbal, nyissa meg a tulajdonságait, és engedélyezze a programként való futtatását. Ezután kattintson rá duplán.
 At the first start it asks whether to add itself to the applications menu: click <b>OK</b>. Help &gt; <b>Show in the Applications Menu</b> adds it or takes it out later.
 =Az első indításkor megkérdezi, felkerüljön-e az alkalmazások menüjébe: kattintson az <b>OK</b> gombra. A [[Help]] &gt; <b>[[Show in the Applications Menu]]</b> később is felveszi vagy leveszi.
-Set up MAME as in <b>Starting fresh</b>, from step 3. The MAME of Ubuntu's own package is <code>/usr/games/mame</code>.
-=Állítsa be a MAME-et a <b>Kezdés tiszta lappal</b> rész szerint, a 3. lépéstől. Az Ubuntu saját csomagjának MAME-je: <code>/usr/games/mame</code>.
+Set up MAME as in <b>Starting fresh</b>, from step 3. The MAME of Ubuntu's own package is <code>/usr/games/mame</code>. Fedora's (<code>sudo dnf install mame</code>) is <code>/usr/bin/mame</code>; put your ROMs in <code>.local/share/mame/roms</code> in your home folder.
+=Állítsa be a MAME-et a <b>Kezdés tiszta lappal</b> rész szerint, a 3. lépéstől. Az Ubuntu saját csomagjának MAME-je: <code>/usr/games/mame</code>. A Fedoráé (<code>sudo dnf install mame</code>): <code>/usr/bin/mame</code>; a ROM-okat a saját mappájában lévő <code>.local/share/mame/roms</code> mappába tegye.
 Your settings, games lists and favorites are in <code>.local/share/EmuLoader-ReLoaded</code> in your home folder. It's a hidden folder: <kbd>Ctrl</kbd>+<kbd>H</kbd> shows it in Ubuntu's file manager.
 =A beállításai, a játéklistái és a kedvencei a saját mappájában, a <code>.local/share/EmuLoader-ReLoaded</code> mappában vannak. Ez rejtett mappa: a <kbd>Ctrl</kbd>+<kbd>H</kbd> megjeleníti az Ubuntu fájlkezelőjében.
 The main window with Ms. Pac-Man selected.
@@ -1048,10 +1048,12 @@ The splash screen is the original's status window: the EmuLoader artwork with th
 =<b>[[Customize Splash Screen]]</b> ([[Menu Options]]): a nyitóképernyőt mutatja mintaszövegekkel, mellette a beállításaival:
 Settings &gt; Splash Screen.
 =[[Settings]] &gt; [[Splash Screen]].
-<b>Logo Image Settings</b>: Alternate Logo (<code>logo2.png</code>, the "Night Mode Edition" artwork), Alternate Text Layout (the title beside the timer, the progress bar above it), and Ultra Size, which makes the splash screen half as big again. On a high-resolution screen the sharper 4K artwork is used by itself.
-=<b>[[Logo Image Settings]]</b>: „[[Alternate Logo]]” (<code>logo2.png</code>, a „Night Mode Edition” grafika), „[[Alternate Text Layout]]” (a cím az időzítő mellett, a folyamatjelző fölötte), és „[[Ultra Size (1.5x)]]”, amely másfélszeresére növeli a nyitóképernyőt. Nagy felbontású képernyőn magától az élesebb 4K-s grafikát használja.
+<b>Logo Image Settings</b>: Picture (Neon Sign, Original or Night Mode Edition), Alternate Text Layout (the title beside the timer, the progress bar above it), and Ultra Size, which makes the splash screen half as big again. On a high-resolution screen the sharper 4K artwork is used by itself. Choosing Original or Night Mode Edition also turns the Neon Sign effect off.
+=<b>[[Logo Image Settings]]</b>: „[[Picture]]” ([[Neon Sign]], [[Original]], [[Night Mode Edition]]), „[[Alternate Text Layout]]” (a cím az időzítő mellett, a folyamatjelző fölötte), és „[[Ultra Size (1.5x)]]”, amely másfélszeresére növeli a nyitóképernyőt. Nagy felbontású képernyőn magától az élesebb 4K-s grafikát használja. Az [[Original]] vagy [[Night Mode Edition]] választása a [[Neon Sign]] effektust is kikapcsolja.
 <b>Startup Effect</b> <span class="tag new">New</span>: an arcade effect played while EmuLoader ReLoaded starts:
 =<b>[[Startup Effect]]</b> <span class="tag new">Új</span>: arcade-effektus az EmuLoader ReLoaded indulása közben:
+<b>Neon Sign</b>: the sign lights up piece by piece, and the tribute to Ciro comes on last;
+=<b>[[Neon Sign]]</b>: a felirat részenként gyullad ki, utoljára a Ciro emlékére szóló ajánlás;
 <b>Vector Grid</b>: a neon grid scrolls toward you, and the splash screen rises above it and fills the window;
 =<b>[[Vector Grid]]</b>: neonrács gördül ön felé, a nyitóképernyő pedig fölé emelkedik, és kitölti az ablakot;
 <b>Marquee Light-Up</b>: the artwork stutters on like a fluorescent marquee, then glows;
@@ -1064,8 +1066,8 @@ Settings &gt; Splash Screen.
 =<b>[[High Scores]]</b>: egy arcade-ranglista gépelődik be. Az első helyen CAC áll, 19742021: Ciro Alfredo Consentino, 1974–2021, az EmuLoader alkotója;
 <b>Signal Glitch</b>: the picture comes in torn and out of sync, then snaps clean.
 =<b>[[Signal Glitch]]</b>: a kép szakadozva, szinkronból kiesve érkezik, majd hirtelen kitisztul.
-<b>Random</b> plays a different one each time (never the same twice in a row); <b>None</b> plays none. <b>Insert Coin</b> adds a blinking INSERT COIN after the effect, with any choice, Random and None included. <b>Preview</b> plays it in the window. The effect plays while the games list is read; after it, the splash screen stays about a second more, so you can see it. At startup, a click or a key skips the effect, and another one closes the splash screen.
-=<b>[[Random]]</b>: minden alkalommal mást játszik le (soha nem kétszer egymás után ugyanazt); <b>[[None]]</b>: egyiket sem. Az <b>[[Insert Coin]]</b> az effektus után villogó INSERT COIN feliratot ad hozzá, bármelyik választásnál. <b>[[Preview]]</b>: az ablakban játssza le. Az effektus a játéklista beolvasása közben fut; utána a nyitóképernyő még nagyjából egy másodpercig marad, hogy látni lehessen. Induláskor egy kattintás vagy billentyű átugorja az effektust, a következő pedig bezárja a nyitóképernyőt.
+<b>Random</b> plays a different one each time (never the same twice in a row); <b>None</b> plays none. <b>Insert Coin</b> adds a blinking INSERT COIN after the effect, with any choice, Random and None included. <b>Preview</b> plays it in the window. The effect plays while the games list is read; after it, the splash screen stays about a second more, so you can see it. At startup, a click or a key skips the effect, and another one closes the splash screen. <b>Only at the first start of the day</b> plays the effect once a day, and is on by default for the Neon Sign.
+=<b>[[Random]]</b>: minden alkalommal mást játszik le (soha nem kétszer egymás után ugyanazt); <b>[[None]]</b>: egyiket sem. Az <b>[[Insert Coin]]</b> az effektus után villogó INSERT COIN feliratot ad hozzá, bármelyik választásnál. <b>[[Preview]]</b>: az ablakban játssza le. Az effektus a játéklista beolvasása közben fut; utána a nyitóképernyő még nagyjából egy másodpercig marad, hogy látni lehessen. Induláskor egy kattintás vagy billentyű átugorja az effektust, a következő pedig bezárja a nyitóképernyőt. <b>[[Only at the first start of the day]]</b>: naponta egyszer játssza le az effektust; a „[[Neon Sign]]” esetén alapértelmezés szerint be van kapcsolva.
 <b>Text Font Colors</b>: the color of the title, message, timer, count ("Software") and version, their shadows (one color for all, or one each) and the shadows' distance.
 =<b>[[Text Font Colors]]</b>: a cím, az üzenet, az időzítő, a számláló („[[Software]]”) és a verzió színe, az árnyékaik (egy szín mindhez, vagy mindegyiknek saját) és az árnyékok távolsága.
 <b>Version X / Y</b>: where the version is. You can also drag it on the picture. <span class="tag diff">Different</span> It's at the top right by default (640, 20), clear of both pictures' artwork, and a little larger than in the original. The original's default place (under the logo, where it overlaps the alternate picture) is moved there too; a place you chose yourself is kept. Default &gt; Version puts it back.
@@ -1076,8 +1078,8 @@ Settings &gt; Splash Screen.
 =<b>[[Progress Bar]]</b>: az eredeti színsémái ([[Desert]], [[Grass]], [[Silver]]...), vagy egyéni színek. „[[Copy Current Colors To Custom]]”: a látható sémából indítja a sajátját.
 <b>Default</b>: Colors, Version and Progress put those back as they were.
 =<b>[[Default]]</b>: „[[Colors]]”, „[[Version]]” és „[[Progress]]”: ezeket állítja vissza.
-OK saves them in <code>ini_files\\splash.ini</code> [Splash], with the original's keys (the original's <code>splash.ini</code> is copied the first time), plus <code>Effect</code> and <code>InsertCoin</code>. The arcade lettering is <a href="https://fonts.google.com/specimen/Press+Start+2P">Press Start 2P</a> by CodeMan38 (zone38.net), built into the program; its license (SIL Open Font License) is in <code>licenses\\PressStart2P-OFL.txt</code>. The timer and count use Consolas, as the original does where Windows has no Terminal font.
-=Az „[[OK]]” az <code>ini_files\\splash.ini</code> [Splash] részébe menti őket, az eredeti kulcsaival (az eredeti <code>splash.ini</code> fájlja első alkalommal átmásolódik), továbbá az <code>Effect</code> és az <code>InsertCoin</code> kulccsal. Az arcade-betűk: <a href="https://fonts.google.com/specimen/Press+Start+2P">Press Start 2P</a>, CodeMan38 munkája (zone38.net), a programba építve; a licence (SIL Open Font License) a <code>licenses\\PressStart2P-OFL.txt</code> fájlban van. Az időzítő és a számláló Consolas betűtípusú, mint az eredetiben, ha a Windowsban nincs Terminal betűtípus.
+OK saves them in <code>ini_files\\splash.ini</code> [Splash], with the original's keys (the original's <code>splash.ini</code> is copied the first time), plus <code>Picture</code>, <code>Effect</code>, <code>EffectOncePerDay</code> and <code>InsertCoin</code>. The arcade lettering is <a href="https://fonts.google.com/specimen/Press+Start+2P">Press Start 2P</a> by CodeMan38 (zone38.net), built into the program; its license (SIL Open Font License) is in <code>licenses\\PressStart2P-OFL.txt</code>. The timer and count use Consolas, as the original does where Windows has no Terminal font.
+=Az „[[OK]]” az <code>ini_files\\splash.ini</code> [Splash] részébe menti őket, az eredeti kulcsaival (az eredeti <code>splash.ini</code> fájlja első alkalommal átmásolódik), továbbá az <code>Picture</code>, <code>Effect</code>, <code>EffectOncePerDay</code> és az <code>InsertCoin</code> kulccsal. Az arcade-betűk: <a href="https://fonts.google.com/specimen/Press+Start+2P">Press Start 2P</a>, CodeMan38 munkája (zone38.net), a programba építve; a licence (SIL Open Font License) a <code>licenses\\PressStart2P-OFL.txt</code> fájlban van. Az időzítő és a számláló Consolas betűtípusú, mint az eredetiben, ha a Windowsban nincs Terminal betűtípus.
 <span class="tag new">New</span> Every text in EmuLoader ReLoaded's windows, menus, messages and tooltips can be translated with a language file, a plain text file in the <code>lang</code> folder next to the program (or in the data folder's <code>lang</code> folder).
 =<span class="tag new">Új</span> Az EmuLoader ReLoaded ablakainak, menüinek, üzeneteinek és buboréksúgóinak minden szövege lefordítható egy nyelvi fájllal, amely egyszerű szövegfájl a program melletti <code>lang</code> mappában (vagy az adatmappa <code>lang</code> mappájában).
 <b>Choosing it</b>: a clean install asks which language to use when there's more than English, with the Windows display language already selected when there's a file for it. Change it later in Settings &gt; General &gt; Language; the new language is used from the next start.
@@ -1130,10 +1132,12 @@ Most windows grow to fit their texts, so a translation longer than the English (
 =<b>A gombok, a listaelemek és a csoportkeretek címei megtartják a méretüket.</b> A rövid szavak itt a legfontosabbak („[[Select]]”, „[[Reset]]”, „[[Default]]”). A <code>\\n</code> két sorba töri a címkét vagy a jelölőnégyzetet, ahol alatta van hely.
 Checking a translation
 =Fordítás ellenőrzése
-<b>Checking a translation</b>: <code>langcheck.exe</code>, next to <code>EmuLoader-ReLoaded.exe</code>, builds the windows whose texts keep a fixed place (the main window, its picture selectors and MAME Settings) in English and with the translation, and lists each text that is too long (the other windows grow to fit their texts), with the pixels it needs and has. Run it from a command prompt in the EmuLoader ReLoaded folder:
-=<b>Fordítás ellenőrzése</b>: a <code>langcheck.exe</code>, az <code>EmuLoader-ReLoaded.exe</code> mellett, felépíti azokat az ablakokat, amelyek szövegeinek kötött helye van (a főablakot, a képválasztóit és a MAME-beállításokat), angolul és a fordítással, és felsorolja a túl hosszú szövegeket (a többi ablak a szövegeihez igazodik), a szükséges és a rendelkezésre álló képpontokkal. Az EmuLoader ReLoaded mappájában, parancssorból futtassa:
-<code>langcheck lang\\de.ini\nlangcheck lang\\de.ini --grab pictures</code>
-=<code>langcheck lang\\de.ini\nlangcheck lang\\de.ini --grab pictures</code>
+The easy way: <b>Help &gt; Check a Language File...</b> Choose the file and click <b>Check</b>.
+=A könnyű mód: <b>[[Help]] &gt; [[Check a Language File...]]</b> Válassza ki a fájlt, majd kattintson a következőre: <b>[[Check a Language File|Check]]</b>.
+<b>Checking a translation</b>: <code>EmuLoader-ReLoaded.exe --langcheck</code> builds the windows whose texts keep a fixed place (the main window, its picture selectors and MAME Settings) in English and with the translation, and lists each text that is too long (the other windows grow to fit their texts), with the pixels it needs and has. Run it from a command prompt in the EmuLoader ReLoaded folder:
+=<b>Fordítás ellenőrzése</b>: az <code>EmuLoader-ReLoaded.exe --langcheck</code> felépíti azokat az ablakokat, amelyek szövegeinek kötött helye van (a főablakot, a képválasztóit és a MAME-beállításokat), angolul és a fordítással, és felsorolja a túl hosszú szövegeket (a többi ablak a szövegeihez igazodik), a szükséges és a rendelkezésre álló képpontokkal. Az EmuLoader ReLoaded mappájában, parancssorból futtassa:
+<code>EmuLoader-ReLoaded --langcheck lang\\de.ini\nEmuLoader-ReLoaded --langcheck lang\\de.ini --grab pictures</code>
+=<code>EmuLoader-ReLoaded --langcheck lang\\de.ini\nEmuLoader-ReLoaded --langcheck lang\\de.ini --grab pictures</code>
 <code>--grab</code> also saves a picture of each window with the translation in the folder\n<code>pictures</code>, to look over without opening every window. A text is reported when it doesn't fit\nwhere the English does, or when it's wider than an English text that already doesn't fit.
 =A <code>--grab</code> minden ablakról képet is ment a fordítással a\n<code>pictures</code> mappába, hogy az ablakok megnyitása nélkül átnézhesse őket. Egy szöveg akkor kerül a jelentésbe, ha nem fér el\nott, ahol az angol igen, vagy ha szélesebb egy olyan angol szövegnél, amely már nem fér el.
 File (in the <code>EmuLoaderRL</code> folder)
@@ -1406,6 +1410,8 @@ When there's a newer version, the Update Available window shows what's new in it
 =<b>[[Install Update]]</b>: az EmuLoader ReLoaded letölti az új verziót, ellenőrzi, hogy a letöltés teljes és sértetlen (a GitHub által megadott ellenőrzőösszeggel; csak biztonságos, https címről tölt le), az új fájlokat a mappájába teszi, és az új verzióval újraindul. Ha a GitHub nem ad ellenőrzőösszeget, az EmuLoader ReLoaded közli, hogy nem tudja ellenőrizni a letöltést, és folytatás előtt megkérdezi: <b>[[OK]]</b>: mégis telepíti, <b>[[Cancel]]</b> (az alapértelmezett): nem változtat semmit. A beállításai, játéklistái, kedvencei és többi adata változatlan marad: csak a program fájljai cserélődnek le. A lecserélt verzió a <code>previous-version</code> mappában marad meg (csak a legutóbbi), egy jegyzettel, amely megmondja, melyik verzió az; a visszatéréshez zárja be az EmuLoader ReLoadedet, és másolja ezeket a fájlokat a programmappában lévőkre.
 <b>On Linux</b>, Install Update replaces the AppImage file, and the version it replaced is kept in <code>previous-version</code>, in the folder with your settings. A copy you built from the source shows the commands that get and install the new version instead; <b>Copy Commands</b> copies them.
 =<b>Linuxon</b> az [[Install Update]] az AppImage fájlt cseréli le, a lecserélt verzió pedig a <code>previous-version</code> mappában marad, a beállításai mappájában. A forráskódból készített példány ehelyett az új verziót letöltő és telepítő parancsokat mutatja; a <b>[[Copy Commands]]</b> kimásolja őket.
+<b>Windows</b>: Qt and the other libraries are now inside <code>EmuLoader-ReLoaded.exe</code>. The first time this version starts after an update, it moves the old DLLs to the <code>previous-version</code> folder.
+=<b>Windows</b>: A Qt és a többi könyvtár mostantól az <code>EmuLoader-ReLoaded.exe</code> fájlban van. Frissítés után az első indításkor ez a verzió a régi DLL-eket a <code>previous-version</code> mappába helyezi át.
 <b>Download It Myself</b> opens the release's page in your web browser, with the zip. To update yourself, close EmuLoader ReLoaded, then unzip the new version over the old one.
 =<b>[[Download It Myself]]</b>: megnyitja a kiadás oldalát a böngészőben, a zip-fájllal. Ha maga frissít, zárja be az EmuLoader ReLoadedet, majd csomagolja ki az új verziót a régire.
 <b>Skip This Version</b>: the weekly check doesn't mention that version again (Check for Updates still does).
@@ -1428,8 +1434,8 @@ Menu Options &gt; MAME/Arcade &gt; Create Arcade Games List after updating MAME,
 =A MAME frissítése után: [[Menu Options]] &gt; [[MAME/Arcade]] &gt; [[Create Arcade Games List]]; ROM-ok hozzáadása után: [[Reload Arcade ROMs Folders]].
 Windows won't start the program
 =A Windows nem indítja el a programot
-The program isn't signed, so Windows SmartScreen may warn about it. Click More info &gt; Run anyway. Keep the DLLs and the <code>platforms</code>, <code>styles</code> and <code>imageformats</code> folders next to <code>EmuLoader-ReLoaded.exe</code>.
-=A program nincs aláírva, ezért a Windows SmartScreen figyelmeztethet rá. Kattintson a „További információ” &gt; „Futtatás mindenképpen” lehetőségre. A DLL-eket és a <code>platforms</code>, <code>styles</code> és <code>imageformats</code> mappát tartsa az <code>EmuLoader-ReLoaded.exe</code> mellett.
+The program isn't signed, so Windows SmartScreen may warn about it. Click More info &gt; Run anyway.
+=A program nincs aláírva, ezért a Windows SmartScreen figyelmeztethet rá. Kattintson a „További információ” &gt; „Futtatás mindenképpen” lehetőségre.
 EmuLoader ReLoaded says its settings file couldn't be read
 =Az EmuLoader ReLoaded szerint a beállításfájlja nem olvasható
 The file is there, but another program had it open at that moment (a backup or sync program, usually). EmuLoader ReLoaded closes without changing anything, so that empty settings are never saved over yours: close the other program, or wait a moment, and start EmuLoader ReLoaded again. The same care is taken with the smaller settings files and the favorites while EmuLoader ReLoaded runs: a file that can't be read is left as it is.

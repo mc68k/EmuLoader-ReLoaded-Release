@@ -1,9 +1,9 @@
 cmake_minimum_required(VERSION 3.19)
 # EmuLoader ReLoaded: the version is set here only. EL_VERSION_LABEL is what people see
 # ("1.0.0"); the numbers go into the Windows file properties.
-project(EmuLoaderRL VERSION 1.3.3 LANGUAGES C CXX)
+project(EmuLoaderRL VERSION 1.4.0 LANGUAGES C CXX)
 set(EL_PRODUCT_NAME "EmuLoader ReLoaded")
-set(EL_VERSION_LABEL "1.3.3")
+set(EL_VERSION_LABEL "1.4.0")
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -26,6 +26,13 @@ if(NOT WIN32)
   find_package(Qt6 REQUIRED COMPONENTS Network)
 endif()
 find_package(Qt6 QUIET COMPONENTS UiTools)
+# A static Qt (tools/build-qt-clang64.sh static): Qt, its plugins and the compiler's libraries go into the
+# program, so Windows needs no DLLs beside it (but mpv-2.dll, the video player).
+get_target_property(EL_QT_TYPE Qt6::Core TYPE)
+if(WIN32 AND EL_QT_TYPE STREQUAL "STATIC_LIBRARY")
+  set(EL_STATIC_QT ON)
+  add_link_options(-static)
+endif()
 
 # ------------------------------------------------------------- core (no GUI)
 add_library(el_core STATIC
@@ -60,6 +67,7 @@ add_library(el_core STATIC
   src/core/AppMenuEntry.cpp
   src/core/UpdateInstall.cpp
   src/core/RetiredDocs.cpp
+  src/core/OldRuntime.cpp
   third_party/miniz/miniz.c)
 # The 7z decoder of the LZMA SDK (public domain): .7z picture and icon archives (SevenZip.cpp)
 add_library(el_lzma STATIC
@@ -137,7 +145,7 @@ add_library(el_app STATIC
   src/app/RunGameExtraDialog.cpp
   src/app/ToolBarIcons.cpp
   src/app/SettingsSearch.cpp
-  src/app/Language.cpp
+  src/app/Language.cpp src/app/LangCheck.cpp src/app/LanguageCheckDialog.cpp
   src/app/GuideText.cpp
   src/app/MameSettingsDialog.cpp
   src/app/MameSettingsExtras.cpp
@@ -301,15 +309,6 @@ target_link_libraries(settingsview PRIVATE el_core el_ui)
 if(WIN32)
   target_link_libraries(settingsview PRIVATE shlwapi)
 endif()
-
-# Development tool: checks a language file against the windows' fixed layouts.
-add_executable(langcheck tools/langcheck.cpp src/app/Language.cpp
-  forms/FormMain.ui forms/FormPreferences.ui forms/FormMAMESettings.ui forms/FormImageLayoutSettings.ui
-  forms/FormImageLayoutSelector.ui forms/FormImageCategorySelector.ui forms/FormSelectFilterSystemMega.ui
-  forms/FormGamesListFontSettings.ui forms/FormGameDetails.ui forms/FormLastPlayedGames.ui
-  forms/FormArcadeEmulatorsSetup.ui forms/FormArcadeFiltersDriverStatus.ui)
-target_include_directories(langcheck PRIVATE src/app)
-target_link_libraries(langcheck PRIVATE el_core el_ui)
 
 # A source that uses a window's generated code (ui_<Form>.h) is compiled again whenever that
 # window's .ui file changes. (The generated code's own dependency tracking missed a change once in

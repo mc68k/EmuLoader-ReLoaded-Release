@@ -1,5 +1,5 @@
 // SplashView - the splash screen's picture (TFormStatus.ImageBk and its labels): the artwork
-// (resources\images\logo.png, or logo2.png), the job's title, the step's message, the timer, the
+// (resources\images\neon.png, logo.png or logo2.png), the job's title, the step's message, the timer, the
 // count, the version, and the progress bar, drawn over the artwork's bottom edge as the original
 // does. At startup it can play one of the arcade effects first (SplashEffects.cpp), and
 // "INSERT COIN" can blink after it.
@@ -77,6 +77,8 @@ protected:
 
 private:
     void loadArtwork();
+    QStringList imageFolders() const;   // the data folder's pictures, then the program's own
+    QSize devicePixels() const;         // the whole picture, in the screen's pixels
     void invalidate();                  // the texts or the look changed: compose again
     const QImage& base();               // artwork + texts, at the device's resolution
     void drawTexts(QPainter& p) const;

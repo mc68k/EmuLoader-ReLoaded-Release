@@ -102,8 +102,8 @@ Checking for updates
 =[[Check for Updates]]
 Troubleshooting
 =疑難排解
-EmuLoader ReLoaded 1.3.3
-=EmuLoader ReLoaded 1.3.3
+EmuLoader ReLoaded 1.4.0
+=EmuLoader ReLoaded 1.4.0
 Build: dev
 =Build: dev
 User guide for EmuLoader ReLoaded, the C++/Qt continuation of EmuLoader, for MAME and HBMAME.
@@ -124,8 +124,8 @@ In this guide, <span class="tag new">New</span> marks something the original doe
 =在本指南中，<span class="tag new">新增</span> 表示原版沒有的內容，<span class="tag diff">不同</span> 表示用法與原版不同的內容。所有差異也列在<a href="#differences">與原版的差異</a>中。
 Everything of the original is ported, except a few features left out on purpose, listed under <a href="#notyet">Left out on purpose</a>.
 =原版的內容已全部移植，只有少數功能是有意省略的，列在<a href="#notyet">有意省略的功能</a>中。
-EmuLoader ReLoaded comes as a zip file (<code>EmuLoader-ReLoaded-1.3.3-windows.zip</code>) and, for those who'd rather not unzip, as a setup program (<code>EmuLoader-ReLoaded-1.3.3-setup.exe</code>). Both hold the same program.
-=EmuLoader ReLoaded 以 zip 檔案（<code>EmuLoader-ReLoaded-1.3.3-windows.zip</code>）提供；如果不想自己解壓縮，也可以使用安裝程式（<code>EmuLoader-ReLoaded-1.3.3-setup.exe</code>）。兩者包含的是同一個程式。
+EmuLoader ReLoaded comes as a zip file (<code>EmuLoader-ReLoaded-1.4.0-windows.zip</code>) and, for those who'd rather not unzip, as a setup program (<code>EmuLoader-ReLoaded-1.4.0-setup.exe</code>). Both hold the same program.
+=EmuLoader ReLoaded 以 zip 檔案（<code>EmuLoader-ReLoaded-1.4.0-windows.zip</code>）提供；如果不想自己解壓縮，也可以使用安裝程式（<code>EmuLoader-ReLoaded-1.4.0-setup.exe</code>）。兩者包含的是同一個程式。
 <span class="tag new">New</span> With the setup program
 =<span class="tag new">新增</span> 使用安裝程式
 Start the setup program. It looks for MAME on your drives and shows the MAME program it found; click <b>Browse...</b> to choose another, or leave the box empty. EmuLoader ReLoaded is set up to use it the first time it starts (unless it brings your settings over from another EmuLoader, which has its own).
@@ -142,8 +142,8 @@ Using your existing EmuLoader folder
 =使用您的 EmuLoader 資料夾
 Make a backup copy of your EmuLoader folder.
 =備份您的 EmuLoader 資料夾。
-Unzip <code>EmuLoader-ReLoaded-1.3.3-windows.zip</code>. Then either:
-=解壓縮 <code>EmuLoader-ReLoaded-1.3.3-windows.zip</code>。然後選擇以下一種方式：
+Unzip <code>EmuLoader-ReLoaded-1.4.0-windows.zip</code>. Then either:
+=解壓縮 <code>EmuLoader-ReLoaded-1.4.0-windows.zip</code>。然後選擇以下一種方式：
 copy the <em>contents</em> of its <code>EmuLoader-ReLoaded</code> folder into your EmuLoader folder (nothing of the original is overwritten; the program is <code>EmuLoader-ReLoaded.exe</code>), or
 =將其中 <code>EmuLoader-ReLoaded</code> 資料夾的<em>內容</em>複製到您的 EmuLoader 資料夾（不會覆蓋原版的任何檔案；程式是 <code>EmuLoader-ReLoaded.exe</code>），或者
 leave it where it is and start it with the data folder as a parameter:
@@ -172,8 +172,8 @@ Put it in a folder where it can stay, for example <code>Applications</code> in y
 =把它放在可以一直保留的資料夾中，例如家目錄中的 <code>Applications</code>。以滑鼠右鍵按一下它，開啟內容，允許將它當作程式執行。然後按兩下它。
 At the first start it asks whether to add itself to the applications menu: click <b>OK</b>. Help &gt; <b>Show in the Applications Menu</b> adds it or takes it out later.
 =首次啟動時，它會詢問是否加入應用程式選單：按一下 <b>OK</b>。之後可以用 [[Help]] &gt; <b>[[Show in the Applications Menu]]</b> 加入或移除。
-Set up MAME as in <b>Starting fresh</b>, from step 3. The MAME of Ubuntu's own package is <code>/usr/games/mame</code>.
-=依照 <b>全新開始</b> 從步驟 3 開始設定 MAME。Ubuntu 本身套件中的 MAME 是 <code>/usr/games/mame</code>。
+Set up MAME as in <b>Starting fresh</b>, from step 3. The MAME of Ubuntu's own package is <code>/usr/games/mame</code>. Fedora's (<code>sudo dnf install mame</code>) is <code>/usr/bin/mame</code>; put your ROMs in <code>.local/share/mame/roms</code> in your home folder.
+=依照 <b>全新開始</b> 從步驟 3 開始設定 MAME。Ubuntu 本身套件中的 MAME 是 <code>/usr/games/mame</code>。Fedora 的 MAME（<code>sudo dnf install mame</code>）是 <code>/usr/bin/mame</code>；請把 ROM 放在主資料夾中的 <code>.local/share/mame/roms</code>。
 Your settings, games lists and favorites are in <code>.local/share/EmuLoader-ReLoaded</code> in your home folder. It's a hidden folder: <kbd>Ctrl</kbd>+<kbd>H</kbd> shows it in Ubuntu's file manager.
 =您的設定、遊戲清單和我的最愛位於家目錄中的 <code>.local/share/EmuLoader-ReLoaded</code>。這是隱藏的資料夾：在 Ubuntu 的檔案管理員中按 <kbd>Ctrl</kbd>+<kbd>H</kbd> 可顯示它。
 The main window with Ms. Pac-Man selected.
@@ -1048,10 +1048,12 @@ The splash screen is the original's status window: the EmuLoader artwork with th
 =<b>[[Customize Splash Screen]]</b>（[[Menu Options]]）用範例文字顯示啟動畫面，旁邊是它的設定：
 Settings &gt; Splash Screen.
 =[[Settings]] &gt; [[Splash Screen]]。
-<b>Logo Image Settings</b>: Alternate Logo (<code>logo2.png</code>, the "Night Mode Edition" artwork), Alternate Text Layout (the title beside the timer, the progress bar above it), and Ultra Size, which makes the splash screen half as big again. On a high-resolution screen the sharper 4K artwork is used by itself.
-=<b>[[Logo Image Settings]]</b>：「[[Alternate Logo]]」（<code>logo2.png</code>，「Night Mode Edition」圖片）、「[[Alternate Text Layout]]」（標題位於計時器旁邊，進度列位於它們上方）和「[[Ultra Size (1.5x)]]」，後者將啟動畫面放大到一倍半。在高解析度螢幕上，會自動使用更清晰的 4K 圖片。
+<b>Logo Image Settings</b>: Picture (Neon Sign, Original or Night Mode Edition), Alternate Text Layout (the title beside the timer, the progress bar above it), and Ultra Size, which makes the splash screen half as big again. On a high-resolution screen the sharper 4K artwork is used by itself. Choosing Original or Night Mode Edition also turns the Neon Sign effect off.
+=<b>[[Logo Image Settings]]</b>：「[[Picture]]」（[[Neon Sign]]、[[Original]]、[[Night Mode Edition]]）、「[[Alternate Text Layout]]」（標題位於計時器旁邊，進度列位於它們上方）和「[[Ultra Size (1.5x)]]」，後者將啟動畫面放大到一倍半。在高解析度螢幕上，會自動使用更清晰的 4K 圖片。選擇「[[Original]]」或「[[Night Mode Edition]]」時，也會關閉「[[Neon Sign]]」效果。
 <b>Startup Effect</b> <span class="tag new">New</span>: an arcade effect played while EmuLoader ReLoaded starts:
 =<b>[[Startup Effect]]</b> <span class="tag new">新增</span>：EmuLoader ReLoaded 啟動時顯示的街機效果：
+<b>Neon Sign</b>: the sign lights up piece by piece, and the tribute to Ciro comes on last;
+=<b>[[Neon Sign]]</b>：招牌逐段亮起，最後亮起的是獻給 Ciro 的致敬文字；
 <b>Vector Grid</b>: a neon grid scrolls toward you, and the splash screen rises above it and fills the window;
 =<b>[[Vector Grid]]</b>：霓虹網格向您飛馳而來，啟動畫面從上方升起並填滿視窗；
 <b>Marquee Light-Up</b>: the artwork stutters on like a fluorescent marquee, then glows;
@@ -1064,8 +1066,8 @@ Settings &gt; Splash Screen.
 =<b>[[High Scores]]</b>：街機高分榜逐字寫出。榜首是 CAC，19742021：Ciro Alfredo Consentino，1974–2021，EmuLoader 的建立者；
 <b>Signal Glitch</b>: the picture comes in torn and out of sync, then snaps clean.
 =<b>[[Signal Glitch]]</b>：圖片先以撕裂錯位的樣子出現，然後突然變得清晰。
-<b>Random</b> plays a different one each time (never the same twice in a row); <b>None</b> plays none. <b>Insert Coin</b> adds a blinking INSERT COIN after the effect, with any choice, Random and None included. <b>Preview</b> plays it in the window. The effect plays while the games list is read; after it, the splash screen stays about a second more, so you can see it. At startup, a click or a key skips the effect, and another one closes the splash screen.
-=<b>[[Random]]</b>每次顯示不同的效果（絕不會連續兩次相同）；<b>[[None]]</b>不顯示效果。無論選擇哪種效果，<b>[[Insert Coin]]</b>都會在其後新增閃爍的 INSERT COIN。<b>[[Preview]]</b>在視窗中播放它。讀取遊戲清單時會播放效果；之後啟動畫面再停留約一秒，讓您可以看清。啟動時，按一下滑鼠或任何按鍵會略過效果，再按一次則關閉啟動畫面。
+<b>Random</b> plays a different one each time (never the same twice in a row); <b>None</b> plays none. <b>Insert Coin</b> adds a blinking INSERT COIN after the effect, with any choice, Random and None included. <b>Preview</b> plays it in the window. The effect plays while the games list is read; after it, the splash screen stays about a second more, so you can see it. At startup, a click or a key skips the effect, and another one closes the splash screen. <b>Only at the first start of the day</b> plays the effect once a day, and is on by default for the Neon Sign.
+=<b>[[Random]]</b>每次顯示不同的效果（絕不會連續兩次相同）；<b>[[None]]</b>不顯示效果。無論選擇哪種效果，<b>[[Insert Coin]]</b>都會在其後新增閃爍的 INSERT COIN。<b>[[Preview]]</b>在視窗中播放它。讀取遊戲清單時會播放效果；之後啟動畫面再停留約一秒，讓您可以看清。啟動時，按一下滑鼠或任何按鍵會略過效果，再按一次則關閉啟動畫面。<b>[[Only at the first start of the day]]</b>：每天只播放一次效果；對於「[[Neon Sign]]」，預設開啟。
 <b>Text Font Colors</b>: the color of the title, message, timer, count ("Software") and version, their shadows (one color for all, or one each) and the shadows' distance.
 =<b>[[Text Font Colors]]</b>：標題、訊息、計時器、計數器（「[[Software]]」）和版本的色彩、它們的陰影（全部使用一種色彩，或各用一種），以及陰影的距離。
 <b>Version X / Y</b>: where the version is. You can also drag it on the picture. <span class="tag diff">Different</span> It's at the top right by default (640, 20), clear of both pictures' artwork, and a little larger than in the original. The original's default place (under the logo, where it overlaps the alternate picture) is moved there too; a place you chose yourself is kept. Default &gt; Version puts it back.
@@ -1076,8 +1078,8 @@ Settings &gt; Splash Screen.
 =<b>[[Progress Bar]]</b>：原版的配色方案（[[Desert]]、[[Grass]]、[[Silver]]...）或自訂色彩。「[[Copy Current Colors To Custom]]」以目前顯示的方案作為您的自訂色彩的起點。
 <b>Default</b>: Colors, Version and Progress put those back as they were.
 =<b>[[Default]]</b>：「[[Colors]]」、「[[Version]]」和「[[Progress]]」分別將相應內容還原原樣。
-OK saves them in <code>ini_files\\splash.ini</code> [Splash], with the original's keys (the original's <code>splash.ini</code> is copied the first time), plus <code>Effect</code> and <code>InsertCoin</code>. The arcade lettering is <a href="https://fonts.google.com/specimen/Press+Start+2P">Press Start 2P</a> by CodeMan38 (zone38.net), built into the program; its license (SIL Open Font License) is in <code>licenses\\PressStart2P-OFL.txt</code>. The timer and count use Consolas, as the original does where Windows has no Terminal font.
-=「[[OK]]」以原版的鍵將它們儲存在 <code>ini_files\\splash.ini</code> [Splash] 中（首次執行時會複製原版的 <code>splash.ini</code>），另加 <code>Effect</code> 和 <code>InsertCoin</code>。街機字母使用 CodeMan38（zone38.net）的 <a href="https://fonts.google.com/specimen/Press+Start+2P">Press Start 2P</a> 字型，已內建在程式中；授權（SIL Open Font License）位於 <code>licenses\\PressStart2P-OFL.txt</code>。計時器和計數器使用 Consolas，與 Windows 沒有 Terminal 字型時的原版相同。
+OK saves them in <code>ini_files\\splash.ini</code> [Splash], with the original's keys (the original's <code>splash.ini</code> is copied the first time), plus <code>Picture</code>, <code>Effect</code>, <code>EffectOncePerDay</code> and <code>InsertCoin</code>. The arcade lettering is <a href="https://fonts.google.com/specimen/Press+Start+2P">Press Start 2P</a> by CodeMan38 (zone38.net), built into the program; its license (SIL Open Font License) is in <code>licenses\\PressStart2P-OFL.txt</code>. The timer and count use Consolas, as the original does where Windows has no Terminal font.
+=「[[OK]]」以原版的鍵將它們儲存在 <code>ini_files\\splash.ini</code> [Splash] 中（首次執行時會複製原版的 <code>splash.ini</code>），另加 <code>Picture</code>、<code>Effect</code>、<code>EffectOncePerDay</code> 和 <code>InsertCoin</code>。街機字母使用 CodeMan38（zone38.net）的 <a href="https://fonts.google.com/specimen/Press+Start+2P">Press Start 2P</a> 字型，已內建在程式中；授權（SIL Open Font License）位於 <code>licenses\\PressStart2P-OFL.txt</code>。計時器和計數器使用 Consolas，與 Windows 沒有 Terminal 字型時的原版相同。
 <span class="tag new">New</span> Every text in EmuLoader ReLoaded's windows, menus, messages and tooltips can be translated with a language file, a plain text file in the <code>lang</code> folder next to the program (or in the data folder's <code>lang</code> folder).
 =<span class="tag new">新增</span> EmuLoader ReLoaded 的視窗、選單、訊息和提示中的所有文字都可以用語言檔案翻譯。語言檔案是普通的文字檔，位於程式旁邊的 <code>lang</code> 資料夾中（或資料的資料夾中的 <code>lang</code> 資料夾）。
 <b>Choosing it</b>: a clean install asks which language to use when there's more than English, with the Windows display language already selected when there's a file for it. Change it later in Settings &gt; General &gt; Language; the new language is used from the next start.
@@ -1130,10 +1132,12 @@ Most windows grow to fit their texts, so a translation longer than the English (
 =<b>按鈕、清單項和組標題保持自身大小。</b>簡短的用詞在這些地方最重要（「[[Select]]」、「[[Reset]]」、「[[Default]]」）。如果下方有空間，<code>\\n</code> 可以將標籤或核取方塊分成兩行。
 Checking a translation
 =檢查翻譯
-<b>Checking a translation</b>: <code>langcheck.exe</code>, next to <code>EmuLoader-ReLoaded.exe</code>, builds the windows whose texts keep a fixed place (the main window, its picture selectors and MAME Settings) in English and with the translation, and lists each text that is too long (the other windows grow to fit their texts), with the pixels it needs and has. Run it from a command prompt in the EmuLoader ReLoaded folder:
-=<b>檢查翻譯</b>：<code>EmuLoader-ReLoaded.exe</code> 旁邊的 <code>langcheck.exe</code> 會分別用英文和該翻譯建立文字位置固定的視窗（主視窗、其圖片選擇器和 MAME 設定），並列出每個過長的文字（其他視窗會隨文字變大），以及它需要的像素和可用的像素。在 EmuLoader ReLoaded 資料夾中從命令提示字元執行：
-<code>langcheck lang\\de.ini\nlangcheck lang\\de.ini --grab pictures</code>
-=<code>langcheck lang\\de.ini\nlangcheck lang\\de.ini --grab pictures</code>
+The easy way: <b>Help &gt; Check a Language File...</b> Choose the file and click <b>Check</b>.
+=簡單的方法：<b>[[Help]] &gt; [[Check a Language File...]]</b>。選擇檔案，然後按一下<b>[[Check a Language File|Check]]</b>。
+<b>Checking a translation</b>: <code>EmuLoader-ReLoaded.exe --langcheck</code> builds the windows whose texts keep a fixed place (the main window, its picture selectors and MAME Settings) in English and with the translation, and lists each text that is too long (the other windows grow to fit their texts), with the pixels it needs and has. Run it from a command prompt in the EmuLoader ReLoaded folder:
+=<b>檢查翻譯</b>：<code>EmuLoader-ReLoaded.exe --langcheck</code> 會分別用英文和該翻譯建立文字位置固定的視窗（主視窗、其圖片選擇器和 MAME 設定），並列出每個過長的文字（其他視窗會隨文字變大），以及它需要的像素和可用的像素。在 EmuLoader ReLoaded 資料夾中從命令提示字元執行：
+<code>EmuLoader-ReLoaded --langcheck lang\\de.ini\nEmuLoader-ReLoaded --langcheck lang\\de.ini --grab pictures</code>
+=<code>EmuLoader-ReLoaded --langcheck lang\\de.ini\nEmuLoader-ReLoaded --langcheck lang\\de.ini --grab pictures</code>
 <code>--grab</code> also saves a picture of each window with the translation in the folder\n<code>pictures</code>, to look over without opening every window. A text is reported when it doesn't fit\nwhere the English does, or when it's wider than an English text that already doesn't fit.
 =<code>--grab</code> 還會將每個使用該翻譯的視窗儲存為圖片，放入 <code>pictures</code> 資料夾，\n這樣無需開啟每個視窗就能檢視。如果某個文字放不下而英文放得下，\n或者它比本身也放不下的英文還要寬，就會被列出。
 File (in the <code>EmuLoaderRL</code> folder)
@@ -1406,6 +1410,8 @@ When there's a newer version, the Update Available window shows what's new in it
 =<b>[[Install Update]]</b>：EmuLoader ReLoaded 下載新版本，檢查它是否完整且未損壞（使用 GitHub 提供的總和檢查碼；只從安全的 https 位址下載），將新檔案放入自己的資料夾，然後以新版本重新啟動。如果 GitHub 沒有提供總和檢查碼，EmuLoader ReLoaded 會說明無法檢查下載內容，並在繼續之前詢問：<b>[[OK]]</b>仍然安裝，<b>[[Cancel]]</b>（預設）不做任何變更。您的設定、遊戲清單、我的最愛和其他資料保持不變：只取代程式檔案。被取代的版本儲存在 <code>previous-version</code> 資料夾中（只保留最近一個），並附有說明是哪個版本的檔案；要還原它，請關閉 EmuLoader ReLoaded，並將這些檔案複製到程式資料夾中覆蓋現有檔案。
 <b>On Linux</b>, Install Update replaces the AppImage file, and the version it replaced is kept in <code>previous-version</code>, in the folder with your settings. A copy you built from the source shows the commands that get and install the new version instead; <b>Copy Commands</b> copies them.
 =<b>在 Linux 上</b>，[[Install Update]] 會取代 AppImage 檔案，被取代的版本保留在設定所在資料夾的 <code>previous-version</code> 中。自行從原始碼建置的副本則會顯示取得並安裝新版本的命令；<b>[[Copy Commands]]</b> 可複製這些命令。
+<b>Windows</b>: Qt and the other libraries are now inside <code>EmuLoader-ReLoaded.exe</code>. The first time this version starts after an update, it moves the old DLLs to the <code>previous-version</code> folder.
+=<b>Windows</b>：Qt 和其他程式庫現在都在 <code>EmuLoader-ReLoaded.exe</code> 裡面。更新後首次啟動時，此版本會把舊的 DLL 移到 <code>previous-version</code> 資料夾。
 <b>Download It Myself</b> opens the release's page in your web browser, with the zip. To update yourself, close EmuLoader ReLoaded, then unzip the new version over the old one.
 =<b>[[Download It Myself]]</b>在瀏覽器中開啟發行頁面，其中有 zip 檔案。要手動更新，請關閉 EmuLoader ReLoaded，並將新版本解壓縮到舊版本上。
 <b>Skip This Version</b>: the weekly check doesn't mention that version again (Check for Updates still does).
@@ -1428,8 +1434,8 @@ Menu Options &gt; MAME/Arcade &gt; Create Arcade Games List after updating MAME,
 =更新 MAME 後，使用[[Menu Options]] &gt; [[MAME/Arcade]] &gt; [[Create Arcade Games List]]；新增 ROM 後，使用[[Reload Arcade ROMs Folders]]。
 Windows won't start the program
 =Windows 不執行該程式
-The program isn't signed, so Windows SmartScreen may warn about it. Click More info &gt; Run anyway. Keep the DLLs and the <code>platforms</code>, <code>styles</code> and <code>imageformats</code> folders next to <code>EmuLoader-ReLoaded.exe</code>.
-=該程式沒有簽署，因此 Windows SmartScreen 可能會發出警告。按一下「更多資訊」 &gt; 「仍要執行」。請將 DLL 檔案以及 <code>platforms</code>、<code>styles</code> 和 <code>imageformats</code> 資料夾與 <code>EmuLoader-ReLoaded.exe</code> 放在一起。
+The program isn't signed, so Windows SmartScreen may warn about it. Click More info &gt; Run anyway.
+=該程式沒有簽署，因此 Windows SmartScreen 可能會發出警告。按一下「更多資訊」 &gt; 「仍要執行」。
 EmuLoader ReLoaded says its settings file couldn't be read
 =EmuLoader ReLoaded 提示無法讀取其設定檔
 The file is there, but another program had it open at that moment (a backup or sync program, usually). EmuLoader ReLoaded closes without changing anything, so that empty settings are never saved over yours: close the other program, or wait a moment, and start EmuLoader ReLoaded again. The same care is taken with the smaller settings files and the favorites while EmuLoader ReLoaded runs: a file that can't be read is left as it is.

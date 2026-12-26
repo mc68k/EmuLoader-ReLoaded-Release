@@ -8,6 +8,7 @@
 #include "AboutDialog.h"
 #include "DiagnosticLog.h"
 #include "ElWidgets.h"
+#include "LanguageCheckDialog.h"
 #include "MameSettingsDialog.h"
 #include "PreferencesDialog.h"
 #include "TextFile.h"
@@ -209,6 +210,20 @@ void MainWindow::setupMenus() {
         addAction(guide); // F1 works anywhere in the window
         connect(guide, &QAction::triggered, this, [this] { openGuide(); });
         if (auto* m = qobject_cast<QMenu*>(before->parent())) m->insertAction(before, guide);
+    }
+    // for translators: which texts of a language file are too long (LanguageCheckDialog)
+    if (QAction* about = menus_.action("MenuAbout")) {
+        auto* check = new QAction(tr("Check a Language File..."), about->parent());
+        check->setObjectName("MenuCheckLanguageFile");
+        connect(check, &QAction::triggered, this, [this] {
+            LanguageCheckDialog d(LanguageFile::available(langFolders()), fe_.ini().readString("EmuLoaderRL", "Language"),
+                                  QDir(fe_.userDir()).filePath("language-check"), this);
+            d.exec();
+        });
+        if (auto* m = qobject_cast<QMenu*>(about->parent())) {
+            m->insertAction(about, check);
+            m->insertSeparator(about);
+        }
     }
     setupAppMenu();     // Help > Show in the Applications Menu (the AppImage)
     setupUpdateCheck(); // Help > Check for Updates, and the weekly check

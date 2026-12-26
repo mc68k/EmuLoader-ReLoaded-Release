@@ -102,8 +102,8 @@ Checking for updates
 =[[Check for Updates]]
 Troubleshooting
 =문제 해결
-EmuLoader ReLoaded 1.3.3
-=EmuLoader ReLoaded 1.3.3
+EmuLoader ReLoaded 1.4.0
+=EmuLoader ReLoaded 1.4.0
 Build: dev
 =Build: dev
 User guide for EmuLoader ReLoaded, the C++/Qt continuation of EmuLoader, for MAME and HBMAME.
@@ -124,8 +124,8 @@ In this guide, <span class="tag new">New</span> marks something the original doe
 =이 가이드에서 <span class="tag new">신규</span>는 원본에 없는 것을, <span class="tag diff">다름</span>은 원본과 다르게 동작하는 것을 나타냅니다. 모든 차이는 <a href="#differences">원본과 다른 점</a>에도 정리되어 있습니다.
 Everything of the original is ported, except a few features left out on purpose, listed under <a href="#notyet">Left out on purpose</a>.
 =<a href="#notyet">일부러 뺀 기능</a>에 나열한 몇 가지를 제외하고 원본의 모든 것을 이식했습니다.
-EmuLoader ReLoaded comes as a zip file (<code>EmuLoader-ReLoaded-1.3.3-windows.zip</code>) and, for those who'd rather not unzip, as a setup program (<code>EmuLoader-ReLoaded-1.3.3-setup.exe</code>). Both hold the same program.
-=EmuLoader ReLoaded는 zip 파일(<code>EmuLoader-ReLoaded-1.3.3-windows.zip</code>)로 제공되며, 직접 압축을 풀고 싶지 않다면 설치 프로그램(<code>EmuLoader-ReLoaded-1.3.3-setup.exe</code>)을 사용할 수 있습니다. 둘 다 같은 프로그램이 들어 있습니다.
+EmuLoader ReLoaded comes as a zip file (<code>EmuLoader-ReLoaded-1.4.0-windows.zip</code>) and, for those who'd rather not unzip, as a setup program (<code>EmuLoader-ReLoaded-1.4.0-setup.exe</code>). Both hold the same program.
+=EmuLoader ReLoaded는 zip 파일(<code>EmuLoader-ReLoaded-1.4.0-windows.zip</code>)로 제공되며, 직접 압축을 풀고 싶지 않다면 설치 프로그램(<code>EmuLoader-ReLoaded-1.4.0-setup.exe</code>)을 사용할 수 있습니다. 둘 다 같은 프로그램이 들어 있습니다.
 <span class="tag new">New</span> With the setup program
 =<span class="tag new">신규</span> 설치 프로그램 사용
 Start the setup program. It looks for MAME on your drives and shows the MAME program it found; click <b>Browse...</b> to choose another, or leave the box empty. EmuLoader ReLoaded is set up to use it the first time it starts (unless it brings your settings over from another EmuLoader, which has its own).
@@ -142,8 +142,8 @@ Using your existing EmuLoader folder
 =기존 EmuLoader 폴더 사용하기
 Make a backup copy of your EmuLoader folder.
 =EmuLoader 폴더의 백업 사본을 만드세요.
-Unzip <code>EmuLoader-ReLoaded-1.3.3-windows.zip</code>. Then either:
-=<code>EmuLoader-ReLoaded-1.3.3-windows.zip</code>의 압축을 푸세요. 그런 다음 둘 중 하나를 하세요.
+Unzip <code>EmuLoader-ReLoaded-1.4.0-windows.zip</code>. Then either:
+=<code>EmuLoader-ReLoaded-1.4.0-windows.zip</code>의 압축을 푸세요. 그런 다음 둘 중 하나를 하세요.
 copy the <em>contents</em> of its <code>EmuLoader-ReLoaded</code> folder into your EmuLoader folder (nothing of the original is overwritten; the program is <code>EmuLoader-ReLoaded.exe</code>), or
 =그 안의 <code>EmuLoader-ReLoaded</code> 폴더에 든 <em>내용</em>을 EmuLoader 폴더로 복사합니다(원본의 파일은 하나도 덮어쓰지 않습니다. 프로그램은 <code>EmuLoader-ReLoaded.exe</code>입니다). 또는
 leave it where it is and start it with the data folder as a parameter:
@@ -172,8 +172,8 @@ Put it in a folder where it can stay, for example <code>Applications</code> in y
 =계속 둘 수 있는 폴더에 넣으세요(예: 홈 폴더의 <code>Applications</code>). 마우스 오른쪽 단추로 클릭해 속성을 열고 프로그램으로 실행하도록 허용한 다음 두 번 클릭하세요.
 At the first start it asks whether to add itself to the applications menu: click <b>OK</b>. Help &gt; <b>Show in the Applications Menu</b> adds it or takes it out later.
 =처음 시작할 때 응용 프로그램 메뉴에 추가할지 묻습니다. <b>OK</b>를 클릭하세요. [[Help]] &gt; <b>[[Show in the Applications Menu]]</b>에서 나중에 추가하거나 뺄 수 있습니다.
-Set up MAME as in <b>Starting fresh</b>, from step 3. The MAME of Ubuntu's own package is <code>/usr/games/mame</code>.
-=<b>새로 시작하기</b>의 3단계부터와 같이 MAME를 설정하세요. Ubuntu 자체 패키지의 MAME는 <code>/usr/games/mame</code>입니다.
+Set up MAME as in <b>Starting fresh</b>, from step 3. The MAME of Ubuntu's own package is <code>/usr/games/mame</code>. Fedora's (<code>sudo dnf install mame</code>) is <code>/usr/bin/mame</code>; put your ROMs in <code>.local/share/mame/roms</code> in your home folder.
+=<b>새로 시작하기</b>의 3단계부터와 같이 MAME를 설정하세요. Ubuntu 자체 패키지의 MAME는 <code>/usr/games/mame</code>입니다. Fedora의 MAME(<code>sudo dnf install mame</code>)은 <code>/usr/bin/mame</code>입니다. ROM은 홈 폴더의 <code>.local/share/mame/roms</code>에 넣으세요.
 Your settings, games lists and favorites are in <code>.local/share/EmuLoader-ReLoaded</code> in your home folder. It's a hidden folder: <kbd>Ctrl</kbd>+<kbd>H</kbd> shows it in Ubuntu's file manager.
 =설정, 게임 목록, 즐겨찾기는 홈 폴더의 <code>.local/share/EmuLoader-ReLoaded</code>에 있습니다. 숨김 폴더이므로 Ubuntu 파일 관리자에서 <kbd>Ctrl</kbd>+<kbd>H</kbd>를 누르면 보입니다.
 The main window with Ms. Pac-Man selected.
@@ -1048,10 +1048,12 @@ The splash screen is the original's status window: the EmuLoader artwork with th
 =<b>[[Customize Splash Screen]]</b>([[Menu Options]])은 예시 텍스트가 있는 시작 화면과 그 옆에 설정을 보여 줍니다.
 Settings &gt; Splash Screen.
 =[[Settings]] &gt; [[Splash Screen]].
-<b>Logo Image Settings</b>: Alternate Logo (<code>logo2.png</code>, the "Night Mode Edition" artwork), Alternate Text Layout (the title beside the timer, the progress bar above it), and Ultra Size, which makes the splash screen half as big again. On a high-resolution screen the sharper 4K artwork is used by itself.
-=<b>[[Logo Image Settings]]</b>: “[[Alternate Logo]]”(<code>logo2.png</code>, “Night Mode Edition” 그림), “[[Alternate Text Layout]]”(제목이 타이머 옆에, 진행률 표시줄이 그 위에 놓임), 그리고 시작 화면을 1.5배로 키우는 “[[Ultra Size (1.5x)]]”가 있습니다. 고해상도 화면에서는 더 선명한 4K 그림이 자동으로 사용됩니다.
+<b>Logo Image Settings</b>: Picture (Neon Sign, Original or Night Mode Edition), Alternate Text Layout (the title beside the timer, the progress bar above it), and Ultra Size, which makes the splash screen half as big again. On a high-resolution screen the sharper 4K artwork is used by itself. Choosing Original or Night Mode Edition also turns the Neon Sign effect off.
+=<b>[[Logo Image Settings]]</b>: “[[Picture]]”([[Neon Sign]], [[Original]], [[Night Mode Edition]]), “[[Alternate Text Layout]]”(제목이 타이머 옆에, 진행률 표시줄이 그 위에 놓임), 그리고 시작 화면을 1.5배로 키우는 “[[Ultra Size (1.5x)]]”가 있습니다. 고해상도 화면에서는 더 선명한 4K 그림이 자동으로 사용됩니다. [[Original]] 또는 [[Night Mode Edition]]을 선택하면 [[Neon Sign]] 효과도 꺼집니다.
 <b>Startup Effect</b> <span class="tag new">New</span>: an arcade effect played while EmuLoader ReLoaded starts:
 =<b>[[Startup Effect]]</b> <span class="tag new">신규</span>: EmuLoader ReLoaded가 시작되는 동안 재생되는 아케이드 효과입니다.
+<b>Neon Sign</b>: the sign lights up piece by piece, and the tribute to Ciro comes on last;
+=<b>[[Neon Sign]]</b>: 간판이 하나씩 켜지고, 마지막으로 Ciro를 기리는 문구가 밝아집니다.
 <b>Vector Grid</b>: a neon grid scrolls toward you, and the splash screen rises above it and fills the window;
 =<b>[[Vector Grid]]</b>: 네온 격자가 앞으로 다가오고, 시작 화면이 그 위로 떠올라 창을 채웁니다.
 <b>Marquee Light-Up</b>: the artwork stutters on like a fluorescent marquee, then glows;
@@ -1064,8 +1066,8 @@ Settings &gt; Splash Screen.
 =<b>[[High Scores]]</b>: 아케이드 하이 스코어 표가 한 글자씩 나타납니다. 맨 위 항목은 CAC, 19742021입니다. EmuLoader를 만든 Ciro Alfredo Consentino, 1974–2021을 뜻합니다.
 <b>Signal Glitch</b>: the picture comes in torn and out of sync, then snaps clean.
 =<b>[[Signal Glitch]]</b>: 그림이 찢기고 어긋난 채 나타났다가 순식간에 깨끗해집니다.
-<b>Random</b> plays a different one each time (never the same twice in a row); <b>None</b> plays none. <b>Insert Coin</b> adds a blinking INSERT COIN after the effect, with any choice, Random and None included. <b>Preview</b> plays it in the window. The effect plays while the games list is read; after it, the splash screen stays about a second more, so you can see it. At startup, a click or a key skips the effect, and another one closes the splash screen.
-=<b>[[Random]]</b>는 매번 다른 효과를 재생하고(같은 것이 두 번 연속 나오지 않음), <b>[[None]]</b>은 효과를 재생하지 않습니다. <b>[[Insert Coin]]</b>은 임의와 없음을 포함해 무엇을 선택하든 효과 뒤에 깜박이는 INSERT COIN을 추가합니다. <b>[[Preview]]</b>는 창에서 재생합니다. 효과는 게임 목록을 읽는 동안 재생되며, 그 뒤 시작 화면이 볼 수 있도록 1초쯤 더 머무릅니다. 시작할 때 클릭하거나 키를 누르면 효과를 건너뛰고, 한 번 더 누르면 시작 화면이 닫힙니다.
+<b>Random</b> plays a different one each time (never the same twice in a row); <b>None</b> plays none. <b>Insert Coin</b> adds a blinking INSERT COIN after the effect, with any choice, Random and None included. <b>Preview</b> plays it in the window. The effect plays while the games list is read; after it, the splash screen stays about a second more, so you can see it. At startup, a click or a key skips the effect, and another one closes the splash screen. <b>Only at the first start of the day</b> plays the effect once a day, and is on by default for the Neon Sign.
+=<b>[[Random]]</b>는 매번 다른 효과를 재생하고(같은 것이 두 번 연속 나오지 않음), <b>[[None]]</b>은 효과를 재생하지 않습니다. <b>[[Insert Coin]]</b>은 임의와 없음을 포함해 무엇을 선택하든 효과 뒤에 깜박이는 INSERT COIN을 추가합니다. <b>[[Preview]]</b>는 창에서 재생합니다. 효과는 게임 목록을 읽는 동안 재생되며, 그 뒤 시작 화면이 볼 수 있도록 1초쯤 더 머무릅니다. 시작할 때 클릭하거나 키를 누르면 효과를 건너뛰고, 한 번 더 누르면 시작 화면이 닫힙니다. <b>[[Only at the first start of the day]]</b>: 효과를 하루에 한 번 재생하며, "[[Neon Sign]]"에서는 기본으로 켜져 있습니다.
 <b>Text Font Colors</b>: the color of the title, message, timer, count ("Software") and version, their shadows (one color for all, or one each) and the shadows' distance.
 =<b>[[Text Font Colors]]</b>: 제목, 메시지, 타이머, 개수(“[[Software]]”), 버전의 색, 그 그림자(모두 한 가지 색 또는 각각), 그림자의 거리입니다.
 <b>Version X / Y</b>: where the version is. You can also drag it on the picture. <span class="tag diff">Different</span> It's at the top right by default (640, 20), clear of both pictures' artwork, and a little larger than in the original. The original's default place (under the logo, where it overlaps the alternate picture) is moved there too; a place you chose yourself is kept. Default &gt; Version puts it back.
@@ -1076,8 +1078,8 @@ Settings &gt; Splash Screen.
 =<b>[[Progress Bar]]</b>: 원본의 색 구성표([[Desert]], [[Grass]], [[Silver]]...) 또는 사용자 지정 색입니다. “[[Copy Current Colors To Custom]]”는 표시된 구성표에서 나만의 색을 시작합니다.
 <b>Default</b>: Colors, Version and Progress put those back as they were.
 =<b>[[Default]]</b>: “[[Colors]]”, “[[Version]]”, “[[Progress]]”은 각각 해당 항목을 원래대로 되돌립니다.
-OK saves them in <code>ini_files\\splash.ini</code> [Splash], with the original's keys (the original's <code>splash.ini</code> is copied the first time), plus <code>Effect</code> and <code>InsertCoin</code>. The arcade lettering is <a href="https://fonts.google.com/specimen/Press+Start+2P">Press Start 2P</a> by CodeMan38 (zone38.net), built into the program; its license (SIL Open Font License) is in <code>licenses\\PressStart2P-OFL.txt</code>. The timer and count use Consolas, as the original does where Windows has no Terminal font.
-=“[[OK]]”은 이를 원본의 키로 <code>ini_files\\splash.ini</code> [Splash]에 저장하고(처음에 원본의 <code>splash.ini</code>가 복사됨) <code>Effect</code>와 <code>InsertCoin</code>을 추가합니다. 아케이드 글자는 CodeMan38(zone38.net)의 <a href="https://fonts.google.com/specimen/Press+Start+2P">Press Start 2P</a>이며 프로그램에 내장되어 있습니다. 라이선스(SIL Open Font License)는 <code>licenses\\PressStart2P-OFL.txt</code>에 있습니다. 타이머와 개수에는 Windows에 Terminal 글꼴이 없을 때의 원본처럼 Consolas를 사용합니다.
+OK saves them in <code>ini_files\\splash.ini</code> [Splash], with the original's keys (the original's <code>splash.ini</code> is copied the first time), plus <code>Picture</code>, <code>Effect</code>, <code>EffectOncePerDay</code> and <code>InsertCoin</code>. The arcade lettering is <a href="https://fonts.google.com/specimen/Press+Start+2P">Press Start 2P</a> by CodeMan38 (zone38.net), built into the program; its license (SIL Open Font License) is in <code>licenses\\PressStart2P-OFL.txt</code>. The timer and count use Consolas, as the original does where Windows has no Terminal font.
+=“[[OK]]”은 이를 원본의 키로 <code>ini_files\\splash.ini</code> [Splash]에 저장하고(처음에 원본의 <code>splash.ini</code>가 복사됨) <code>Picture</code>, <code>Effect</code>, <code>EffectOncePerDay</code>와 <code>InsertCoin</code>을 추가합니다. 아케이드 글자는 CodeMan38(zone38.net)의 <a href="https://fonts.google.com/specimen/Press+Start+2P">Press Start 2P</a>이며 프로그램에 내장되어 있습니다. 라이선스(SIL Open Font License)는 <code>licenses\\PressStart2P-OFL.txt</code>에 있습니다. 타이머와 개수에는 Windows에 Terminal 글꼴이 없을 때의 원본처럼 Consolas를 사용합니다.
 <span class="tag new">New</span> Every text in EmuLoader ReLoaded's windows, menus, messages and tooltips can be translated with a language file, a plain text file in the <code>lang</code> folder next to the program (or in the data folder's <code>lang</code> folder).
 =<span class="tag new">신규</span> EmuLoader ReLoaded의 창, 메뉴, 메시지, 도구 설명에 있는 모든 텍스트는 언어 파일로 번역할 수 있습니다. 언어 파일은 프로그램 옆의 <code>lang</code> 폴더(또는 데이터 폴더의 <code>lang</code> 폴더)에 있는 일반 텍스트 파일입니다.
 <b>Choosing it</b>: a clean install asks which language to use when there's more than English, with the Windows display language already selected when there's a file for it. Change it later in Settings &gt; General &gt; Language; the new language is used from the next start.
@@ -1130,10 +1132,12 @@ Most windows grow to fit their texts, so a translation longer than the English (
 =<b>버튼, 목록 항목, 그룹 상자 제목은 크기를 유지합니다.</b> 짧은 말이 가장 중요한 곳입니다(“[[Select]]”, “[[Reset]]”, “[[Default]]”). 아래에 공간이 있으면 <code>\\n</code>으로 레이블이나 확인란을 두 줄로 나눌 수 있습니다.
 Checking a translation
 =번역 확인
-<b>Checking a translation</b>: <code>langcheck.exe</code>, next to <code>EmuLoader-ReLoaded.exe</code>, builds the windows whose texts keep a fixed place (the main window, its picture selectors and MAME Settings) in English and with the translation, and lists each text that is too long (the other windows grow to fit their texts), with the pixels it needs and has. Run it from a command prompt in the EmuLoader ReLoaded folder:
-=<b>번역 확인</b>: <code>EmuLoader-ReLoaded.exe</code> 옆의 <code>langcheck.exe</code>는 텍스트 자리가 고정된 창(주 창, 이미지 선택기, MAME 설정)을 영어와 번역으로 만들어 너무 긴 텍스트를 필요한 픽셀 수 및 사용 가능한 픽셀 수와 함께 나열합니다(다른 창은 텍스트에 맞춰 커짐). EmuLoader ReLoaded 폴더의 명령 프롬프트에서 실행하세요.
-<code>langcheck lang\\de.ini\nlangcheck lang\\de.ini --grab pictures</code>
-=<code>langcheck lang\\de.ini\nlangcheck lang\\de.ini --grab pictures</code>
+The easy way: <b>Help &gt; Check a Language File...</b> Choose the file and click <b>Check</b>.
+=쉬운 방법: <b>[[Help]] &gt; [[Check a Language File...]]</b> 파일을 선택하고 <b>[[Check a Language File|Check]]</b>을 클릭하세요.
+<b>Checking a translation</b>: <code>EmuLoader-ReLoaded.exe --langcheck</code> builds the windows whose texts keep a fixed place (the main window, its picture selectors and MAME Settings) in English and with the translation, and lists each text that is too long (the other windows grow to fit their texts), with the pixels it needs and has. Run it from a command prompt in the EmuLoader ReLoaded folder:
+=<b>번역 확인</b>: <code>EmuLoader-ReLoaded.exe --langcheck</code>는 텍스트 자리가 고정된 창(주 창, 이미지 선택기, MAME 설정)을 영어와 번역으로 만들어 너무 긴 텍스트를 필요한 픽셀 수 및 사용 가능한 픽셀 수와 함께 나열합니다(다른 창은 텍스트에 맞춰 커짐). EmuLoader ReLoaded 폴더의 명령 프롬프트에서 실행하세요.
+<code>EmuLoader-ReLoaded --langcheck lang\\de.ini\nEmuLoader-ReLoaded --langcheck lang\\de.ini --grab pictures</code>
+=<code>EmuLoader-ReLoaded --langcheck lang\\de.ini\nEmuLoader-ReLoaded --langcheck lang\\de.ini --grab pictures</code>
 <code>--grab</code> also saves a picture of each window with the translation in the folder\n<code>pictures</code>, to look over without opening every window. A text is reported when it doesn't fit\nwhere the English does, or when it's wider than an English text that already doesn't fit.
 =<code>--grab</code>은 번역을 적용한 각 창의 그림도 <code>pictures</code> 폴더에 저장하므로\n창을 일일이 열지 않고 살펴볼 수 있습니다. 영어는 들어가는데 번역이 들어가지 않거나,\n이미 들어가지 않는 영어보다 번역이 더 넓으면 보고됩니다.
 File (in the <code>EmuLoaderRL</code> folder)
@@ -1406,6 +1410,8 @@ When there's a newer version, the Update Available window shows what's new in it
 =<b>[[Install Update]]</b>: EmuLoader ReLoaded가 새 버전을 다운로드하고, 완전하고 손상되지 않았는지 확인한 다음(GitHub이 제공하는 체크섬과 비교. 안전한 https 주소에서만 다운로드), 새 파일을 자체 폴더에 넣고 새 버전으로 다시 시작합니다. GitHub이 체크섬을 제공하지 않으면 다운로드를 확인할 수 없다고 알리고 계속하기 전에 묻습니다. <b>[[OK]]</b>은 그래도 설치하고, <b>[[Cancel]]</b>(기본값)는 아무것도 바꾸지 않습니다. 설정, 게임 목록, 즐겨찾기, 그 밖의 데이터는 그대로이며 프로그램의 파일만 바뀝니다. 교체된 버전은 어떤 버전인지 적은 메모와 함께 <code>previous-version</code> 폴더에 보관됩니다(마지막 것만). 되돌리려면 EmuLoader ReLoaded를 닫고 그 파일들을 프로그램 폴더에 덮어쓰세요.
 <b>On Linux</b>, Install Update replaces the AppImage file, and the version it replaced is kept in <code>previous-version</code>, in the folder with your settings. A copy you built from the source shows the commands that get and install the new version instead; <b>Copy Commands</b> copies them.
 =<b>Linux에서는</b> [[Install Update]]이(가) AppImage 파일을 바꾸고, 바뀌기 전 버전은 설정이 있는 폴더의 <code>previous-version</code>에 보관됩니다. 소스에서 빌드한 사본은 대신 새 버전을 받아 설치하는 명령을 보여 주며, <b>[[Copy Commands]]</b>로 복사할 수 있습니다.
+<b>Windows</b>: Qt and the other libraries are now inside <code>EmuLoader-ReLoaded.exe</code>. The first time this version starts after an update, it moves the old DLLs to the <code>previous-version</code> folder.
+=<b>Windows</b>: Qt와 다른 라이브러리는 이제 <code>EmuLoader-ReLoaded.exe</code> 안에 있습니다. 업데이트 후 처음 시작할 때 이 버전은 이전 DLL을 <code>previous-version</code> 폴더로 옮깁니다.
 <b>Download It Myself</b> opens the release's page in your web browser, with the zip. To update yourself, close EmuLoader ReLoaded, then unzip the new version over the old one.
 =<b>[[Download It Myself]]</b>는 웹 브라우저에서 zip이 있는 릴리스 페이지를 엽니다. 직접 업데이트하려면 EmuLoader ReLoaded를 닫고 이전 버전 위에 새 버전의 압축을 푸세요.
 <b>Skip This Version</b>: the weekly check doesn't mention that version again (Check for Updates still does).
@@ -1428,8 +1434,8 @@ Menu Options &gt; MAME/Arcade &gt; Create Arcade Games List after updating MAME,
 =MAME를 업데이트한 뒤에는 [[Menu Options]] &gt; [[MAME/Arcade]] &gt; [[Create Arcade Games List]]를, ROM을 추가한 뒤에는 [[Reload Arcade ROMs Folders]]를 사용하세요.
 Windows won't start the program
 =Windows가 프로그램을 시작하지 않음
-The program isn't signed, so Windows SmartScreen may warn about it. Click More info &gt; Run anyway. Keep the DLLs and the <code>platforms</code>, <code>styles</code> and <code>imageformats</code> folders next to <code>EmuLoader-ReLoaded.exe</code>.
-=프로그램에 서명이 없으므로 Windows SmartScreen이 경고할 수 있습니다. “추가 정보” &gt; “실행”을 클릭하세요. DLL 파일과 <code>platforms</code>, <code>styles</code>, <code>imageformats</code> 폴더는 <code>EmuLoader-ReLoaded.exe</code> 옆에 두세요.
+The program isn't signed, so Windows SmartScreen may warn about it. Click More info &gt; Run anyway.
+=프로그램에 서명이 없으므로 Windows SmartScreen이 경고할 수 있습니다. “추가 정보” &gt; “실행”을 클릭하세요.
 EmuLoader ReLoaded says its settings file couldn't be read
 =설정 파일을 읽을 수 없다고 EmuLoader ReLoaded가 알릴 때
 The file is there, but another program had it open at that moment (a backup or sync program, usually). EmuLoader ReLoaded closes without changing anything, so that empty settings are never saved over yours: close the other program, or wait a moment, and start EmuLoader ReLoaded again. The same care is taken with the smaller settings files and the favorites while EmuLoader ReLoaded runs: a file that can't be read is left as it is.

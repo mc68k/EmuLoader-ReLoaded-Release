@@ -90,15 +90,19 @@ SplashCustomizeDialog::SplashCustomizeDialog(const QString& imagesFolder, const 
     // Logo Image Settings
     auto* logo = new QGroupBox(tr("Logo Image Settings"), this);
     auto* lg = new QGridLayout(logo);
-    altLogo_ = check(tr("Alternate Logo"));
-    altLogo_->setToolTip(tr("resources\\images\\logo2.png (the Night Mode Edition artwork)"));
+    picture_ = new QComboBox(this);
+    for (const QString& k : SplashSettings::pictureKeys()) picture_->addItem(SplashSettings::pictureTitle(k), k);
+    connect(picture_, &QComboBox::currentIndexChanged, this, &SplashCustomizeDialog::changed);
     altLayout_ = check(tr("Alternate Text Layout"));
     altLayout_->setToolTip(tr("The title beside the timer, the progress bar above it"));
     large_ = check(tr("Ultra Size (1.5x)"));
     large_->setToolTip(tr("The splash screen half as big again (the original's 4K Ultra Size x2)"));
-    lg->addWidget(altLogo_, 0, 0);
-    lg->addWidget(altLayout_, 0, 1);
-    lg->addWidget(large_, 1, 0);
+    auto* pictureRow = new QHBoxLayout;
+    pictureRow->addWidget(new QLabel(tr("Picture"), this));
+    pictureRow->addWidget(picture_, 1);
+    lg->addLayout(pictureRow, 0, 0, 1, 2);
+    lg->addWidget(altLayout_, 1, 0);
+    lg->addWidget(large_, 1, 1);
     panel->addWidget(logo);
 
     // Startup Effect (new)
@@ -109,8 +113,16 @@ SplashCustomizeDialog::SplashCustomizeDialog(const QString& imagesFolder, const 
         effect_->addItem(SplashSettings::effectTitle(k), k);
     effect_->setToolTip(tr("Played when EmuLoader ReLoaded starts. A click or a key skips it."));
     connect(effect_, &QComboBox::currentIndexChanged, this, &SplashCustomizeDialog::changed);
+    // The neon effect goes with the neon picture: one of the original's chosen turns it off, and the neon
+    // picture turns it on again. Any other effect stays.
+    connect(picture_, &QComboBox::activated, this, [this] {
+        const bool neon = picture_->currentData().toString() == "neon";
+        if (effect_->currentData().toString() == (neon ? "none" : "neon")) effect_->setCurrentIndex(effect_->findData(neon ? "neon" : "none"));
+    });
     insertCoin_ = check(tr("Insert Coin"));
     insertCoin_->setToolTip(tr("A blinking INSERT COIN after the effect (with any effect, or none)"));
+    oncePerDay_ = check(tr("Only at the first start of the day"));
+    oncePerDay_->setObjectName("SplashOncePerDay");
     auto* preview = new QPushButton(tr("Preview"), this);
     preview->setAutoDefault(false);
     connect(preview, &QPushButton::clicked, this, [this] {
@@ -127,7 +139,8 @@ SplashCustomizeDialog::SplashCustomizeDialog(const QString& imagesFolder, const 
     fg->addWidget(new QLabel(tr("Effect"), this), 0, 0);
     fg->addWidget(effect_, 0, 1);
     fg->addWidget(preview, 0, 2);
-    fg->addWidget(insertCoin_, 1, 1);
+    fg->addWidget(oncePerDay_, 1, 1, 1, 2);
+    fg->addWidget(insertCoin_, 2, 1);
     panel->addWidget(fx);
 
     // Text Font Colors
@@ -232,6 +245,7 @@ SplashCustomizeDialog::SplashCustomizeDialog(const QString& imagesFolder, const 
     pg->addWidget(borderL_, 3, 0); pg->addWidget(border_, 3, 1);
     panel->addWidget(pb);
     // names (Find a Setting's targets)
+    picture_->setObjectName("SplashPicture");
     effect_->setObjectName("SplashEffect");
     distance_->setObjectName("SplashShadowDistance");
     shadowAll_->setObjectName("SplashShadowColor");
@@ -289,11 +303,12 @@ SplashCustomizeDialog::SplashCustomizeDialog(const QString& imagesFolder, const 
 
 void SplashCustomizeDialog::show(const SplashSettings& s) {
     filling_ = true;
-    altLogo_->setChecked(s.alternateLogo);
+    picture_->setCurrentIndex(std::max(0, picture_->findData(s.picture)));
     altLayout_->setChecked(s.alternateLayout);
     large_->setChecked(s.largeSize);
     effect_->setCurrentIndex(std::max(0, effect_->findData(s.effect)));
     insertCoin_->setChecked(s.insertCoin);
+    oncePerDay_->setChecked(s.oncePerDay);
     shadows_->setChecked(s.shadows);
     oneColor_->setChecked(s.oneShadowColor);
     shadowAll_->setTColor(s.shadowColorAll);
@@ -334,10 +349,15 @@ void SplashCustomizeDialog::updateProgressBoxes() {
 void SplashCustomizeDialog::changed() {
     if (filling_) return;
     const int oldScheme = s_.scheme;
-    s_.alternateLogo = altLogo_->isChecked();
+    s_.picture = picture_->currentData().toString();
     s_.alternateLayout = altLayout_->isChecked();
     s_.largeSize = large_->isChecked();
-    s_.effect = effect_->currentData().toString();
+    if (const QString e = effect_->currentData().toString(); e != s_.effect) {
+        s_.effect = e;
+        s_.lastEffectDay.clear(); // (another one chosen: it plays at the next start, whatever has played today)
+    }
+    s_.oncePerDay = oncePerDay_->isChecked();
+    oncePerDay_->setEnabled(s_.effect != "none");
     s_.insertCoin = insertCoin_->isChecked();
     s_.shadows = shadows_->isChecked();
     s_.oneShadowColor = oneColor_->isChecked();

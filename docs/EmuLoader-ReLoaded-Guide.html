@@ -113,7 +113,7 @@ figcaption { color: var(--muted); font-size: 14px; margin-top: 4px; }
 </nav>
 <main>
 
-<h1>EmuLoader ReLoaded 1.3.3</h1>
+<h1>EmuLoader ReLoaded 1.4.0</h1>
 <p class="build">Build: dev</p>
 <p>User guide for EmuLoader ReLoaded, the C++/Qt continuation of EmuLoader, for MAME and HBMAME.</p>
 
@@ -144,8 +144,8 @@ listed in <a href="#differences">Differences from the original</a>.</p>
 <a href="#notyet">Left out on purpose</a>.</div>
 
 <h2 id="start">Getting started</h2>
-<p>EmuLoader ReLoaded comes as a zip file (<code>EmuLoader-ReLoaded-1.3.3-windows.zip</code>) and, for those who'd rather
-not unzip, as a setup program (<code>EmuLoader-ReLoaded-1.3.3-setup.exe</code>). Both hold the same program.</p>
+<p>EmuLoader ReLoaded comes as a zip file (<code>EmuLoader-ReLoaded-1.4.0-windows.zip</code>) and, for those who'd rather
+not unzip, as a setup program (<code>EmuLoader-ReLoaded-1.4.0-setup.exe</code>). Both hold the same program.</p>
 <h3><span class="tag new">New</span> With the setup program</h3>
 <ol>
   <li>Start the setup program. It looks for MAME on your drives and shows the MAME program it found; click
@@ -171,7 +171,7 @@ EmuLoader's files are never deleted.</p>
 <h3>Using your existing EmuLoader folder</h3>
 <ol>
   <li>Make a backup copy of your EmuLoader folder.</li>
-  <li>Unzip <code>EmuLoader-ReLoaded-1.3.3-windows.zip</code>. Then either:
+  <li>Unzip <code>EmuLoader-ReLoaded-1.4.0-windows.zip</code>. Then either:
     <ul>
       <li>copy the <em>contents</em> of its <code>EmuLoader-ReLoaded</code> folder into your EmuLoader folder
       (nothing of the original is overwritten; the program is <code>EmuLoader-ReLoaded.exe</code>), or</li>
@@ -207,7 +207,8 @@ Tested on: Ubuntu 24.04, Ubuntu 26.04, Fedora 45 (KDE).</p>
   <li>At the first start it asks whether to add itself to the applications menu: click <b>OK</b>. Help &gt; <b>Show in
   the Applications Menu</b> adds it or takes it out later.</li>
   <li>Set up MAME as in <b>Starting fresh</b>, from step 3. The MAME of Ubuntu's own package is
-  <code>/usr/games/mame</code>.</li>
+  <code>/usr/games/mame</code>. Fedora's (<code>sudo dnf install mame</code>) is <code>/usr/bin/mame</code>; put your
+  ROMs in <code>.local/share/mame/roms</code> in your home folder.</li>
 </ol>
 <p>Your settings, games lists and favorites are in <code>.local/share/EmuLoader-ReLoaded</code> in your home folder.
 It's a hidden folder: <kbd>Ctrl</kbd>+<kbd>H</kbd> shows it in Ubuntu's file manager.</p>
@@ -1383,11 +1384,13 @@ there.</p>
 beside it:</p>
 <figure><a href="guide-images/settings-splash.png"><img src="guide-images/settings-splash.png" alt="Settings &gt; Splash Screen." loading="lazy"></a><figcaption>Settings &gt; Splash Screen.</figcaption></figure>
 <ul>
-  <li><b>Logo Image Settings</b>: Alternate Logo (<code>logo2.png</code>, the "Night Mode Edition" artwork),
+  <li><b>Logo Image Settings</b>: Picture (Neon Sign, Original or Night Mode Edition),
   Alternate Text Layout (the title beside the timer, the progress bar above it), and Ultra Size, which makes
-  the splash screen half as big again. On a high-resolution screen the sharper 4K artwork is used by itself.</li>
+  the splash screen half as big again. On a high-resolution screen the sharper 4K artwork is used by itself.
+  Choosing Original or Night Mode Edition also turns the Neon Sign effect off.</li>
   <li><b>Startup Effect</b> <span class="tag new">New</span>: an arcade effect played while EmuLoader ReLoaded starts:
     <ul>
+      <li><b>Neon Sign</b>: the sign lights up piece by piece, and the tribute to Ciro comes on last;</li>
       <li><b>Vector Grid</b>: a neon grid scrolls toward you, and the splash screen rises above it and fills the
       window;</li>
       <li><b>Marquee Light-Up</b>: the artwork stutters on like a fluorescent marquee, then glows;</li>
@@ -1401,7 +1404,8 @@ beside it:</p>
   <b>Insert Coin</b> adds a blinking INSERT COIN after the effect, with any choice, Random and None included.
   <b>Preview</b> plays it in the window. The effect plays while the games list is read; after it, the
   splash screen stays about a second more, so you can see it. At startup, a click or a key skips the effect,
-  and another one closes the splash screen.</li>
+  and another one closes the splash screen.
+  <b>Only at the first start of the day</b> plays the effect once a day, and is on by default for the Neon Sign.</li>
   <li><b>Text Font Colors</b>: the color of the title, message, timer, count ("Software") and version, their
   shadows (one color for all, or one each) and the shadows' distance.</li>
   <li><b>Version X / Y</b>: where the version is. You can also drag it on the picture.
@@ -1416,7 +1420,8 @@ beside it:</p>
   <li><b>Default</b>: Colors, Version and Progress put those back as they were.</li>
 </ul>
 <p>OK saves them in <code>ini_files\splash.ini</code> [Splash], with the original's keys (the original's
-<code>splash.ini</code> is copied the first time), plus <code>Effect</code> and <code>InsertCoin</code>. The
+<code>splash.ini</code> is copied the first time), plus <code>Picture</code>, <code>Effect</code>,
+<code>EffectOncePerDay</code> and <code>InsertCoin</code>. The
 arcade lettering is <a href="https://fonts.google.com/specimen/Press+Start+2P">Press Start 2P</a> by CodeMan38
 (zone38.net), built into the program; its license (SIL Open Font License) is in
 <code>licenses\PressStart2P-OFL.txt</code>. The timer and count use Consolas, as the original does where
@@ -1533,12 +1538,13 @@ status bar to their texts. Where a text still has a fixed place, EmuLoader ReLoa
   room below it.</li>
 </ul>
 <h3>Checking a translation</h3>
-<p><b>Checking a translation</b>: <code>langcheck.exe</code>, next to <code>EmuLoader-ReLoaded.exe</code>, builds the
+<p>The easy way: <b>Help &gt; Check a Language File...</b> Choose the file and click <b>Check</b>.</p>
+<p><b>Checking a translation</b>: <code>EmuLoader-ReLoaded.exe --langcheck</code> builds the
 windows whose texts keep a fixed place (the main window, its picture selectors and MAME Settings) in English and
 with the translation, and lists each text that is too long (the other windows grow to fit their texts), with the
 pixels it needs and has. Run it from a command prompt in the EmuLoader ReLoaded folder:</p>
-<pre><code>langcheck lang\de.ini
-langcheck lang\de.ini --grab pictures</code></pre>
+<pre><code>EmuLoader-ReLoaded --langcheck lang\de.ini
+EmuLoader-ReLoaded --langcheck lang\de.ini --grab pictures</code></pre>
 <p><code>--grab</code> also saves a picture of each window with the translation in the folder
 <code>pictures</code>, to look over without opening every window. A text is reported when it doesn't fit
 where the English does, or when it's wider than an English text that already doesn't fit.</p>
@@ -1683,6 +1689,8 @@ you or your games is sent.</p>
   <li><b>On Linux</b>, Install Update replaces the AppImage file, and the version it replaced is kept in
   <code>previous-version</code>, in the folder with your settings. A copy you built from the source shows the
   commands that get and install the new version instead; <b>Copy Commands</b> copies them.</li>
+  <li><b>Windows</b>: Qt and the other libraries are now inside <code>EmuLoader-ReLoaded.exe</code>. The first time this
+  version starts after an update, it moves the old DLLs to the <code>previous-version</code> folder.</li>
   <li><b>Download It Myself</b> opens the release's page in your web browser, with the zip. To update yourself,
   close EmuLoader ReLoaded, then unzip the new version over the old one.</li>
   <li><b>Skip This Version</b>: the weekly check doesn't mention that version again (Check for Updates still does).</li>
@@ -1710,9 +1718,7 @@ reopen Emulators Default Settings or restart EmuLoader ReLoaded to pick up the c
 <p>Menu Options &gt; MAME/Arcade &gt; Create Arcade Games List after updating MAME, and Reload Arcade ROMs
 Folders after adding ROMs.</p>
 <h3>Windows won't start the program</h3>
-<p>The program isn't signed, so Windows SmartScreen may warn about it. Click More info &gt; Run anyway.
-Keep the DLLs and the <code>platforms</code>, <code>styles</code> and <code>imageformats</code> folders next
-to <code>EmuLoader-ReLoaded.exe</code>.</p>
+<p>The program isn't signed, so Windows SmartScreen may warn about it. Click More info &gt; Run anyway.</p>
 <h3>EmuLoader ReLoaded says its settings file couldn't be read</h3>
 <p>The file is there, but another program had it open at that moment (a backup or sync program, usually).
 EmuLoader ReLoaded closes without changing anything, so that empty settings are never saved over yours: close the other

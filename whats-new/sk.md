@@ -1,12 +1,8 @@
-## Čo je nové vo verzii 1.3.3
+## Čo je nové vo verzii 1.4.0
 
-EmuLoader ReLoaded pre Linux, plynulejší nočný režim a opravy. (Verzia 1.3.2 nevyšla.)
+Nová úvodná obrazovka, menej súborov vo Windows a kontrola jazykových súborov.
 
-- **Linux**: EmuLoader ReLoaded je teraz k dispozícii aj ako AppImage, jediný súbor, ktorý funguje v Ubuntu 24.04 a novšom bez toho, aby bolo treba inštalovať niečo iné než MAME. Vie sa pridať do ponuky aplikácií, prehráva videá vo vlastnom okne, nájde nastavenia MAME v `~/.mame` a funguje tam aj „Nainštalovať aktualizáciu“.
-- **Nočný režim**: farby sa plynulo prelínajú. Celý panel nástrojov je tmavý, rovnako ako tlačidlá pri vyhľadávacom poli. Názvy hier, ktorých písmo bolo uložené čiernou, sa zobrazujú v nočných farbách, takže sa dajú čítať.
-- **Videá**: v paneli nastavenom na Video kliknutie (alebo Shift+V) video pozastaví a ďalšie ho pustí ďalej. Na konci panel znova ukáže prvý obrázok, namiesto toho, aby sčernel. **Shift+V** funguje v hlavnom okne, ako hovorí príručka; predtým nerobilo nič.
-- **Žiadne video** ukazuje celý obrázok, dole už nie je orezaný.
-- **Tlačidlá filtrov** dostupných/chýbajúcich hier a rodičov/klonov majú pri spustení v ponuke označený používaný filter. Predtým bol vždy označený prvý, nech zoznam ukazoval čokoľvek.
-- **Vybraná hra zostane vybraná**, keď sa nočný režim zapne alebo vypne, zmenia sa písma hier alebo sa znova skontrolujú priečinky ROM.
-- **Hry zo softvérových zoznamov** sa načítajú za zlomok sekundy. Mohlo to trvať pol minúty so zamrznutým oknom.
-- **Celý názov**, EmuLoader ReLoaded, je vo všetkých správach aj v príručke, vo všetkých jazykoch. Samotné EmuLoader teraz vždy znamená pôvodný program.
+- **Nová úvodná obrazovka**: neónový nápis, ktorý sa pri spustení postupne rozsvieti, s poctou Cirovi, tvorcovi EmuLoadera. Rozsvieti sa pri prvom spustení každého dňa. Obrázky originálu zostali (**Ponuka Možnosti > Prispôsobiť úvodnú obrazovku**).
+- **Menej súborov vo Windows**: Qt a ostatné knižnice sú teraz vnútri `EmuLoader-ReLoaded.exe`. Vedľa neho zostáva iba prehrávač videa, `mpv-2.dll`. Pri prvom spustení po aktualizácii táto verzia presunie staré knižnice DLL do priečinka `previous-version`.
+- **Pomocník > Skontrolovať jazykový súbor** (pre prekladateľov): vypíše preložené texty, ktoré sú na svoje miesto príliš dlhé, a môže uložiť obrázok každého okna. Nahrádza `langcheck.exe`.
+- **Linux**: príručka teraz uvádza, kde je MAME vo Fedore a kam tam dať ROM.
