@@ -73,10 +73,11 @@ using `EmuLoader.exe` as before.
    folder. Right-click it, open its properties and allow it to run as a program. Then double-click it.
 2. At the first start it asks whether to add itself to the applications menu: click **OK**. **Help > Show in the
    Applications Menu** adds it or takes it out later.
-3. Set up MAME as in **Starting fresh**, from step 3. The MAME of Ubuntu's own package is `/usr/games/mame`.
+3. Set up MAME as in **Starting fresh**, from step 3. MAME is `/usr/games/mame` on Ubuntu and `/usr/bin/mame` on Fedora
+   (`sudo dnf install mame`). On Fedora, put your ROMs in `.local/share/mame/roms` in your home folder.
 
 Nothing else has to be installed. Your settings, games lists and favorites are in
-`.local/share/EmuLoader-ReLoaded` in your home folder, a hidden folder (**Ctrl+H** shows it in Ubuntu's file manager).
+`.local/share/EmuLoader-ReLoaded` in your home folder, a hidden folder (**Ctrl+H** shows it in the file manager).
 
 On a Mac, EmuLoader ReLoaded can be built from the source (see `BUILDING.md`). This hasn't been tried on a Mac yet.
 
@@ -106,9 +107,9 @@ The weekly check can be turned off in **Settings > General**.
 
 EmuLoader ReLoaded for Linux, a smoother Night Mode, and fixes. (There was no 1.3.2.)
 
-- **Linux**: EmuLoader ReLoaded now comes as an AppImage too, one file that runs on Ubuntu 24.04 and newer without
-  installing anything but MAME. It can add itself to the applications menu, plays the video previews in its own
-  window, finds MAME's settings in `~/.mame`, and Install Update works there too.
+- **Linux**: EmuLoader ReLoaded now comes as an AppImage too, one file that runs on Ubuntu 24.04 and newer, and on
+  Fedora 45, without installing anything but MAME. It can add itself to the applications menu, plays the video previews in its own
+  window, finds the settings of Ubuntu's and Fedora's MAME, and Install Update works there too.
 - **Night Mode** fades to its colors and back. The whole tool bar is dark, and so are the buttons around the search
   box. Game titles whose font was saved in black are shown in the night colors, so they can be read.
 - **Videos**: in a panel set to Video, a click (or Shift+V) pauses the video on its picture, and another plays on. At
