@@ -10,6 +10,7 @@
 #include "ui_FormMain.h"
 #include "Favorites.h"
 #include "MiscFiltersDialog.h"
+#include "SettingsSearch.h"
 
 #include <QDir>
 #include <QLabel>
@@ -139,13 +140,15 @@ void MainWindow::filterByControl(const QString& control) {
     afterFilterChange();
 }
 
-void MainWindow::openMiscFilters() {
+void MainWindow::openMiscFilters(const QString& find) {
     const QList<QPair<QString, QString>> controls = controlTypes();
     bool romsKnown = false;
     for (const MameGame& g : db_.games())
         if (g.romFlag(MameGame::RomsKnown)) { romsKnown = true; break; }
     MiscFiltersDialog dlg(filter_->miscFilters(), controls, romsKnown || db_.games().isEmpty(), this);
     dlg.move(popupPos(ui_->ButtonExtraFilters, dlg.size()));
+    if (!find.isEmpty())
+        QTimer::singleShot(150, &dlg, [&dlg, find] { if (auto* w = dlg.findChild<QWidget*>(find)) SettingsSearch::highlight(w); });
     if (dlg.exec() != QDialog::Accepted) return;
     MiscFilters f = dlg.values();
     f.save(fe_.gamesFiltersFile());

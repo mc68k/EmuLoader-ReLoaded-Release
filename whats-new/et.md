@@ -1,8 +1,7 @@
-## Uut versioonis 1.4.0
+## Uut versioonis 1.4.1
 
-Uus avakuva, vähem faile Windowsis ja keelefailide kontroll.
+Õige kujuga pildid, teie enda kategooriad ja küsimus enne iganädalast uuenduste otsimist.
 
-- **Uus avakuva**: neoonsilt, mis süttib käivitamisel osade kaupa, koos austusavaldusega EmuLoaderi loojale Cirole. See süttib iga päeva esimesel käivitamisel. Originaali pildid on alles (**Menüü Valikud > Kohanda avakuva**).
-- **Vähem faile Windowsis**: Qt ja teised teegid on nüüd faili `EmuLoader-ReLoaded.exe` sees. Selle kõrvale jääb ainult videomängija, `mpv-2.dll`. Esimesel käivitamisel pärast uuendamist teisaldab see versioon vanad DLL-id kausta `previous-version`.
-- **Abi > Kontrolli keelefaili** (tõlkijatele): loetleb tõlgitud tekstid, mis on oma koha jaoks liiga pikad, ja saab salvestada iga akna pildi. Asendab faili `langcheck.exe`.
-- **Linux**: juhend ütleb nüüd, kus on Fedora MAME ja kuhu seal oma ROM-id panna.
+- **Paranda piltide proportsioonid**: Näitab ekraanipilte mängu enda monitori kujul: 4:3, või 3:4, kui see oli püstine. Ühe mängu proportsioonide valimiseks paremklõpsake pildil.
+- **Määra kategooria**: Paremklõpsake mängul, et parandada selle kategooriat või versiooni, milles see lisati, või märkida see ainult täiskasvanutele mõeldud mänguks. Teie muudatused jäävad uue catver.ini puhul alles ja **Kategooriate haldur** näitab neid kõiki.
+- **Iganädalane uuenduste otsimine**: EmuLoader ReLoaded küsib nüüd esimesel käivitamisel, kas see tohib kord nädalas uuendusi otsida. Privaatsuspoliitika on kaustas `licenses`.

@@ -36,6 +36,7 @@ public:
         QString videoOff;  // why the Video category is left out now ("": it isn't), the tile grayed
         bool single = false;
         int singleColor = 0;
+        bool correct = true; // Correct Picture Proportions (EmuLoader.ini, the caller's)
     };
     CategorySettingsDialog(Frontend& fe, SystemId current, int startCategory, const Values& values,
                            std::function<QIcon(int)> categoryIcon, QWidget* parent = nullptr);

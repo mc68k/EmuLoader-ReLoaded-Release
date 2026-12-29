@@ -1,8 +1,7 @@
-## Novosti u verziji 1.4.0
+## Novosti u verziji 1.4.1
 
-Novi početni zaslon, manje datoteka u Windowsima i provjera jezičnih datoteka.
+Slike u pravom obliku, vaše vlastite kategorije i pitanje prije tjedne provjere ažuriranja.
 
-- **Novi početni zaslon**: neonski natpis koji se pri pokretanju pali dio po dio, s posvetom Ciru, tvorcu EmuLoadera. Pali se pri prvom pokretanju svakog dana. Slike originala i dalje su tu (**Izbornik Opcije > Prilagodi početni zaslon**).
-- **Manje datoteka u Windowsima**: Qt i ostale biblioteke sada su unutar `EmuLoader-ReLoaded.exe`. Pokraj njega ostaje samo videoreproduktor, `mpv-2.dll`. Pri prvom pokretanju nakon ažuriranja ova verzija premješta stare DLL datoteke u mapu `previous-version`.
-- **Pomoć > Provjeri jezičnu datoteku** (za prevoditelje): navodi prevedene tekstove koji su predugi za svoje mjesto i može spremiti sliku svakog prozora. Zamjenjuje `langcheck.exe`.
-- **Linux**: vodič sada kaže gdje je Fedorin MAME i kamo ondje staviti ROM-ove.
+- **Ispravi omjere slika**: Prikazuje snimke i druge slike zaslona u obliku monitora same igre: 4:3 ili 3:4 ako je bio uspravan. Desnom tipkom kliknite sliku da biste odabrali omjere jedne igre.
+- **Postavi kategoriju**: Desnom tipkom kliknite igru da biste ispravili njezinu kategoriju ili verziju u kojoj je dodana ili je označili kao samo za odrasle. Vaše promjene ostaju i s novom datotekom catver.ini, a **Upravitelj kategorija** ih prikazuje sve.
+- **Tjedna provjera ažuriranja**: EmuLoader ReLoaded sada pri prvom pokretanju pita smije li jednom tjedno tražiti ažuriranja. Pravila o privatnosti nalaze se u mapi `licenses`.

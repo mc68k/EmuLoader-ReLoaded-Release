@@ -372,6 +372,7 @@ void MainWindow::applyPreferences() {
     QByteArray header = list_->header()->saveState();
     QString keep = currentGame() ? currentGame()->key() : QString();
     model_->setStatusIconFolder(fe_.resourcesFolder() + "main_icons");
+    applyCategories(db_.games(), userCategories_, categoryFromParent()); // (Clones Without a Category Use Their Parent's)
     model_->setOptions(o); // resets the model
     list_->header()->restoreState(header);
     filter_->setNaturalSorting(!ini.readBool("Preferences", "DisableNaturalSorting", false));

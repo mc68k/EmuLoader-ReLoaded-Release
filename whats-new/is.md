@@ -1,8 +1,7 @@
-## Nýtt í 1.4.0
+## Nýtt í 1.4.1
 
-Nýr upphafsskjár, færri skrár í Windows og yfirferð á tungumálaskrám.
+Myndir í réttri lögun, þínir eigin flokkar og spurning á undan vikulegri leit að uppfærslum.
 
-- **Nýr upphafsskjár**: neonskilti sem kviknar á smátt og smátt við ræsingu, með kveðju til Ciro, sem skapaði EmuLoader. Það kviknar við fyrstu ræsingu hvers dags. Myndir frumútgáfunnar eru enn til staðar (**Valmyndin Valkostir > Sérsníða upphafsskjá**).
-- **Færri skrár í Windows**: Qt og hin forritasöfnin eru nú inni í `EmuLoader-ReLoaded.exe`. Aðeins myndbandsspilarinn, `mpv-2.dll`, er enn við hliðina. Þegar þessi útgáfa ræsist í fyrsta sinn eftir uppfærslu færir hún gömlu DLL-skrárnar í möppuna `previous-version`.
-- **Hjálp > Yfirfara tungumálaskrá** (fyrir þýðendur): telur upp þýdda texta sem eru of langir fyrir plássið sitt og getur vistað mynd af hverjum glugga. Kemur í stað `langcheck.exe`.
-- **Linux**: leiðarvísirinn segir nú hvar MAME er í Fedora og hvar ROM-skrárnar eiga að vera þar.
+- **Leiðrétta hlutföll mynda**: Sýnir skjámyndir í sömu lögun og skjár leiksins sjálfs: 4:3, eða 3:4 ef hann var upp á rönd. Hægrismelltu á mynd til að velja hlutföll fyrir einn leik.
+- **Velja flokk**: Hægrismelltu á leik til að leiðrétta flokk hans eða útgáfuna sem honum var bætt við í, eða til að merkja hann sem aðeins fyrir fullorðna. Breytingarnar þínar haldast þegar þú færð nýja catver.ini, og **Flokkastjórnun** sýnir þær allar.
+- **Vikuleg leit að uppfærslum**: EmuLoader ReLoaded spyr nú við fyrstu ræsingu hvort það megi leita að uppfærslum einu sinni í viku. Persónuverndarstefna er í möppunni `licenses`.

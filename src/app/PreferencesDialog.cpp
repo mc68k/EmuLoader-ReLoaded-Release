@@ -43,6 +43,7 @@ const std::vector<PreferencesDialog::Setting>& PreferencesDialog::settings() {
         {"LastPlayedHideSeconds", "Preferences", "HideSecondsLastPlayed", false},
         {"TotalPlayTimeHideSeconds", "Preferences", "HideSecondsTotalPlaytime", false},
         {"ShowDriverPath", "EmuLoaderRL", "ShowDriverPath", true},
+        {"CategoryFromParent", "EmuLoaderRL", "CategoryFromParent", true},
         // Details / Grouped View Settings (the status columns)
         {"DisableDriverStatusIcons", "Preferences", "DisableStatusIcons", false},
         {"HideDriverStatusTexts", "Preferences", "ShowHideStatusTexts", false},
@@ -70,6 +71,9 @@ PreferencesDialog::PreferencesDialog(Frontend& fe, QWidget* parent)
     // This window is never shown: the Settings window takes its controls for its tabs (takePages).
 
     // New: the Driver Name column with MAME's folder ("sony/zn1.cpp").
+    auto* fromParent = new QCheckBox(tr("Clones Without a Category Use Their Parent's"), this);
+    fromParent->setObjectName("CategoryFromParent");
+    fromParent->setFont(ui_->LastPlayedHideSeconds->font());
     auto* driverPath = new QCheckBox(tr("Show Driver Path"), this);
     driverPath->setObjectName("ShowDriverPath");
     driverPath->setFont(ui_->LastPlayedHideSeconds->font());
@@ -117,7 +121,7 @@ PreferencesDialog::PreferencesDialog(Frontend& fe, QWidget* parent)
         if (c) c->setChecked(ini.readBool(st.section, st.key, st.def));
     }
     consoleComputer_->setChecked(consoleComputerSupport(fe_));
-    checkForUpdates_->setChecked(ini.readBool("EmuLoaderRL", "CheckForUpdates", true));
+    checkForUpdates_->setChecked(ini.readBool("EmuLoaderRL", "CheckForUpdates", false));
     // (The original's Fix RetroArch Image File Names was for its console games named after their
     // files, which this version doesn't have, and Disable Threaded Preview Images Loading its way
     // round its threads' trouble: the pictures are read in the background here. Both are gone.)

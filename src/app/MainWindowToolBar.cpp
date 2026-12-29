@@ -734,7 +734,7 @@ void MainWindow::setupToolBar() {
             continue;
         }
         if (b == ui_->ButtonExtraFilters) {
-            connect(b, &QPushButton::clicked, this, &MainWindow::openMiscFilters);
+            connect(b, &QPushButton::clicked, this, [this] { openMiscFilters(); });
             continue;
         }
         if (b == ui_->ButtonArcadeGamesFilters) {

@@ -75,6 +75,7 @@ figcaption { color: var(--muted); font-size: 14px; margin-top: 4px; }
   <a class="sub" href="#search">Search and filters</a>
   <a class="sub" href="#mamu">MAMu_ icons</a>
   <a class="sub" href="#favorites">Favorites Manager</a>
+  <a class="sub" href="#categories">Your own categories</a>
   <a class="sub" href="#details">Game Details</a>
   <a class="sub" href="#played">Play statistics</a>
   <a class="sub" href="#export">Exporting the games list</a>
@@ -113,7 +114,7 @@ figcaption { color: var(--muted); font-size: 14px; margin-top: 4px; }
 </nav>
 <main>
 
-<h1>EmuLoader ReLoaded 1.4.0</h1>
+<h1>EmuLoader ReLoaded 1.4.1</h1>
 <p class="build">Build: dev</p>
 <p>User guide for EmuLoader ReLoaded, the C++/Qt continuation of EmuLoader, for MAME and HBMAME.</p>
 
@@ -134,6 +135,7 @@ document folders are shared with the original, as they belong to MAME or to you.
 copy of EmuLoader ReLoaded, installed in a different folder: select that folder to bring your data over, or skip
 to start fresh. From the original, your data is copied as above; from an earlier copy of EmuLoader ReLoaded, its
 whole <code>EmuLoaderRL</code> folder is copied, games lists too.</p>
+<p><span class="tag new">New</span> At the first start it also asks whether to check for updates once a week: see <a href="#updates">Checking for updates</a>.</p>
 <p>EmuLoader ReLoaded keeps the terms Ciro released EmuLoader on: free of charge and open source, it may be copied,
 shared and changed, but not sold or used for commercial purposes. The full terms are in
 <code>licenses\EmuLoader-ReLoaded-License.txt</code>, with the licenses of the software it includes.</p>
@@ -144,8 +146,8 @@ listed in <a href="#differences">Differences from the original</a>.</p>
 <a href="#notyet">Left out on purpose</a>.</div>
 
 <h2 id="start">Getting started</h2>
-<p>EmuLoader ReLoaded comes as a zip file (<code>EmuLoader-ReLoaded-1.4.0-windows.zip</code>) and, for those who'd rather
-not unzip, as a setup program (<code>EmuLoader-ReLoaded-1.4.0-setup.exe</code>). Both hold the same program.</p>
+<p>EmuLoader ReLoaded comes as a zip file (<code>EmuLoader-ReLoaded-1.4.1-windows.zip</code>) and, for those who'd rather
+not unzip, as a setup program (<code>EmuLoader-ReLoaded-1.4.1-setup.exe</code>). Both hold the same program.</p>
 <h3><span class="tag new">New</span> With the setup program</h3>
 <ol>
   <li>Start the setup program. It looks for MAME on your drives and shows the MAME program it found; click
@@ -171,7 +173,7 @@ EmuLoader's files are never deleted.</p>
 <h3>Using your existing EmuLoader folder</h3>
 <ol>
   <li>Make a backup copy of your EmuLoader folder.</li>
-  <li>Unzip <code>EmuLoader-ReLoaded-1.4.0-windows.zip</code>. Then either:
+  <li>Unzip <code>EmuLoader-ReLoaded-1.4.1-windows.zip</code>. Then either:
     <ul>
       <li>copy the <em>contents</em> of its <code>EmuLoader-ReLoaded</code> folder into your EmuLoader folder
       (nothing of the original is overwritten; the program is <code>EmuLoader-ReLoaded.exe</code>), or</li>
@@ -413,8 +415,8 @@ its caption; a long caption takes two lines.</p>
   without, or only BIOS/device ROMs: "no main set"), audio type, interface (classic or mechanical), MAME control type
   (<code>arcade\filters\mame_control_type.ini</code>), screen orientation, save state support, cocktail mode,
   external artwork; hides BIOS or device sets, CHD games or games whose ROMs are all "no dump"; shows only merged sets,
-  sets with CRC32 collisions, or the Neo-Geo MVS / ST-V games a <a href="#multislot">multi-slot machine</a> takes; and hides catver.ini categories
-  (casino, mature, mahjong, quiz, console, computer...). <i>Default</i> clears them all. Saved in
+  sets with CRC32 collisions, or the Neo-Geo MVS / ST-V games a <a href="#multislot">multi-slot machine</a> takes; hides catver.ini categories
+  (casino, mature, mahjong, quiz, console, computer...); or shows only the games with <a href="#categories">no category</a>. <i>Default</i> clears them all. Saved in
   <code>ini_files\games_filters.ini [Miscellaneous]</code> with the original's keys.
   <span class="tag new">New</span> The button looks pressed while a filter is in use, and the control type is
   remembered. The ROM filters need a games list made by this version (they're grayed out otherwise). Special List shows
@@ -468,7 +470,7 @@ date. The list in use has a star. (The original calls them profiles.)</p>
   games that aren't in the games list any more (another MAME version may have renamed or removed them) and takes
   them off. To keep some, select them and click <b>Keep Selected</b>. Tick <b>Put them in a new favorites
   list</b> to keep the ones taken off in a list of their own.</li>
-  <li><b>Delete</b> (<kbd>Delete</kbd>) deletes a list: its file goes to the Recycle Bin. The default list,
+  <li><b>Delete</b> (<kbd>Delete</kbd>) deletes a list: its file goes to the Recycle Bin (the Trash on Linux and a Mac). The default list,
   <code>favorites.txt</code>, can't be deleted or renamed.</li>
   <li><kbd>F2</kbd> edits the title, <kbd>F3</kbd> the file name.</li>
   <li><b>Use the Selected List</b> (<kbd>Space</kbd>) makes it the list the Favorites button and the games
@@ -476,6 +478,40 @@ date. The list in use has a star. (The original calls them profiles.)</p>
   While the favorites list is shown in the main window, only another list can be picked.</li>
 </ul>
 <p>The window's size and columns are kept in <code>el_extras.ini [FavoritesManager]</code>, as in the original.</p>
+
+<h2 id="categories">Your own categories</h2>
+<p><span class="tag new">New</span> A game's category and Version Added come from <code>catver.ini</code>
+(<code>arcade\filters</code>). For a game it doesn't have yet, or when you don't agree with it, set your own.
+<code>catver.ini</code> itself is never changed, so you can replace it with a newer one at any time.</p>
+<p>Select one or more games, right-click and choose <b>Set Category...</b>:</p>
+<figure><a href="guide-images/set-category.png"><img src="guide-images/set-category.png" alt="Set Category" loading="lazy"></a><figcaption>Set Category</figcaption></figure>
+<ul>
+  <li><b>Category</b>: type part of a name to find a category in use, and click it. A name that isn't in the list is added
+  as a new category. Keep the names in English: the Miscellaneous Filters look for words such as "casino" or "quiz".</li>
+  <li><b>Mature</b> marks an adult game, as <code>catver.ini</code> does; the Mature check box of the Miscellaneous
+  Filters then hides it. This isn't a lock: anyone can turn the filter off.</li>
+  <li><b>Version Added</b> is the MAME version the game first appeared in.</li>
+  <li><b>Revert to catver.ini</b> takes away your own category and version of the selected games.</li>
+</ul>
+<p>With several games selected, what isn't the same for all of them stays as it is unless you change it. Software list
+games have no category of their own: theirs is their software list.</p>
+<p>A clone that <code>catver.ini</code> doesn't have uses its parent's category, shown in italics. Settings &gt; Games List &gt;
+<b>Clones Without a Category Use Their Parent's</b> turns that off. The version isn't taken from the parent, as clones are
+often added years later. <b>Misc</b> &gt; <b>Show Only Games With No Category</b> lists the machines that still need one.</p>
+<p>Menu Options &gt; Games List &gt; <b>Category Manager...</b> lists everything you changed beside what <code>catver.ini</code> says.
+Double-click a game to edit it. Nothing is saved until you click OK.</p>
+<figure><a href="guide-images/category-manager.png"><img src="guide-images/category-manager.png" alt="Category Manager" loading="lazy"></a><figcaption>Category Manager</figcaption></figure>
+<ul>
+  <li><b>Import...</b> reads another user's export, a <code>catver.ini</code>, a <code>category.ini</code> (games listed under each
+  category) or a <code>mature.ini</code>, and shows what would change. Where a file differs from your own, yours is kept
+  unless you check it.</li>
+  <li><b>Export...</b> saves your changes in a file to share, in <code>catver.ini</code>'s format.</li>
+  <li><b>Clean Up...</b> lists the games a newer <code>catver.ini</code> has now. The ones that are the same are checked, to be
+  removed from your changes; the others stay yours unless you check them. When you put in a new <code>catver.ini</code> that
+  has some of your games, EmuLoader ReLoaded says so once at the next start.</li>
+</ul>
+<p>Your changes are in <code>ini_files\my_categories.ini</code>. Import and Clean Up keep the file as it was in
+<code>ini_files\my_categories backups</code> (the last ten).</p>
 
 <h2 id="details">Game Details</h2>
 <figure><a href="guide-images/game-details.png"><img src="guide-images/game-details.png" alt="Game Details, after a quick scan of the game's files." loading="lazy"></a><figcaption>Game Details, after a quick scan of the game's files.</figcaption></figure>
@@ -562,7 +598,7 @@ format, with the mark Excel needs to read it so), with Windows line ends. Softwa
 (<code>.zip</code> / <code>.7z</code>), its CHDs, and its configuration and NVRAM files, each with a check box.
 The boxes under the list check or uncheck one kind of file for every game.</p>
 <ul>
-  <li><b>Delete</b>: files go to the Recycle Bin, so a mistake can be undone there. Afterwards the games list
+  <li><b>Delete</b>: files go to the Recycle Bin (the Trash on Linux and a Mac), so a mistake can be undone there. Afterwards the games list
   shows which sets are now missing. A clone kept inside its parent's set (merged) shows the parent's file,
   unchecked: deleting it removes the parent and all its clones.</li>
   <li><b>Copy / Move</b>: pick the destination folder. <i>Add System Folder</i> puts the files in a
@@ -946,6 +982,8 @@ position are on Settings &gt; Colors (Image Hint Box).</p>
 <tr><td>Stretch Larger Images Only</td><td>Only shrink pictures that are bigger than the panel; never enlarge.</td></tr>
 <tr><td>Display Parent Images</td><td>Show the parent's picture for clones that have none.</td></tr>
 <tr><td>Disable Aspect Ratio</td><td>Stretch to the panel's shape instead of keeping the picture's proportions.</td></tr>
+<tr><td>Correct Picture Proportions</td><td><span class="tag new">New</span> Shows snapshots and other screen pictures in the shape of the game's own monitor: 4:3, or 3:4 for an upright one. MAME saves a picture's pixels as they are, so without it many games look squashed. On at first. Games on an LCD or on several screens stay as they are, and so do flyers, cabinets and marquees. The picture files aren't changed. It's also in Menu Options &gt; Images and Settings &gt; Pictures.</td></tr>
+<tr><td>This Game's Proportions</td><td><span class="tag new">New</span> For the games it isn't right for: <b>Automatic</b> follows Correct Picture Proportions, <b>4:3</b> and <b>16:9</b> (on their side for an upright game) and <b>As Stored</b> are for the selected game and its clones. Kept in <code>ini_files\picture_proportions.ini</code>.</td></tr>
 <tr><td>Use Single Background Color</td><td>One background color for every category (you're asked for it)
   instead of each category's own.</td></tr>
 <tr><td>Go To First Image</td><td>Back to the game's first picture.</td></tr>
@@ -1016,7 +1054,7 @@ list games</a> (Scan Software List Games, off at first). A software list game's 
 <code>snap\&lt;list&gt;.zip</code>, <code>snap\&lt;list&gt;\&lt;list&gt;.zip</code> and <code>snap\snap_sl.zip</code>; the
 lists name them <code>nes/smb</code>. They're never listed as invalid images, even with the option off. The right-click menus also have a parents / clones filter and Save To File. Remove what you want to keep from the lists before
 deleting (Remove Selected from List or <kbd>Delete</kbd> only takes them off the list; the files stay), or select the ones to delete (right-click &gt; Select All, <kbd>Ctrl</kbd>/<kbd>Shift</kbd>-click) and use
-Delete Selected Images. Deleted files go to the Recycle Bin. If the Recycle Bin can't take a file (a USB or
+Delete Selected Images. Deleted files go to the Recycle Bin (the Trash on Linux and a Mac). If the Recycle Bin can't take a file (a USB or
 network drive, a Recycle Bin that is full or switched off), Windows asks before deleting it permanently; a file
 you keep that way stays where it is. Deleting many files shows a progress window (Cancel stops it).</p>
 <p><b>Move Selected Files To Folder</b> (right-click the list) moves the selected pictures to a folder you pick;
@@ -1675,6 +1713,8 @@ original:</p>
 has been released, and says so when there is one. <b>Help &gt; Check for Updates...</b> asks at any time, and also
 says when you have the latest version or why it couldn't ask. Only the version number is asked for: nothing about
 you or your games is sent.</p>
+<p><span class="tag new">New</span> The weekly check is made only if you allow it. The first time it starts, EmuLoader ReLoaded asks <b>Check for updates once a week?</b> and says what it's for and what is sent: the version you have and, to get a newer version's release notes, your language; GitHub also sees your IP address, as any website does. Choose <b>No</b>, and GitHub is asked only when you choose Help &gt; Check for Updates. Settings &gt; General &gt; <b>Check for Updates Once a Week</b> changes your answer at any time. The privacy policy is in the <code>licenses</code> folder (<code>Privacy-Policy.md</code>).</p>
+<figure><a href="guide-images/update-question.png"><img src="guide-images/update-question.png" alt="Check for updates once a week?" loading="lazy"></a><figcaption>Check for updates once a week?</figcaption></figure>
 <figure><a href="guide-images/check-for-updates.png"><img src="guide-images/check-for-updates.png" alt="Check for Updates, when you already have the latest version." loading="lazy"></a><figcaption>Check for Updates, when you already have the latest version.</figcaption></figure>
 <figure><a href="guide-images/update-available.png"><img src="guide-images/update-available.png" alt="Update Available, with what's new in the release." loading="lazy"></a><figcaption>Update Available, with what's new in the release.</figcaption></figure>
 <p>When there's a newer version, the Update Available window shows what's new in it, and you choose how to get it:</p>

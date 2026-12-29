@@ -87,10 +87,14 @@ cp "$SRC/resources/fonts/PressStart2P-OFL.txt" "$OUT/licenses/"
 cp "$SRC/third_party/lzma/README.md" "$OUT/licenses/LZMA-SDK-7z-decoder.md" # (public domain)
 # EmuLoader's own license, and those of Qt (LGPL 3, which adds to the GPL 3) and miniz (MIT)
 cp "$SRC/LICENSE" "$OUT/licenses/EmuLoader-ReLoaded-License.txt"
+cp "$SRC/PRIVACY.md" "$OUT/licenses/Privacy-Policy.md"
 cp "$SRC/third_party/qt/README.md" "$OUT/licenses/Qt.md"
 cp "$SRC/third_party/qt/LGPL-3.0.txt" "$OUT/licenses/Qt-LGPL-3.0.txt"
 cp "$SRC/third_party/qt/GPL-3.0.txt" "$OUT/licenses/Qt-GPL-3.0.txt"
+cp "$SRC/third_party/qt/Notices-windows.txt" "$OUT/licenses/Qt-parts.txt" # (tools/qt-notices.py)
 cp "$SRC/third_party/miniz/LICENSE" "$OUT/licenses/miniz-MIT.txt"
+cp "$SRC/third_party/llvm-mingw/README.md" "$OUT/licenses/Compiler-libraries.md"
+cp "$SRC/third_party/llvm-mingw/"*.txt "$OUT/licenses/"
 # EmuLoader's own video player: mpv's library, an LGPL build made by tools/build-libmpv-lgpl.sh (not in
 # git: 23 MB), with its parts' licenses beside it. MPV_DLL=<file>, else ../mpvbuild/out/mpv-2.dll.
 MPV=${MPV_DLL:-$SRC/../mpvbuild/out/mpv-2.dll}

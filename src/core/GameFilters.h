@@ -29,6 +29,7 @@ struct MiscFilters {
     int artwork = 0;         // ArtworkRequired: 1 required, 2 not required
     QString control;         // the MAME Control Type ("joy8way", "none"; "" = list all)
     bool hideBiosSets = false, hideDeviceSets = false, hideChd = false, hideNoDump = false;
+    bool noCategory = false; // OnlyNoCategory (new): MAME's machines without a category, to give them one
     bool neoGeoMvs = false, stvMultiSlot = false, mergedOnly = false, crcCollisionOnly = false;
     bool hideVgmplay = false, mainCpu = false; // Hide MAME Software List vgmplay Games; Filter MAME Games by Main CPU (its row)
     // Category: unchecked = hidden (catver.ini or category.ini needed).

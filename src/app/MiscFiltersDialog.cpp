@@ -19,7 +19,7 @@ MiscFiltersDialog::MiscFiltersDialog(const MiscFilters& f, const QList<QPair<QSt
 
     // The left column's check boxes take the room up to the middle column.
     for (QCheckBox* c : {ui_->NeoGeoMVS, ui_->STVMultiSlot, ui_->HideMAMESoftlist_vgmplay, ui_->HideGamesWithCHDFiles,
-                         ui_->HideNoDumpROMsGames, ui_->ShowMergedSetsOnly, ui_->ShowOnlySetsCRC32Collision,
+                         ui_->HideNoDumpROMsGames, ui_->OnlyNoCategory, ui_->ShowMergedSetsOnly, ui_->ShowOnlySetsCRC32Collision,
                          ui_->FilterGamesMainCPU})
     {
         vcl::place(c, QRect(c->x(), c->y(), ui_->LabelCocktail->x() - c->x() - 8, c->height()));
@@ -87,6 +87,7 @@ void MiscFiltersDialog::show(const MiscFilters& f) {
     ui_->HideDeviceSets->setChecked(f.hideDeviceSets);
     ui_->HideGamesWithCHDFiles->setChecked(f.hideChd);
     ui_->HideNoDumpROMsGames->setChecked(f.hideNoDump);
+    ui_->OnlyNoCategory->setChecked(f.noCategory);
     ui_->NeoGeoMVS->setChecked(f.neoGeoMvs);
     ui_->STVMultiSlot->setChecked(f.stvMultiSlot);
     ui_->ShowMergedSetsOnly->setChecked(f.mergedOnly);
@@ -114,6 +115,7 @@ MiscFilters MiscFiltersDialog::values() const {
     f.hideDeviceSets = ui_->HideDeviceSets->isChecked();
     f.hideChd = ui_->HideGamesWithCHDFiles->isChecked();
     f.hideNoDump = ui_->HideNoDumpROMsGames->isChecked();
+    f.noCategory = ui_->OnlyNoCategory->isChecked();
     f.neoGeoMvs = ui_->NeoGeoMVS->isChecked();
     f.stvMultiSlot = ui_->STVMultiSlot->isChecked();
     f.mergedOnly = ui_->ShowMergedSetsOnly->isChecked();

@@ -1,8 +1,7 @@
-## Uutta versiossa 1.4.0
+## Uutta versiossa 1.4.1
 
-Uusi aloitusruutu, vähemmän tiedostoja Windowsissa ja kielitiedostojen tarkistus.
+Oikean muotoiset kuvat, omat luokat ja kysymys ennen viikoittaista päivitysten hakua.
 
-- **Uusi aloitusruutu**: neonkyltti, joka syttyy käynnistyessä pala palalta, ja kunnianosoitus Cirolle, EmuLoaderin luojalle. Se syttyy kunkin päivän ensimmäisellä käynnistyksellä. Alkuperäisen kuvat ovat yhä tallella (**Valikko Valinnat > Mukauta aloitusruutua**).
-- **Vähemmän tiedostoja Windowsissa**: Qt ja muut kirjastot ovat nyt tiedoston `EmuLoader-ReLoaded.exe` sisällä. Sen vieressä on enää vain videosoitin, `mpv-2.dll`. Kun tämä versio käynnistyy ensimmäisen kerran päivityksen jälkeen, se siirtää vanhat DLL-tiedostot kansioon `previous-version`.
-- **Ohje > Tarkista kielitiedosto** (kääntäjille): luettelee käännetyt tekstit, jotka ovat liian pitkiä paikkaansa, ja voi tallentaa kuvan jokaisesta ikkunasta. Korvaa tiedoston `langcheck.exe`.
-- **Linux**: opas kertoo nyt, missä Fedoran MAME on ja mihin ROMit siellä laitetaan.
+- **Korjaa kuvien mittasuhteet**: Näyttää kuvakaappaukset ja muut ruutukuvat pelin oman näytön muodossa: 4:3, tai 3:4 jos näyttö oli pystyssä. Valitse yhden pelin mittasuhteet napsauttamalla kuvaa hiiren oikealla painikkeella.
+- **Aseta luokka**: Napsauta peliä hiiren oikealla painikkeella, kun haluat korjata sen luokan tai version, jossa se lisättiin, tai merkitä sen vain aikuisille. Muutoksesi säilyvät, kun hankit uuden catver.ini-tiedoston, ja **Luokkien hallinta** näyttää ne kaikki.
+- **Viikoittainen päivitysten haku**: EmuLoader ReLoaded kysyy nyt ensimmäisellä käynnistyskerralla, saako se hakea päivityksiä kerran viikossa. Tietosuojakäytäntö on kansiossa `licenses`.

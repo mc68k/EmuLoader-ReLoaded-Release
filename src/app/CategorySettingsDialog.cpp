@@ -351,9 +351,17 @@ void CategorySettingsDialog::settingsLayout() {
                hint(tr("Use the same background color behind every picture category, instead of a color for each one.")))
         .row(nullptr, ui_->ImageSingleBackgroundColor, {ui_->ImageSingleBackgroundColorButtonReset});
 
+    Group shape(tr("Proportions"));
+    auto* correct = new QCheckBox(tr("Correct Picture Proportions"));
+    correct->setObjectName("CorrectPictureProportions");
+    correct->setChecked(v_.correct);
+    connect(correct, &QCheckBox::toggled, this, [this](bool on) { v_.correct = on; });
+    shape.check(correct, hint(tr("Shows snapshots and other screen pictures in the shape of the game's own monitor: 4:3, or 3:4 for an "
+                                 "upright one. The picture files aren't changed. Right-click a picture to choose one game's proportions.")));
+
     settingsui::Page p("PicturesPage", tr("The picture categories: which ones have a button, where their pictures are, and the "
                                           "colors behind them."), 2);
-    p.add(0, cats).add(1, sel).add(1, back).finish();
+    p.add(0, cats).add(1, sel).add(1, back).add(1, shape).finish();
     settingsui::setPage(this, p.widget());
     showCategory();
     QTimer::singleShot(0, categories_, [this] { categories_->doItemsLayout(); categories_->viewport()->update(); });

@@ -68,6 +68,8 @@ void PreferencesDialog::retext() {
     explain(this, "DisableCloneIndentLabel", tr("Clones line up with their parent instead of being indented below it."));
     ui_->DriverStatusShowFirstLetterOnly->setText(tr("Show Only the First Letter of Status Texts"));
     explain(this, "ShortDriverColumnTitlesLabel", tr("Drv, Emu, Clr, Snd and Grp, for narrower columns."));
+    explain(this, "CategoryFromParentLabel",
+            tr("For clones catver.ini has no category (genre) for yet: their parent's shows in italics."));
     explain(this, "ShowDriverPathLabel",
             tr("Shows the driver with its folder in MAME's source (sony/zn1.cpp). If only file names show, create the games list again."));
     // Game documents and Internet Game Info
@@ -163,7 +165,8 @@ QList<QPair<QString, QWidget*>> PreferencesDialog::takePages() {
         Group other(tr("Other Columns"));
         other.check(ui_->LastPlayedHideSeconds)
             .check(ui_->TotalPlayTimeHideSeconds)
-            .check(findChild<QCheckBox*>("ShowDriverPath"), named("ShowDriverPathLabel"));
+            .check(findChild<QCheckBox*>("ShowDriverPath"), named("ShowDriverPathLabel"))
+            .check(findChild<QCheckBox*>("CategoryFromParent"), named("CategoryFromParentLabel"));
         Group icons(tr("MAMu_ Icons (MAME and Arcade Only)"), "MAMu_IconsFolderBox");
         icons.wide(named("LabelGoToMAMuIcons")).row(ui_->MAMu_Icon, ui_->MAMu_IconsFolder, {ui_->MAMu_IconsFolderButtonSelect});
         ui_->MAMu_Icon->setFixedSize(32, 32);

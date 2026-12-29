@@ -1,8 +1,7 @@
-## Çfarë ka të re në versionin 1.4.0
+## Çfarë ka të re në versionin 1.4.1
 
-Një ekran i ri nisjeje, më pak skedarë në Windows dhe një kontroll për skedarët e gjuhës.
+Figura në formën e duhur, kategoritë tuaja dhe një pyetje para kontrollit javor për përditësime.
 
-- **Një ekran i ri nisjeje**: një tabelë neoni që ndizet pjesë-pjesë gjatë nisjes, me një nderim për Ciro-n, krijuesin e EmuLoader. Ndizet në nisjen e parë të çdo dite. Figurat e origjinalit janë ende aty (**Menyja Opsionet > Personalizo ekranin e nisjes**).
-- **Më pak skedarë në Windows**: Qt dhe bibliotekat e tjera tani janë brenda `EmuLoader-ReLoaded.exe`. Pranë tij mbetet vetëm lexuesi i videos, `mpv-2.dll`. Herën e parë që niset pas një përditësimi, ky version i zhvendos DLL-të e vjetra te dosja `previous-version`.
-- **Ndihmë > Kontrollo një skedar gjuhe** (për përkthyesit): rendit tekstet e përkthyera që janë tepër të gjata për vendin e tyre dhe mund të ruajë një figurë të çdo dritareje. Zëvendëson `langcheck.exe`.
-- **Linux**: udhëzuesi tani tregon ku është MAME-i i Fedora-s dhe ku t'i vendosni atje ROM-et.
+- **Korrigjo përmasat e figurave**: Shfaq pamjet dhe figurat e tjera të ekranit në formën e monitorit të vetë lojës: 4:3, ose 3:4 nëse ishte vertikal. Klikoni me të djathtën mbi një figurë për të zgjedhur përmasat e një loje të vetme.
+- **Cakto kategorinë**: Klikoni me të djathtën mbi një lojë për të korrigjuar kategorinë e saj ose versionin në të cilin u shtua, ose për ta shënuar si vetëm për të rritur. Ndryshimet tuaja mbeten kur merrni një catver.ini të ri, dhe **Administruesi i kategorive** i tregon të gjitha.
+- **Kontrolli javor për përditësime**: EmuLoader ReLoaded tani pyet në nisjen e parë nëse mund të kërkojë përditësime një herë në javë. Një politikë privatësie gjendet në dosjen `licenses`.

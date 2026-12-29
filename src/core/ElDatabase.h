@@ -20,6 +20,8 @@
 namespace eld {
 
 enum class SetKind : quint8 { Parent, Clone, Bios, Device };
+// Where a game's category is from (UserCategories.h)
+enum class CategoryFrom : quint8 { None, Catver, User, Parent };
 
 struct MameGame {
     QString name, title, year, manufacturer;
@@ -57,7 +59,11 @@ struct MameGame {
                             OwnFilesKnown = 64, OwnFiles = 128 };
     quint8 romFlags = 0;
     bool romFlag(RomFlag f) const { return romFlags & f; }
-    QString category, versionAdded; // from catver.ini (not stored in the .el)
+    // Shown: the user's own (UserCategories), else catver.ini's, else its parent's (the category
+    // only). Not stored in the .el.
+    QString category, versionAdded;
+    QString catverCategory, catverVersion; // what catver.ini itself says
+    CategoryFrom categoryFrom = CategoryFrom::None;
     QString section;           // .el section it was read from ("devices", "bios", parent name)
     QString raw;               // the line as read; written back unchanged so unknown tags survive
     qint8 systemType = 0;      // 0 arcade, 1 console/computer (MAME "mess" machines)
@@ -108,7 +114,7 @@ public:
     bool saveSoftwareLists(const QString& file) const;
     int loadMessIni(const QString& file);
 
-    // Category / Version Added from catver.ini ([Category] and [VerAdded]).
+    // Category / Version Added from catver.ini ([Category] and [VerAdded]); applyCategories (UserCategories.h) after it.
     bool loadCatver(const QString& file);
     // Number of players from Nomax's nplayers.ini ("name=2P alt" lines; eNumberPlayersIni).
     int loadNPlayers(const QString& file);

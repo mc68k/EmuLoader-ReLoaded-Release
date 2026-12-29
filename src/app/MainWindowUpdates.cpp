@@ -122,7 +122,7 @@ void MainWindow::whenNothingShown(std::function<void()> fn) {
 
 void MainWindow::autoCheckForUpdates() {
     WinIni& ini = fe_.ini();
-    if (!ini.readBool("EmuLoaderRL", "CheckForUpdates", true)) return;
+    if (!ini.readBool("EmuLoaderRL", "CheckForUpdates", false)) return; // (asked at the first start: askUpdateCheck)
     const QDateTime last = QDateTime::fromString(ini.readString("EmuLoaderRL", "LastUpdateCheck"), Qt::ISODate);
     const QDateTime now = QDateTime::currentDateTimeUtc();
     // (a date in the future: the clock was changed; checked again)

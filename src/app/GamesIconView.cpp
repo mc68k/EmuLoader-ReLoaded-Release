@@ -357,9 +357,9 @@ void GamesIconView::reloadThumbnails(bool selectedOnly) {
 namespace {
 class ThumbJob : public QRunnable {
 public:
-    ThumbJob(QPointer<GamesIconView> v, QString name, ImageFinder::Found f, QSize size, int gen,
+    ThumbJob(QPointer<GamesIconView> v, QString name, ImageFinder::Found f, PictureShape shape, QSize size, int gen,
              std::shared_ptr<std::atomic<int>> scrolled, std::function<void(GamesIconView*, const QString&, const QImage&, int, bool)> done)
-        : v_(v), name_(std::move(name)), f_(std::move(f)), size_(size), gen_(gen), scrolled_(std::move(scrolled)),
+        : v_(v), name_(std::move(name)), f_(std::move(f)), shape_(shape), size_(size), gen_(gen), scrolled_(std::move(scrolled)),
           scrolledWhenAsked_(scrolled_->load()), done_(std::move(done)) {}
     void run() override {
         QImage img;
@@ -372,11 +372,14 @@ public:
             QImageReader r(&buf);
             r.setAutoTransform(true);
             QSize s = r.size();
+            const QSize shown = shape_.corrected(s);
             if (s.isValid()) {
-                s.scale(size_, Qt::KeepAspectRatio);
-                if (s.width() < r.size().width()) r.setScaledSize(s);
+                const QSize fit = s.scaled(size_, Qt::KeepAspectRatio);
+                if (fit.width() < s.width()) r.setScaledSize(fit);
             }
             img = r.read();
+            if (!img.isNull() && shown != s && s.isValid()) // its proportions corrected
+                img = img.scaled(shown.scaled(size_, Qt::KeepAspectRatio), Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
         }
         QPointer<GamesIconView> v = v_;
         const QString name = name_;
@@ -391,6 +394,7 @@ private:
     QPointer<GamesIconView> v_;
     QString name_;
     ImageFinder::Found f_;
+    PictureShape shape_;
     QSize size_;
     int gen_;
     std::shared_ptr<std::atomic<int>> scrolled_;
@@ -417,7 +421,7 @@ const QImage* GamesIconView::thumbnail(int sourceRow) {
     pending_.insert(key);
     // read at the size it's drawn (twice that on a high resolution screen)
     const QSize size = QSize(thumbs_.width, thumbs_.height) * std::max<qreal>(1.0, devicePixelRatioF());
-    QThreadPool::globalInstance()->start(new ThumbJob(this, key, f, size, generation_, scrolled_,
+    QThreadPool::globalInstance()->start(new ThumbJob(this, key, f, pictureShape ? pictureShape(g) : PictureShape(), size, generation_, scrolled_,
         [](GamesIconView* v, const QString& name, const QImage& img, int gen, bool dropped) {
             if (gen != v->generation_) return;
             if (dropped) { // (scrolled past before it was read: asked again if it's still in sight)

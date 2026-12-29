@@ -1,9 +1,9 @@
 cmake_minimum_required(VERSION 3.19)
 # EmuLoader ReLoaded: the version is set here only. EL_VERSION_LABEL is what people see
 # ("1.0.0"); the numbers go into the Windows file properties.
-project(EmuLoaderRL VERSION 1.4.0 LANGUAGES C CXX)
+project(EmuLoaderRL VERSION 1.4.1 LANGUAGES C CXX)
 set(EL_PRODUCT_NAME "EmuLoader ReLoaded")
-set(EL_VERSION_LABEL "1.4.0")
+set(EL_VERSION_LABEL "1.4.1")
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -66,6 +66,8 @@ add_library(el_core STATIC
   src/core/UpdateCheck.cpp
   src/core/AppMenuEntry.cpp
   src/core/UpdateInstall.cpp
+  src/core/UserCategories.cpp
+  src/core/PictureShape.cpp
   src/core/RetiredDocs.cpp
   src/core/OldRuntime.cpp
   third_party/miniz/miniz.c)
@@ -105,6 +107,7 @@ add_library(el_app STATIC
   src/app/MainWindowDocs.cpp
   src/app/MainWindowGuide.cpp
   src/app/FirstStart.cpp
+  src/app/MessageBoxFont.cpp
   src/app/ImageResample.cpp
   src/app/SplashSettings.cpp
   src/app/SplashView.cpp
@@ -137,6 +140,9 @@ add_library(el_app STATIC
   src/app/RecycleBin.cpp
   src/app/CrashLog.cpp
   src/app/CategorySettingsDialog.cpp
+  src/app/CategoryDialog.cpp
+  src/app/CategoryManagerDialog.cpp
+  src/app/MainWindowCategories.cpp
   src/app/VideoPreviewSettingsDialog.cpp
   src/app/MiscFiltersDialog.cpp
   src/app/GamesFiltersDialog.cpp
@@ -173,6 +179,7 @@ add_library(el_app STATIC
   src/app/MainWindowFilters.cpp
   src/app/MainWindowEmulator.cpp
   src/app/MainWindowPictures.cpp
+  src/app/MainWindowPictureShape.cpp
   src/app/MainWindowRun.cpp
   src/app/MainWindowLists.cpp
   src/app/MainWindowToolBar.cpp

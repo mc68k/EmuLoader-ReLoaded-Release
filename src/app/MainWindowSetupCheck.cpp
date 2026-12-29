@@ -82,6 +82,9 @@ void MainWindow::startupSetupCheck() {
     if (!anySet) {
         heading = tr("No emulator is set up yet.");
         text = tr("EmuLoader ReLoaded runs your games with MAME. Tell it where mame.exe is, and it can then build the games list from it.");
+#ifndef Q_OS_WIN
+        text.replace("mame.exe", "mame"); // (its file's name here, in every language)
+#endif
     } else if (saved.isEmpty() || !QFileInfo::exists(fe_.emulatorFile(emulator_))) {
         heading = tr("%1 isn't where EmuLoader ReLoaded expects it.").arg(name);
         text = tr("EmuLoader ReLoaded looked for %1 and couldn't find it. If %2 has moved, set its new place.")

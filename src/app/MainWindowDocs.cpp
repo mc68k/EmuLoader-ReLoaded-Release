@@ -5,6 +5,7 @@
 // ini_files\lightmode.ini [GameDocuments] (colors, font, status bar).
 #include "BuildRev.h"
 #include "MainWindow.h"
+#include "Language.h"
 #include "SplashScreen.h"
 #include "ScriptFonts.h"
 #include "DiagnosticLog.h"
@@ -429,7 +430,7 @@ void MainWindow::openInternetGameInfo() {
     }
     DiagnosticLog::write("process", "Internet Game Info: " + url);
     if (!QDesktopServices::openUrl(QUrl(url)))
-        QMessageBox::warning(this, title, tr("No web browser opened the page. Choose a default browser in Windows, then try again.\n\n%1").arg(url));
+        QMessageBox::warning(this, title, onThisSystem(tr("No web browser opened the page. Choose a default browser in Windows, then try again.\n\n%1")).arg(url));
 }
 
 } // namespace eld

@@ -282,6 +282,7 @@ void MainWindow::showGamesMenu(const QPoint& global) {
         QList<QPair<QAction*, bool>> shown{
             {menus_.action("PopupAddToFavorites"), !filter_->favoritesOnly() && (several || !favorites_.contains(g->key()))},
             {menus_.action("PopupDeleteFromFavorites"), several || favorites_.contains(g->key())},
+            {menus_.action("PopupSetCategory"), !soft || several},
             {menus_.action("PopupAddToSpecialList"), several || !special_.contains(g->key())},
             {menus_.action("PopupRemoveFromSpecialList"), several || special_.contains(g->key())}};
         for (auto& [a, on] : shown)
@@ -306,6 +307,7 @@ void MainWindow::setupIconView() {
     iconView_->findSnapshot = [this](const QString& name, const QString& parent) {
         return imageFinder_.find(1, name, parent, 1); // the in-game snapshot (category 1)
     };
+    iconView_->pictureShape = [this](const MameGame& g) { return pictureShape(g); };
     iconView_->viewport()->installEventFilter(this);
     connect(iconView_, &QListView::doubleClicked, this, [this] { runGameOnMouseRelease(); });
     connect(iconView_, &QWidget::customContextMenuRequested, this,
@@ -398,6 +400,7 @@ void MainWindow::addThumbnailsPage(SettingsDialog& s, QVector<std::function<void
     in.favoriteIcon = QIcon(fe_.mainIcon("favorite_game.ico"));
     in.specialIcon = QIcon(fe_.mainIcon("special.ico"));
     in.findSnapshot = iconView_->findSnapshot;
+    in.pictureShape = iconView_->pictureShape;
     in.apply = [this](const ThumbnailSettings& settings) { iconView_->setThumbnails(settings); };
     auto* dlg = new ThumbnailSettingsDialog(in, &s);
     s.addDialog(tr("Thumbnails"), dlg, "ButtonConfirm", "ButtonAbort"); // (the preview as big as the window allows)
@@ -638,11 +641,16 @@ void MainWindow::loadGamesList() {
         const bool withDocs = docsAtStartup_; // (the game documents too, at startup)
         const QStringList docsFolders = withDocs ? GameDocs::datFolders(fe_.dataDir(), fe_.mameFolder(emulator_)) : QStringList();
         GameDocs freshDocs;
+        UserCategories mine;
+        bool mineRead = true;
+        const bool fromParent = categoryFromParent();
         try {
             StartupSplash::runWhileShowing([&] {
                 if (withDocs) freshDocs.load(docsFolders);
                 fresh.load(fe_.databaseFile(emulator_), fe_.statusFile(emulator_), &err);
-                fresh.loadCatver(QDir(fe_.dataDir()).filePath("arcade/filters/catver.ini")); // Category / Version Added
+                fresh.loadCatver(catverFile()); // Category / Version Added
+                mineRead = mine.load(userCategoriesFile()); // the user's own, and clones' from their parents
+                applyCategories(fresh.games(), mine, fromParent);
                 fresh.loadSoftwareLists(fe_.softwareListsFile(emulator_));                      // machines with software lists
                 fresh.loadMessIni(QDir(fe_.dataDir()).filePath("arcade/filters/mess.ini"));  // other non-arcade machines
                 fresh.loadNPlayers(QDir(fe_.dataDir()).filePath("arcade/filters/nplayers.ini")); // Number of Players
@@ -656,6 +664,8 @@ void MainWindow::loadGamesList() {
             reportLoadFailure(tr("The games list couldn't be read."), e);
         }
         db_ = std::move(fresh);
+        userCategories_ = mine;
+        categoriesRead_ = mineRead;
         if (withDocs) {
             docs_ = std::move(freshDocs);
             docsAtStartup_ = false;
@@ -688,6 +698,7 @@ void MainWindow::loadGamesList() {
         sevenZipAsked_ = true;
         QTimer::singleShot(400, this, [this] { offerSevenZipConversion(true); });
     }
+    checkNewCatver();
     updateStatus();
     DiagnosticLog::write("games", QString("LoadGames completed; system=%1; items=%2 (software list games %3); shown=%4; file=%5")
                                       .arg(Frontend::section(emulator_)).arg(db_.games().size()).arg(db_.softwareCount())

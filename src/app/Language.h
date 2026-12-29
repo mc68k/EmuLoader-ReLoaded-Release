@@ -87,5 +87,7 @@ QString headingCase(const QString& text, const QString& locale);
 QString headingCase(const QString& text); // (in the language installed)
 // The language installed, by its locale ("de", "pt_BR"; "" for English)
 QString installedLanguage();
+// A text that names Windows, with the name of the system it runs on instead (in every language)
+QString onThisSystem(QString text);
 
 } // namespace eld

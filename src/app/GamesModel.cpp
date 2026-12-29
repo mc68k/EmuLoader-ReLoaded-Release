@@ -147,9 +147,15 @@ QVariant GamesModel::data(const QModelIndex& index, int role) const {
     } else if (role == Qt::ForegroundRole) {
         return fonts_.color[GameFonts::kindOf(g)]; // GetCanvasFont: parent/clone/preliminary/missing ROMs
     } else if (role == Qt::FontRole) {
-        return ScriptFonts::shown(fonts_.font[GameFonts::kindOf(g)]); // (+ the language's FontSize=)
+        QFont f = ScriptFonts::shown(fonts_.font[GameFonts::kindOf(g)]); // (+ the language's FontSize=)
+        if (index.column() == Category && g.categoryFrom == CategoryFrom::Parent) f.setItalic(true); // its parent's
+        return f;
     } else if (role == Qt::SizeHintRole) {
         return QSize(-1, rowHeight_);
+    } else if (role == Qt::ToolTipRole && index.column() == Category && g.categoryFrom == CategoryFrom::Parent) {
+        return tr("From its parent, %1: catver.ini has no category for this game.").arg(g.cloneOf);
+    } else if (role == Qt::ToolTipRole && index.column() == Category && g.categoryFrom == CategoryFrom::User) {
+        return tr("Your own category") + (g.catverCategory.isEmpty() ? QString() : "\ncatver.ini: " + g.catverCategory);
     } else if (role == Qt::ToolTipRole && index.column() == Title) {
         return QString("%1 [%2]").arg(g.title, g.key());
     }

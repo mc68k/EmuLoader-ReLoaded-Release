@@ -328,7 +328,7 @@ void GameDetailsDialog::fillLeft() {
         addEntry(tr("Compatibility"), g.compat);
         addEntry(tr("Notes"), g.notes);
     } else {
-        addEntry(tr("Category"), g.category);
+        addEntry(tr("Category"), g.categoryFrom == CategoryFrom::Parent ? tr("%1 (its parent's)").arg(g.category) : g.category);
     }
     addEntry(tr("Version Added"), g.versionAdded);
     if (haveM) addEntry(tr("Main CPU Chip"), m_.mainCpu());

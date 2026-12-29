@@ -46,6 +46,33 @@ void askImportElsewhere(Frontend& fe) {
     fe.saveIni(); // the settings file exists from now on: not asked again
 }
 
+void askUpdateCheck(Frontend& fe) {
+    WinIni& ini = fe.ini();
+    if (ini.readBool("EmuLoaderRL", "UpdateCheckAsked", false) || !ini.readBool("EmuLoaderRL", "CheckForUpdates", true)) return;
+    const QStringList text{
+        "<b>" + QCoreApplication::translate("main", "Check for updates once a week?") + "</b>",
+        QCoreApplication::translate("main", "EmuLoader ReLoaded can ask GitHub once a week, a few seconds after it starts, "
+                                            "whether there's a newer version."),
+        QCoreApplication::translate("main", "<b>What is sent:</b> the version you have and, to get a newer version's release "
+                                            "notes, your language. GitHub also sees your IP address, as any website does. "
+                                            "Nothing about your games or files is sent."),
+        QCoreApplication::translate("main", "<b>What it's for:</b> only to tell you about a newer version. No update is "
+                                            "installed unless you choose it."),
+        QCoreApplication::translate("main", "You can change this at any time in Settings > General."),
+        "<a href=\"https://github.com/mc68k/EmuLoader-ReLoaded-Release/blob/main/PRIVACY.md\">" +
+            QCoreApplication::translate("main", "Privacy Policy") + "</a>"};
+    QMessageBox box(QMessageBox::Question, QStringLiteral(EL_PRODUCT_NAME), "<p>" + text.join("</p><p>") + "</p>",
+                    QMessageBox::Yes | QMessageBox::No);
+    box.setTextFormat(Qt::RichText);
+    box.setTextInteractionFlags(Qt::TextBrowserInteraction); // (the link)
+    box.setDefaultButton(QMessageBox::Yes);
+    box.setEscapeButton(QMessageBox::No); // (closed without an answer: nothing is sent)
+    const bool yes = box.exec() == QMessageBox::Yes;
+    ini.writeInteger("EmuLoaderRL", "CheckForUpdates", yes ? 1 : 0);
+    ini.writeInteger("EmuLoaderRL", "UpdateCheckAsked", 1);
+    fe.saveIni();
+}
+
 QString setupHintFile(const QString& programDir) {
     return QDir(programDir).filePath("EmuLoader-ReLoaded-Setup.ini");
 }

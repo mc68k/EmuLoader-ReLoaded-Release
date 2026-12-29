@@ -36,7 +36,7 @@ bool MiscFilters::operator==(const MiscFilters& o) const {
         interfaceType != o.interfaceType || orientation != o.orientation || saveState != o.saveState ||
         specialList != o.specialList || cocktail != o.cocktail || artwork != o.artwork || control != o.control ||
         hideBiosSets != o.hideBiosSets || hideDeviceSets != o.hideDeviceSets || hideChd != o.hideChd ||
-        hideNoDump != o.hideNoDump || neoGeoMvs != o.neoGeoMvs || stvMultiSlot != o.stvMultiSlot ||
+        hideNoDump != o.hideNoDump || noCategory != o.noCategory || neoGeoMvs != o.neoGeoMvs || stvMultiSlot != o.stvMultiSlot ||
         mergedOnly != o.mergedOnly || crcCollisionOnly != o.crcCollisionOnly || hideVgmplay != o.hideVgmplay ||
         mainCpu != o.mainCpu)
         return false;
@@ -62,6 +62,7 @@ MiscFilters MiscFilters::load(const QString& file) {
     for (int c = 0; c < CategoryCount; ++c) f.show[c] = ini.readInteger(kSection, kCategoryKeys[c], 1) == 1;
     f.hideChd = ini.readInteger(kSection, "HideGamesWithCHDFiles", 0) == 1;
     f.hideNoDump = ini.readInteger(kSection, "HideNoDumpROMsGames", 0) == 1;
+    f.noCategory = ini.readInteger(kSection, "OnlyNoCategory", 0) == 1;
     f.orientation = ini.readInteger(kSection, "ScreenOrientation", 0);
     f.saveState = ini.readInteger(kSection, "SaveState", 0);
     f.cocktail = ini.readInteger(kSection, "Cocktail", 0);
@@ -91,6 +92,7 @@ bool MiscFilters::save(const QString& file) const {
     for (int c = 0; c < CategoryCount; ++c) ini.writeInteger(kSection, kCategoryKeys[c], show[c]);
     ini.writeInteger(kSection, "HideGamesWithCHDFiles", hideChd);
     ini.writeInteger(kSection, "HideNoDumpROMsGames", hideNoDump);
+    ini.writeInteger(kSection, "OnlyNoCategory", noCategory);
     ini.writeInteger(kSection, "ScreenOrientation", orientation);
     ini.writeInteger(kSection, "SaveState", saveState);
     ini.writeInteger(kSection, "Cocktail", cocktail);
@@ -130,6 +132,7 @@ bool MiscFilters::accept(const MameGame& g, const MultiSlot& multiSlot, bool hbm
     // keep every game.
     const bool roms = g.romFlag(MameGame::RomsKnown);
     if (hideNoDump && roms && g.romFlag(MameGame::AllNoDump)) return false;
+    if (noCategory && (g.isSoftware() || !g.category.isEmpty())) return false;
     if (mergedOnly && !g.merged) return false;
     if (crcCollisionOnly && roms && !g.romFlag(MameGame::CrcCollision)) return false;
     if (hideDeviceSets && g.kind == SetKind::Device) return false;

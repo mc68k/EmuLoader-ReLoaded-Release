@@ -1,8 +1,7 @@
-## Novetats de la versió 1.4.0
+## Novetats de la versió 1.4.1
 
-Una pantalla d'inici nova, menys fitxers al Windows i una comprovació dels fitxers de llengua.
+Imatges amb la forma correcta, les vostres categories i una pregunta abans de la cerca setmanal d'actualitzacions.
 
-- **Una pantalla d'inici nova**: un rètol de neó que s'encén a poc a poc en iniciar el programa, amb un homenatge a Ciro, el creador de l'EmuLoader. S'encén el primer cop que inicieu el programa cada dia. Les imatges de l'original encara hi són (**Menú Opcions > Personalitza la pantalla d'inici**).
-- **Menys fitxers al Windows**: Qt i les altres biblioteques ara són dins de `EmuLoader-ReLoaded.exe`. Al costat només hi queda el reproductor de vídeo, `mpv-2.dll`. El primer cop que s'inicia després d'una actualització, aquesta versió mou les DLL antigues a la carpeta `previous-version`.
-- **Ajuda > Comprova un fitxer de llengua** (per als traductors): mostra els textos traduïts que són massa llargs per al seu lloc i pot desar una imatge de cada finestra. Substitueix `langcheck.exe`.
-- **Linux**: la guia ara diu on és el MAME de Fedora i on hi heu de posar les ROM.
+- **Corregeix les proporcions de les imatges**: Mostra les captures i altres imatges de pantalla amb la forma del monitor del joc: 4:3, o 3:4 si era vertical. Feu clic dret en una imatge per triar les proporcions d'un sol joc.
+- **Estableix la categoria**: Feu clic dret en un joc per corregir-ne la categoria o la versió en què es va afegir, o per marcar-lo com a només per a adults. Els vostres canvis es conserven quan instal·leu un catver.ini nou, i **Gestor de categories** els mostra tots.
+- **Cerca setmanal d'actualitzacions**: EmuLoader ReLoaded ara pregunta en la primera arrencada si pot cercar actualitzacions un cop per setmana. A la carpeta `licenses` hi ha una política de privacitat.

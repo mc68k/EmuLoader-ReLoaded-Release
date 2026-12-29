@@ -86,6 +86,7 @@ for f in "$BIN/EmuLoader-ReLoaded" "$BIN/libmpv.so.2"; do [ ! -f "$f" ] || patch
 # distribution has for its libraries
 mkdir -p "$BIN/licenses/libraries"
 cp "$HERE/LICENSE" "$BIN/licenses/EmuLoader-ReLoaded-License.txt"
+cp "$HERE/PRIVACY.md" "$BIN/licenses/Privacy-Policy.md"
 cp "$HERE/resources/fonts/PressStart2P-OFL.txt" "$HERE/third_party/qt/LGPL-3.0.txt" "$HERE/third_party/qt/GPL-3.0.txt" "$BIN/licenses/"
 cp "$HERE/third_party/qt/README.md" "$BIN/licenses/Qt.md"
 cp "$HERE/third_party/mpv/README.md" "$BIN/licenses/mpv.md"

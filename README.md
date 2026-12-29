@@ -90,7 +90,7 @@ The program and the setup aren't signed, so Windows SmartScreen may warn about t
 
 ## Updating
 
-EmuLoader ReLoaded checks once a week whether a new version has been released, and **Help > Check for Updates** checks
+If you say yes at the first start, EmuLoader ReLoaded checks once a week whether a new version has been released, and **Help > Check for Updates** checks
 at any time. It only asks GitHub for the latest version number. When there's a newer version, the Update Available
 window shows what's new and offers two ways to get it:
 
@@ -103,7 +103,27 @@ window shows what's new and offers two ways to get it:
 On Linux, Install Update replaces the AppImage file itself; the version it replaced goes to `previous-version` in the
 folder with your settings.
 
-The weekly check can be turned off in **Settings > General**.
+The weekly check can be turned on or off in **Settings > General**.
+
+## What's new in 1.4.1
+
+Pictures in the right shape, your own categories, and a question before the weekly update check.
+
+- **Correct Picture Proportions**: snapshots and other screen pictures are shown in the shape of the game's own monitor,
+  4:3, or 3:4 for an upright one. MAME saves their pixels as they are, so many games looked squashed. It's on at first
+  (**Settings > Pictures**); right-click a picture > **This Game's Proportions** to choose 4:3, 16:9 or As Stored for
+  one game. The picture files aren't changed.
+- **Set Category**: right-click a game to correct its category or the version it was added in, or to mark it as mature.
+  Your changes are kept apart from `catver.ini`, so they stay when you get a new one.
+- **Category Manager** (**Menu Options > Games List**) lists all your changes, imports categories from another file,
+  exports yours, and cleans up the ones a new `catver.ini` has caught up with.
+- **Clones without a category** use their parent's, and **Miscellaneous Filters** can show only the games with no category.
+- **Find a Setting** in Settings finds the Miscellaneous Filters too.
+- **The weekly update check** is now your choice: EmuLoader ReLoaded asks at the first start, and doesn't check until you
+  say yes. **Help > Check for Updates** works as before.
+- **On Linux**, the Recycle Bin is called the Trash, and messages no longer speak of Windows or `mame.exe`.
+- **A privacy policy**, `Privacy-Policy.md`, is in the `licenses` folder, along with the notices of all the software
+  EmuLoader ReLoaded is built with.
 
 ## What's new in 1.4.0
 
@@ -302,6 +322,13 @@ The source code of every version is on GitHub, at https://github.com/mc68k/EmuLo
 to its download: each release is tagged with its version (v1.0.0, ...). [`BUILDING.md`](https://github.com/mc68k/EmuLoader-ReLoaded-Release/blob/main/BUILDING.md)
 there explains how to build it.
 
+## Privacy
+
+EmuLoader ReLoaded doesn't collect any information about you. It connects to the internet only to ask GitHub
+for updates, and it asks you first whether it may do that once a week. See the
+[Privacy Policy](https://github.com/mc68k/EmuLoader-ReLoaded-Release/blob/main/PRIVACY.md), which is also in the
+download, in the `licenses` folder.
+
 ## License and credits
 
 EmuLoader ReLoaded keeps the terms Ciro released EmuLoader on: it's free of charge and open source, and it can be
@@ -311,7 +338,10 @@ The full terms are in `licenses\EmuLoader-ReLoaded-License.txt` in the download.
 the licenses of the parts below.
 
 - **EmuLoader** by Ciro Alfredo Consentino (1974–2021), whose program and files this version continues.
-- **Qt** by The Qt Company and contributors, used under the GNU Lesser General Public License, version 3.
+- **Qt** by The Qt Company and contributors, used under the GNU Lesser General Public License, version 3. Qt has
+  smaller parts by other authors, each under its own license (`Qt-parts.txt`).
+- **LLVM** and **MinGW-w64** (the Windows compiler's own libraries, in the program), under permissive licenses
+  (`Compiler-libraries.md`).
 - **LZMA SDK** (the `.7z` reader) by Igor Pavlov, in the public domain.
 - **miniz** (the `.zip` reader and writer) by Rich Geldreich and contributors, under the MIT License.
 - **mpv** and **FFmpeg** (the video player, `mpv-2.dll`), under the GNU Lesser General Public License, with

@@ -251,7 +251,7 @@ CODE_WINDOWS = {
     "MachineFilterDialog": "Machine Type and Systems Filters", "GamesModel": "Games list",
     "ImageFinder": "Image panel", "GameDetailsDialog": "Game Details",
     "LastPlayedDialog": "Last Played Games", "EmulatorsSetupDialog": "Arcade Emulators Setup", "DriverStatusDialog": "Driver Status Filter", "ProgressWindow": "Progress window (creating the games list)", "PlayedGames": "Games list (Playtime column) and Last Played Games", "ImageLayouts": "Image panel", "main": "Start-up", "FirstStart": "Start-up", "Menus": "Menus",
-    "FavoritesManagerDialog": "Favorites Manager", "GameFilesDialog": "Delete / Copy / Move Selected Games Files",
+    "FavoritesManagerDialog": "Favorites Manager", "CategoryDialog": "Set Category", "CategoryManagerDialog": "Category Manager", "GameFilesDialog": "Delete / Copy / Move Selected Games Files",
     "CustomParametersDialog": "Custom Parameters", "RunGameExtraDialog": "Run Game (Extra)",
     "ImageDeleteRenameDialog": "Rename / Delete Image", "ImagesDeleteClonesDialog": "Delete Images of Clone Games",
     "CategorySettingsDialog": "Image Category Settings", "ImagesManagerDialog": "MAME Images Manager",

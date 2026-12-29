@@ -16,12 +16,13 @@ ImageView::ImageView(QWidget* parent) : QWidget(parent) {
     setAttribute(Qt::WA_OpaquePaintEvent);
 }
 
-void ImageView::setImage(const QImage& img, bool placeholder) {
+void ImageView::setImage(const QImage& img, bool placeholder, const QSize& shown) {
     notFoundHeading_.clear(); // (an image, or the user's own not-found picture)
     notFoundReason_.clear();
     notFoundClickable_ = false;
     unsetCursor();
     image_ = img;
+    shown_ = shown.isEmpty() ? img.size() : shown;
     placeholder_ = placeholder;
     update();
 }
@@ -119,7 +120,7 @@ QRect ImageView::targetRect() const {
     // SetImageScaleMode: smStretch (no aspect), smResize (fit, keep aspect), smNormal (as is);
     // the image is centered (baCenter).
     if (image_.isNull()) return {};
-    QSize img = image_.size(), area = size();
+    QSize img = shown_, area = size();
     QSize s = img;
     bool fit = scale_.stretch && (!scale_.largerOnly || img.width() > area.width() || img.height() > area.height());
     if (scale_.stretch && scale_.ignoreAspect) s = area;

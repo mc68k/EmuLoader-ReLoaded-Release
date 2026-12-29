@@ -28,6 +28,7 @@ public:
         LightMode look;
         QIcon favoriteIcon, specialIcon;
         std::function<ImageFinder::Found(const QString&, const QString&)> findSnapshot;
+        std::function<PictureShape(const MameGame&)> pictureShape;
         std::function<void(const ThumbnailSettings&)> apply; // the games list, now
     };
     explicit ThumbnailSettingsDialog(const Input& in, QWidget* parent = nullptr);

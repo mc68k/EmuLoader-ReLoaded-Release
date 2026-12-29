@@ -385,8 +385,13 @@ bool ElDatabase::loadCatver(const QString& file) {
         if (eq <= 0) continue;
         int i = indexOf(line.left(eq).toString());
         if (i < 0) continue;
-        if (section == "Category") games_[i].category = line.mid(eq + 1).toString();
-        else games_[i].versionAdded = line.mid(eq + 1).toString();
+        const QString value = line.mid(eq + 1).toString();
+        if (section == "Category") {
+            games_[i].category = games_[i].catverCategory = value;
+            games_[i].categoryFrom = value.isEmpty() ? CategoryFrom::None : CategoryFrom::Catver;
+        } else {
+            games_[i].versionAdded = games_[i].catverVersion = value;
+        }
     }
     return true;
 }

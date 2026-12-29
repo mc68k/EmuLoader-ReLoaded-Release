@@ -24,7 +24,8 @@ public:
         bool frame = true, textShadow = true, italic = false;
         int opacity = 200, position = 4;  // 1..8: top/left ... bottom/right
     };
-    void setImage(const QImage& img, bool placeholder);
+    // shown: the size it's shown in, when its proportions are corrected (PictureShape)
+    void setImage(const QImage& img, bool placeholder, const QSize& shown = {});
     void setBackground(const QColor& c) { background_ = c; update(); }
     void setScale(const Scale& s) { scale_ = s; update(); }
     void setHint(const Hint& h) { hint_ = h; update(); }
@@ -36,6 +37,8 @@ public:
     bool notFoundClickable() const { return notFoundClickable_; }
     QString notFoundText() const { return notFoundHeading_.isEmpty() ? QString() : notFoundHeading_ + '\n' + notFoundReason_; }
     const QImage& image() const { return image_; }
+    QSize shownSize() const { return shown_; }
+    QRect pictureRect() const { return targetRect(); } // where it's drawn
     // Menu Options > Images > Resampler, for every image of the panel
     static void setResampler(Resampler r) { resampler_ = r; }
     static Resampler resampler() { return resampler_; }
@@ -58,6 +61,7 @@ protected:
 private:
     QRect targetRect() const;
     QImage image_;
+    QSize shown_; // its size, with its proportions corrected
     bool placeholder_ = false, hover_ = false;
     QColor background_ = Qt::black;
     Scale scale_;

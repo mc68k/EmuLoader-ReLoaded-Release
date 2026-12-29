@@ -1,6 +1,7 @@
 // The picture panel: categories, layouts, the pictures of a game, the manual, and the Pictures
 // and Layouts pages.
 #include "MainWindow.h"
+#include "Language.h"
 
 #include "SoftwareLists.h"
 #include "ElWidgets.h"
@@ -169,6 +170,7 @@ void MainWindow::setupImagePanel() {
     check("PopupImageStretch", imageScale_.stretch, [this, rescale](bool v) { imageScale_.stretch = v; rescale(); });
     check("PopupImageStretchLarger", imageScale_.largerOnly, [this, rescale](bool v) { imageScale_.largerOnly = v; rescale(); });
     check("PopupImagesDisableAspectRatio", imageScale_.ignoreAspect, [this, rescale](bool v) { imageScale_.ignoreAspect = v; rescale(); });
+    setupPictureShapes();
     check("PopupImageDisplayParent", showParentPicture_, [this](bool v) { showParentPicture_ = v; updateImage(); });
     check("PopupImageUseSingleBackgroundColor", oneBackground_, [this](bool v) {
         if (v) {
@@ -271,6 +273,7 @@ void MainWindow::setupImagePanel() {
     };
     mirror("MenuImagesEnableToolBar", "PopupImageShowToolBar");
     mirror("MenuImageUseSingleBackgroundColor", "PopupImageUseSingleBackgroundColor");
+    mirror("MenuImagesCorrectProportions", "PopupImagesCorrectProportions");
     menus_.on("MenuImageLayoutSettings", [this] { openSettings("Layouts"); });
     menus_.on("MenuImageConvertSevenZip", [this] { offerSevenZipConversion(false); });
     check("MenuShowImages", showImages_, [this](bool v) {
@@ -511,6 +514,7 @@ void MainWindow::loadImage(ImageView* v, int category, int& index, const MameGam
         return;
     }
     ImageFinder::Found f;
+    bool screenPicture = PictureShape::isScreen(category); // the game's screen, not a flyer
     v->setProperty("imageFile", QString());
     v->setProperty("imageZip", QString()); // (zip|entry)
     v->setProperty("imageCategory", category);
@@ -521,8 +525,12 @@ void MainWindow::loadImage(ImageView* v, int category, int& index, const MameGam
         f = imageFinder_.find(category, g->imageName(), parent, index);
         if (!f.ok && index > 1) { index = 1; f = imageFinder_.find(category, g->imageName(), parent, 1); }
         // Game Artwork: the in-game snapshot when there's none (DisplayGameSnapWhenNoArtwork)
-        if (!f.ok && category == 8 && snapWhenNoArtwork_) f = imageFinder_.find(1, g->imageName(), parent, 1);
+        if (!f.ok && category == 8 && snapWhenNoArtwork_) {
+            f = imageFinder_.find(1, g->imageName(), parent, 1);
+            screenPicture = true;
+        }
     }
+    const PictureShape shape = g && screenPicture ? pictureShape(*g) : PictureShape();
     // The image is read and decoded in the background (big flyers, zips with thousands of images,
     // network drives); only the last one asked for is shown in the panel. (The original's threads
     // could show the wrong one, hence its Disable Threaded Preview Images Loading.)
@@ -534,7 +542,7 @@ void MainWindow::loadImage(ImageView* v, int category, int& index, const MameGam
     if (!generation) generation = std::make_shared<std::atomic<int>>(0);
     generation->store(gen);
     const bool hasGame = g != nullptr;
-    auto show = [this, v, category, icon, index, f, hasGame](const QImage& loaded) {
+    auto show = [this, v, category, icon, index, f, hasGame, shape](const QImage& loaded) {
         QImage img = loaded;
         if (img.isNull()) {
             // why there's none: no folder set, the folder gone, not in it, or the file unreadable
@@ -559,7 +567,8 @@ void MainWindow::loadImage(ImageView* v, int category, int& index, const MameGam
             v->setHintText(icon, ImageFinder::title(category), reason.isEmpty() ? tr("not found") : QString(reason).replace('\n', ' '), false);
             return;
         }
-        v->setImage(img, false);
+        const QSize shown = shape.corrected(img.size());
+        v->setImage(img, false, shown);
         if (!f.zipped()) v->setProperty("imageFile", f.file);
         else v->setProperty("imageZip", f.file + '|' + f.entry);
         QString details = QString("%1x%2 (%3)").arg(img.width()).arg(img.height()).arg(f.type);
@@ -694,7 +703,7 @@ void MainWindow::openManual() {
     if (manualFile_.isEmpty()) return;
     if (!QDesktopServices::openUrl(QUrl::fromLocalFile(manualFile_)))
         QMessageBox::warning(this, tr("View Game Manual (PDF)"),
-                             tr("No application opens PDF files. Choose one in Windows for the .pdf file type, then try again.\n\n%1")
+                             onThisSystem(tr("No application opens PDF files. Choose one in Windows for the .pdf file type, then try again.\n\n%1"))
                                  .arg(QDir::toNativeSeparators(manualFile_)));
 }
 
@@ -714,6 +723,7 @@ void MainWindow::addPicturesPage(SettingsDialog& s, QVector<std::function<void()
                          : tr("EmuLoader ReLoaded's player (%1) isn't next to EmuLoader ReLoaded, so the Video category is left out.")
                                .arg(VideoPanel::libraryName());
     v.single = oneBackground_;
+    v.correct = correctPictures_;
     v.singleColor = oneBackgroundColor_;
     int category = layouts_ && layouts_->layout() == 0 ? imageCategory_ : 1;
     auto* dlg = new CategorySettingsDialog(fe_, emulator_, category, v, [this](int c) {
@@ -734,6 +744,7 @@ void MainWindow::addPicturesPage(SettingsDialog& s, QVector<std::function<void()
         stopVideo();
         imageVideo_ = false;
     }
+    if (values.correct != correctPictures_) setCorrectPictures(values.correct);
     oneBackground_ = values.single;
     oneBackgroundColor_ = values.singleColor;
     CategorySettingsDialog::save(fe_.iniFilesFolder() + "image_category.ini", values);

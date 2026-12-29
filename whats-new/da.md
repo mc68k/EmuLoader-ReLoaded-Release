@@ -1,8 +1,7 @@
-## Nyt i 1.4.0
+## Nyt i 1.4.1
 
-En ny opstartsskærm, færre filer i Windows og en kontrol af sprogfiler.
+Billeder i den rigtige form, dine egne kategorier og et spørgsmål før den ugentlige søgning efter opdateringer.
 
-- **En ny opstartsskærm**: et neonskilt, der tændes stykke for stykke ved start, med en hyldest til Ciro, som skabte EmuLoader. Det tændes ved den første start hver dag. Originalens billeder er der stadig (**Menuen Valgmuligheder > Tilpas opstartsskærmen**).
-- **Færre filer i Windows**: Qt og de andre biblioteker ligger nu inde i `EmuLoader-ReLoaded.exe`. Kun videoafspilleren, `mpv-2.dll`, ligger stadig ved siden af. Første gang denne version starter efter en opdatering, flytter den de gamle DLL-filer til mappen `previous-version`.
-- **Hjælp > Kontrollér en sprogfil** (for oversættere): viser de oversatte tekster, der er for lange til deres plads, og kan gemme et billede af hvert vindue. Den erstatter `langcheck.exe`.
-- **Linux**: vejledningen fortæller nu, hvor Fedoras MAME er, og hvor dine ROM'er skal ligge der.
+- **Ret billedproportioner**: Viser snapshots og andre skærmbilleder i samme form som spillets egen skærm: 4:3, eller 3:4 hvis den stod på højkant. Højreklik på et billede for at vælge proportioner for et enkelt spil.
+- **Angiv kategori**: Højreklik på et spil for at rette dets kategori eller den version, det blev tilføjet i, eller for at markere det som kun for voksne. Dine ændringer bevares, når du får en ny catver.ini, og **Kategoristyring** viser dem alle.
+- **Ugentlig søgning efter opdateringer**: EmuLoader ReLoaded spørger nu ved første start, om det må søge efter opdateringer en gang om ugen. Der ligger en privatlivspolitik i mappen `licenses`.

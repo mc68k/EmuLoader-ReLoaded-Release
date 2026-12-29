@@ -41,6 +41,7 @@ ThumbnailSettingsDialog::ThumbnailSettingsDialog(const Input& in, QWidget* paren
     preview_->setFavoriteIcon(in.favoriteIcon);
     preview_->setSpecialIcon(in.specialIcon);
     preview_->findSnapshot = in.findSnapshot;
+    preview_->pictureShape = in.pictureShape;
     preview_->setMode(GamesIconView::Thumbnails);
     preview_->setMinimumHeight(240);
 

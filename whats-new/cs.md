@@ -1,8 +1,7 @@
-## Co je nového ve verzi 1.4.0
+## Co je nového ve verzi 1.4.1
 
-Nová úvodní obrazovka, méně souborů ve Windows a kontrola jazykových souborů.
+Obrázky ve správném tvaru, vlastní kategorie a otázka před týdenní kontrolou aktualizací.
 
-- **Nová úvodní obrazovka**: neonový nápis, který se při spuštění postupně rozsvítí, s poctou Cirovi, tvůrci EmuLoaderu. Rozsvítí se při prvním spuštění každého dne. Obrázky originálu zůstaly (**Nabídka Možnosti > Přizpůsobit úvodní obrazovku**).
-- **Méně souborů ve Windows**: Qt a ostatní knihovny jsou nyní uvnitř `EmuLoader-ReLoaded.exe`. Vedle něj zůstává jen přehrávač videa, `mpv-2.dll`. Při prvním spuštění po aktualizaci tato verze přesune staré knihovny DLL do složky `previous-version`.
-- **Nápověda > Zkontrolovat jazykový soubor** (pro překladatele): vypíše přeložené texty, které jsou na své místo příliš dlouhé, a může uložit obrázek každého okna. Nahrazuje `langcheck.exe`.
-- **Linux**: příručka nyní uvádí, kde je MAME ve Fedoře a kam tam dát ROM.
+- **Opravit proporce obrázků**: Zobrazuje snímky a další obrázky obrazovky ve tvaru monitoru dané hry: 4:3, nebo 3:4, pokud byl na výšku. Proporce jedné hry vyberete kliknutím pravým tlačítkem na obrázek.
+- **Nastavit kategorii**: Kliknutím pravým tlačítkem na hru opravíte její kategorii nebo verzi, ve které byla přidána, nebo ji označíte jako jen pro dospělé. Vaše změny zůstanou i s novým souborem catver.ini a **Správce kategorií** je ukáže všechny.
+- **Týdenní kontrola aktualizací**: EmuLoader ReLoaded se nyní při prvním spuštění zeptá, zda smí jednou týdně hledat aktualizace. Zásady ochrany soukromí jsou ve složce `licenses`.

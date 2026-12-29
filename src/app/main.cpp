@@ -17,6 +17,7 @@
 #include "Language.h"
 #include "OldRuntime.h"
 #include "MainWindow.h"
+#include "MessageBoxFont.h"
 
 #include "CrashLog.h"
 #include "DiagnosticLog.h"
@@ -85,6 +86,9 @@ int main(int argc, char** argv) {
     QApplication::setApplicationName("EmuLoader");
     QApplication::setOrganizationName("EmuLoader");
     QApplication::setStyle("Fusion");
+#ifdef Q_OS_MACOS
+    eld::installMessageBoxFont();
+#endif
 #ifdef Q_OS_WIN
     QApplication::setStyle("windowsvista"); // the light theme uses native Windows controls
 #endif
@@ -206,6 +210,8 @@ int main(int argc, char** argv) {
     if (const int n = eld::moveOldRuntime(appDir))
         eld::DiagnosticLog::write("update", QString("%1 files of the version before (Qt's and the compiler's DLLs) moved to previous-version").arg(n));
 #endif
+    // Whether to look for updates once a week: asked before anything is sent (FirstStart.cpp)
+    eld::askUpdateCheck(fe);
     // The splash screen (TFormStatus) while the main window is built and the games list read;
     // its effect plays to its end before the main window shows.
     eld::StartupSplash::show(fe);

@@ -1,8 +1,7 @@
-## Novità della versione 1.4.0
+## Novità della versione 1.4.1
 
-Una nuova schermata iniziale, meno file su Windows e un controllo dei file di lingua.
+Immagini nella forma giusta, le tue categorie e una domanda prima del controllo settimanale degli aggiornamenti.
 
-- **Una nuova schermata iniziale**: un'insegna al neon che si accende pezzo per pezzo all'avvio, con un omaggio a Ciro, il creatore di EmuLoader. Si accende al primo avvio di ogni giorno. Le immagini dell'originale ci sono ancora (**Menu Opzioni > Personalizza schermata iniziale**).
-- **Meno file su Windows**: Qt e le altre librerie ora sono dentro `EmuLoader-ReLoaded.exe`. Accanto resta solo il lettore video, `mpv-2.dll`. Al primo avvio dopo un aggiornamento, questa versione sposta le vecchie DLL nella cartella `previous-version`.
-- **Aiuto > Controlla un file di lingua** (per i traduttori): elenca i testi tradotti troppo lunghi per il loro posto e può salvare un'immagine di ogni finestra. Sostituisce `langcheck.exe`.
-- **Linux**: la guida ora dice dov'è il MAME di Fedora e dove mettere lì le ROM.
+- **Correggi le proporzioni delle immagini**: Mostra gli snapshot e le altre immagini dello schermo nella forma del monitor del gioco: 4:3, o 3:4 se era verticale. Fai clic destro su un'immagine per scegliere le proporzioni di un solo gioco.
+- **Imposta categoria**: Fai clic destro su un gioco per correggerne la categoria o la versione in cui è stato aggiunto, o per segnarlo come per adulti. Le tue modifiche restano quando installi un nuovo catver.ini, e **Gestione categorie** le elenca tutte.
+- **Controllo settimanale degli aggiornamenti**: EmuLoader ReLoaded ora chiede al primo avvio se può cercare aggiornamenti una volta alla settimana. Un'informativa sulla privacy si trova nella cartella `licenses`.

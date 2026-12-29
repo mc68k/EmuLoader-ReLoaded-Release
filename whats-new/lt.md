@@ -1,8 +1,7 @@
-## Kas nauja 1.4.0 versijoje
+## Kas nauja 1.4.1 versijoje
 
-Naujas pradžios langas, mažiau failų sistemoje „Windows“ ir kalbos failų patikra.
+Tinkamos formos paveikslėliai, jūsų pačių kategorijos ir klausimas prieš savaitinę naujinimų paiešką.
 
-- **Naujas pradžios langas**: neoninė iškaba, kuri paleidžiant įsižiebia dalimis, su pagarba Ciro, „EmuLoader“ kūrėjui. Ji įsižiebia pirmą kartą paleidus programą kiekvieną dieną. Originalo paveikslėliai išliko (**Meniu Parinktys > Tinkinti pradžios langą**).
-- **Mažiau failų sistemoje „Windows“**: „Qt“ ir kitos bibliotekos dabar yra faile `EmuLoader-ReLoaded.exe`. Šalia lieka tik vaizdo leistuvė, `mpv-2.dll`. Pirmą kartą paleista po atnaujinimo, ši versija senus DLL failus perkelia į aplanką `previous-version`.
-- **Žinynas > Tikrinti kalbos failą** (vertėjams): išvardija išverstus tekstus, kurie per ilgi savo vietai, ir gali įrašyti kiekvieno lango paveikslėlį. Pakeičia `langcheck.exe`.
-- **Linux**: vadove dabar parašyta, kur yra „Fedora“ MAME ir kur ten dėti ROM.
+- **Taisyti paveikslėlių proporcijas**: Rodo ekrano vaizdus paties žaidimo monitoriaus formos: 4:3 arba 3:4, jei jis buvo vertikalus. Spustelėkite paveikslėlį dešiniuoju pelės mygtuku, kad pasirinktumėte vieno žaidimo proporcijas.
+- **Nustatyti kategoriją**: Spustelėkite žaidimą dešiniuoju pelės mygtuku, kad pataisytumėte jo kategoriją ar versiją, kurioje jis pridėtas, arba pažymėtumėte jį kaip skirtą tik suaugusiesiems. Jūsų pakeitimai išlieka gavus naują catver.ini, o **Kategorijų tvarkytuvė** rodo juos visus.
+- **Savaitinė naujinimų paieška**: EmuLoader ReLoaded dabar pirmą kartą paleidus klausia, ar gali kartą per savaitę ieškoti naujinimų. Privatumo politika yra aplanke `licenses`.

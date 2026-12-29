@@ -12,6 +12,7 @@
 #pragma once
 
 #include "ImageFinder.h"
+#include "PictureShape.h"
 #include "LightMode.h"
 
 #include <QCache>
@@ -67,6 +68,7 @@ public:
     void setSpecialIcon(const QIcon& i) { specialIcon_ = i; viewport()->update(); }
     // where a game's snapshot is (ImageFinder, on this thread); it's read and shrunk on another
     std::function<ImageFinder::Found(const QString& name, const QString& parent)> findSnapshot;
+    std::function<PictureShape(const MameGame&)> pictureShape; // the proportions its picture is shown in
     void reloadThumbnails(bool selectedOnly = false);
     QSize cellSize() const;
     // the picture's place in a thumbnail cell (at 0,0), under which the title goes

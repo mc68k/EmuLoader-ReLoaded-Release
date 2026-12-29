@@ -2,6 +2,7 @@
 // picture panel (VideoPanel), or by the media player of Settings > Video > Advanced
 // (TFormMain.VideoPreview*: the original's only way).
 #include "MainWindow.h"
+#include "Language.h"
 
 #include "DiagnosticLog.h"
 #include "FileProblem.h"
@@ -353,8 +354,8 @@ void MainWindow::openVideoElsewhere() {
     DiagnosticLog::write("video", "open with the system's player: " + QDir::toNativeSeparators(file));
     if (!QDesktopServices::openUrl(QUrl::fromLocalFile(file)))
         QMessageBox::warning(this, tr("Play Video Preview"),
-                             tr("No application opens %1 files. Choose one in Windows for this file type, or set a media "
-                                "player in Settings > Video > Advanced.\n\n%2")
+                             onThisSystem(tr("No application opens %1 files. Choose one in Windows for this file type, or set a media "
+                                "player in Settings > Video > Advanced.\n\n%2"))
                                  .arg("." + QFileInfo(file).suffix(), QDir::toNativeSeparators(file)));
 }
 

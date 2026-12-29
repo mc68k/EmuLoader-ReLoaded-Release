@@ -94,6 +94,7 @@ dist: build
 	cp -r docs/guide-images $(OUT)/
 	cp $(README) $(OUT)/README.md
 	cp LICENSE $(OUT)/licenses/EmuLoader-ReLoaded-License.txt
+	cp PRIVACY.md $(OUT)/licenses/Privacy-Policy.md
 	cp resources/fonts/PressStart2P-OFL.txt third_party/qt/LGPL-3.0.txt third_party/qt/GPL-3.0.txt $(OUT)/licenses/
 	cp third_party/qt/README.md $(OUT)/licenses/Qt.md
 	cp third_party/lzma/README.md $(OUT)/licenses/LZMA-SDK-7z-decoder.md
@@ -152,8 +153,10 @@ dist: build
 	$(if $(filter Release,$(TYPE)),strip "$(APP)/Contents/MacOS/EmuLoader-ReLoaded")
 	mkdir -p "$(RES)/licenses"
 	cp LICENSE "$(RES)/licenses/EmuLoader-ReLoaded-License.txt"
+	cp PRIVACY.md "$(RES)/licenses/Privacy-Policy.md"
 	cp resources/fonts/PressStart2P-OFL.txt third_party/qt/LGPL-3.0.txt third_party/qt/GPL-3.0.txt "$(RES)/licenses/"
 	cp third_party/qt/README.md "$(RES)/licenses/Qt.md"
+	cp third_party/qt/Notices-macos.txt "$(RES)/licenses/Qt-parts.txt"
 	cp third_party/lzma/README.md "$(RES)/licenses/LZMA-SDK-7z-decoder.md"
 	cp third_party/miniz/LICENSE "$(RES)/licenses/miniz-MIT.txt"
 	"$(QTBIN)/macdeployqt" "$(APP)" -always-overwrite
@@ -185,7 +188,7 @@ dist: build
 	$(if $(filter Release,$(TYPE)),strip $(OUT)/EmuLoader-ReLoaded)
 	cp -r data_template lang docs/guide-images docs/EmuLoader-ReLoaded-Guide.html $(OUT)/
 	cp $(README) $(OUT)/README.md
-	cp LICENSE $(OUT)/
+	cp LICENSE PRIVACY.md $(OUT)/
 	@echo "The program is in $(OUT)"
 
 # For this user, in ~/.local (nothing else is changed): the program, and its entry and icon in the

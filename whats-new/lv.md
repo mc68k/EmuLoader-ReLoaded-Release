@@ -1,8 +1,7 @@
-## Jaunumi versijā 1.4.0
+## Jaunumi versijā 1.4.1
 
-Jauns sākuma logs, mazāk failu sistēmā Windows un valodas failu pārbaude.
+Attēli pareizā formā, jūsu pašu kategorijas un jautājums pirms iknedēļas atjauninājumu meklēšanas.
 
-- **Jauns sākuma logs**: neona izkārtne, kas palaišanas laikā iedegas pa daļām, ar veltījumu Ciro, EmuLoader radītājam. Tā iedegas katras dienas pirmajā palaišanas reizē. Oriģināla attēli joprojām ir pieejami (**Izvēlne Opcijas > Pielāgot sākuma logu**).
-- **Mazāk failu sistēmā Windows**: Qt un pārējās bibliotēkas tagad ir failā `EmuLoader-ReLoaded.exe`. Blakus paliek tikai video atskaņotājs, `mpv-2.dll`. Pirmajā palaišanas reizē pēc atjaunināšanas šī versija pārvieto vecos DLL failus uz mapi `previous-version`.
-- **Palīdzība > Pārbaudīt valodas failu** (tulkotājiem): uzskaita iztulkotos tekstus, kas ir pārāk gari savai vietai, un var saglabāt katra loga attēlu. Aizstāj `langcheck.exe`.
-- **Linux**: rokasgrāmatā tagad teikts, kur ir Fedora MAME un kur tur likt ROM.
+- **Labot attēlu proporcijas**: Rāda ekrānuzņēmumus un citus ekrāna attēlus spēles monitora formā: 4:3 vai 3:4, ja tas bija vertikāls. Ar peles labo pogu noklikšķiniet uz attēla, lai izvēlētos vienas spēles proporcijas.
+- **Iestatīt kategoriju**: Ar peles labo pogu noklikšķiniet uz spēles, lai labotu tās kategoriju vai versiju, kurā tā pievienota, vai atzīmētu to kā tikai pieaugušajiem. Jūsu izmaiņas saglabājas, kad iegūstat jaunu catver.ini, un **Kategoriju pārvaldnieks** tās visas parāda.
+- **Iknedēļas atjauninājumu meklēšana**: EmuLoader ReLoaded tagad pirmajā palaišanas reizē jautā, vai drīkst reizi nedēļā meklēt atjauninājumus. Privātuma politika ir mapē `licenses`.

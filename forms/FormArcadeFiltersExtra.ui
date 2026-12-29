@@ -2,7 +2,7 @@
 <ui version="4.0">
   <class>FormArcadeFiltersExtra</class>
   <widget class="QWidget" name="FormArcadeFiltersExtra">
-    <property name="geometry"><rect><x>0</x><y>0</y><width>621</width><height>411</height></rect></property>
+    <property name="geometry"><rect><x>0</x><y>0</y><width>621</width><height>431</height></rect></property>
     <property name="windowTitle"><string>Miscellaneous Filters</string></property>
     <property name="vclClass" stdset="0"><string notr="true">TFormArcadeFiltersExtra</string></property>
     <property name="vclColor" stdset="0"><string notr="true">#ffffff</string></property>
@@ -209,8 +209,15 @@
       <property name="vclClass" stdset="0"><string notr="true">TAdvOfficeCheckBoxEx</string></property>
       <property name="vclShadowColor" stdset="0"><string notr="true">#c0c0c0</string></property>
     </widget>
+    <widget class="QCheckBox" name="OnlyNoCategory">
+      <property name="geometry"><rect><x>8</x><y>356</y><width>200</width><height>20</height></rect></property>
+      <property name="text"><string>Show Only Games With No Category</string></property>
+      <property name="toolTip"><string>Machines without a category (genre) yet: Set Category in the games list's menu gives them one</string></property>
+      <property name="vclClass" stdset="0"><string notr="true">TAdvOfficeCheckBoxEx</string></property>
+      <property name="vclShadowColor" stdset="0"><string notr="true">#c0c0c0</string></property>
+    </widget>
     <widget class="ElPanel" name="PanelBottom">
-      <property name="geometry"><rect><x>0</x><y>370</y><width>621</width><height>41</height></rect></property>
+      <property name="geometry"><rect><x>0</x><y>390</y><width>621</width><height>41</height></rect></property>
       <property name="vclAlign" stdset="0"><string notr="true">alBottom</string></property>
       <property name="vclClass" stdset="0"><string notr="true">TPanelEx</string></property>
       <property name="vclColor1" stdset="0"><string notr="true">#ffffff</string></property>

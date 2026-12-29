@@ -1,8 +1,7 @@
-## Újdonságok az 1.4.0-ban
+## Újdonságok az 1.4.1-ban
 
-Új nyitóképernyő, kevesebb fájl Windowson, és a nyelvi fájlok ellenőrzése.
+Helyes alakú képek, saját kategóriák és kérdés a heti frissítéskeresés előtt.
 
-- **Új nyitóképernyő**: neonfelirat, amely indításkor darabonként gyullad ki, tisztelgés Ciro, az EmuLoader alkotója előtt. Minden nap az első indításkor gyullad ki. Az eredeti képei is megmaradtak (**Menü > Nyitóképernyő testreszabása**).
-- **Kevesebb fájl Windowson**: A Qt és a többi könyvtár mostantól az `EmuLoader-ReLoaded.exe` fájlban van. Mellette már csak a videolejátszó marad: `mpv-2.dll`. Frissítés után az első indításkor ez a verzió a régi DLL-eket a `previous-version` mappába helyezi át.
-- **Súgó > Nyelvi fájl ellenőrzése** (fordítóknak): felsorolja azokat a lefordított szövegeket, amelyek túl hosszúak a helyükhöz, és minden ablakról képet is menthet. A `langcheck.exe` helyett.
-- **Linux**: az útmutató már leírja, hol van a Fedora MAME-je, és hová kell ott tenni a ROM-okat.
+- **Képarányok javítása**: A játékképeket és a többi képernyőképet a játék saját monitorjának alakjában mutatja: 4:3, álló monitornál 3:4. Kattintson a jobb gombbal egy képre, ha egyetlen játék képarányát szeretné megadni.
+- **Kategória beállítása**: Kattintson a jobb gombbal egy játékra, ha javítani szeretné a kategóriáját vagy azt a verziót, amelyben bekerült, vagy ha felnőttjátéknak jelölné. A módosításai új catver.ini esetén is megmaradnak, és a **Kategóriakezelő** mindet megmutatja.
+- **Heti frissítéskeresés**: Az EmuLoader ReLoaded most az első indításkor megkérdezi, kereshet-e hetente egyszer frissítést. Az adatvédelmi tájékoztató a `licenses` mappában van.

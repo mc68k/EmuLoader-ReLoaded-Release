@@ -13,7 +13,9 @@
 #include "ScanGamesDialog.h"
 #include "GameFiles.h"
 #include "GameDocs.h"
+#include "UserCategories.h"
 #include "ImageFinder.h"
+#include "PictureShape.h"
 #include "VideoPreview.h"
 #include "GameFilters.h"
 #include "CustomParametersDialog.h"
@@ -271,7 +273,7 @@ private:
     int toolButtonHeight_ = 0;
     void openFontSettings(QWidget* over = nullptr); // Customize Game Fonts (over: the window it opens over)
     void openMachineFilter();
-    void openMiscFilters();                       // Misc button (ButtonExtraFiltersClick)
+    void openMiscFilters(const QString& find = {}); // find: a control to point out (Find a Setting)                       // Misc button (ButtonExtraFiltersClick)
     void openGamesFilters();                      // "All Games" button (ButtonArcadeGamesFiltersClick)
     void loadGameFilters();                       // Miscellaneous Filters and their data files
     QString arcadeFilterTitle(const QString& name) const; // "Capcom -> Capcom System 1 (CPS-1)"
@@ -284,6 +286,18 @@ private:
     void refreshImageFolders();
     void loadFavorites();
     void openFavoritesManager();
+    // The user's own categories (MainWindowCategories.cpp)
+    QString catverFile() const;
+    QString catverText() const;
+    QString userCategoriesFile() const;
+    bool categoryFromParent() const;
+    QStringList categoriesInUse() const;
+    bool categoriesReady();
+    void refreshCategories();
+    void saveCategories(const UserCategories& changed, bool backup);
+    void openSetCategory();
+    void openCategoryManager(bool cleanUp = false);
+    void checkNewCatver();
     void openGameFiles(FileAction action);
     void changeFavorite(bool add);
     void loadSpecial();
@@ -339,6 +353,20 @@ private:
     void forEachView(const std::function<void(ImageView*)>& f);
     QString notFoundReason(int category, const ImageFinder::Found& f, bool* fix) const;
     void loadImage(ImageView* v, int category, int& index, const MameGame* g);
+    // The proportions of the games' screen pictures (PictureShape)
+    PictureShape pictureShape(const MameGame& g) const;
+    void setupPictureShapes();                     // the picture menu's items
+    void setCorrectPictures(bool on);              // Correct Picture Proportions, for every game
+    void setGameShape(PictureShape::Choice c);     // This Game's Proportions
+    void picturesChangedShape();
+    QString pictureChoicesFile() const;
+    bool correctPictures_ = true;
+    bool pictureChoicesRead_ = false;
+    PictureChoices pictureChoices_;
+    // What a software list's games are shown on: the machines' that run it (made when it's needed)
+    mutable QHash<QString, qint8> softwareScreens_;
+    mutable const MameGame* softwareScreensOf_ = nullptr;
+    mutable bool listTurned_ = false; // (PictureShape::listTurned, for the same list)
     QPoint popupPos(QWidget* button, const QSize& size) const;
     // image layouts
     void loadLayoutSettings();
@@ -391,6 +419,8 @@ private:
     void applyDocsLook();
     void updateDocs();
     QString extrasIni() const;
+    UserCategories userCategories_;
+    bool categoriesRead_ = true; // false: my_categories.ini is there but couldn't be read
     GameDocs docs_;
     bool docsReady_ = false, docsOn_ = false, docsUseTabs_ = false;
     bool docsAtStartup_ = false; // the documents still to read, at startup (read with the games list, on another thread)

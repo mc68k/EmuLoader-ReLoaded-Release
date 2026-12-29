@@ -58,6 +58,8 @@
 {"eld::GameDetailsDialog", "Game Details"},
 {"FormGameDetails", "Game Details"},
 {"eld::FavoritesManagerDialog", "Favorites Manager"},
+{"eld::CategoryDialog", "Set Category"},
+{"eld::CategoryManagerDialog", "Category Manager"},
 {"FormFavoritesManager", "Favorites Manager"},
 {"eld::LastPlayedDialog", "Last Played Games"},
 {"FormLastPlayedGames", "Last Played Games"},

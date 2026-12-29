@@ -19,6 +19,7 @@
 #include <QLabel>
 #include <QListWidget>
 #include <QVBoxLayout>
+#include <cstring>
 #include <functional>
 
 namespace eld {
@@ -296,7 +297,38 @@ QString headingCase(const QString& text, const QString& locale) {
 QString headingCase(const QString& text) { return headingCase(text, installedLocale); }
 QString installedLanguage() { return installedLocale; }
 
+QString onThisSystem(QString text) {
+#if defined(Q_OS_MACOS)
+    text.replace("Windows", "macOS");
+#elif !defined(Q_OS_WIN)
+    text.replace("Windows", "Linux");
+#endif
+    return text;
+}
+
+#ifndef Q_OS_WIN
+namespace {
+// The Recycle Bin is Windows' name: in English, macOS and Linux call it the Trash (the Bin, in
+// British English). Asked after the language file, so a translation of the text is kept as it is.
+class TrashName : public QTranslator {
+public:
+    using QTranslator::QTranslator;
+    bool isEmpty() const override { return false; }
+    QString translate(const char*, const char* sourceText, const char* one, int n) const override {
+        if (!sourceText || !strstr(sourceText, "Recycle Bin")) return {};
+        // (a counted text, trp: its English for 1 comes as the comment)
+        QString t = QString::fromUtf8(n == 1 && one && strstr(one, "Recycle Bin") ? one : sourceText);
+        return t.replace("Recycle Bin", installedLocale == "en_GB" ? "Bin" : "Trash");
+    }
+};
+} // namespace
+#endif
+
 QString installLanguage(const QString& id, const QStringList& folders, const QString& qtTranslationsDir) {
+#ifndef Q_OS_WIN
+    static bool named = false;
+    if (!named) named = QCoreApplication::installTranslator(new TrashName(qApp));
+#endif
     if (id.isEmpty() || id.compare("English", Qt::CaseInsensitive) == 0) {
         installFonts({}, {}, 0);
         return "English";

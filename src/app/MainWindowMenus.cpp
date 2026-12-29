@@ -17,6 +17,7 @@
 #include "Favorites.h"
 #include "ImageFinder.h"
 #include "ImageView.h"
+#include "MiscFiltersDialog.h"
 #include "SettingsSearch.h"
 #include "GameDetailsDialog.h"
 #include "SettingsDialog.h"
@@ -71,6 +72,8 @@ void MainWindow::setupMenus() {
         afterFilterChange();
     });
     menus_.on("PopupFavoritesManager", [this] { openFavoritesManager(); });
+    menus_.on("PopupSetCategory", [this] { openSetCategory(); });
+    menus_.on("MenuCategoryManager", [this] { openCategoryManager(); });
     // Games list menu > Delete Selected Games Files, Copy/Move > ... (PopupDeleteSelectedGamesClick, tag 0/1/2)
     menus_.on("PopupDeleteSelectedGames", [this] { openGameFiles(FileAction::Delete); });
     menus_.on("PopupPlayGameExtraParametersMAME", [this] { runGameExtra(); });
@@ -706,6 +709,13 @@ void MainWindow::findSetting(const QString& query, int row) {
             MameSettingsDialog mame(fe_, emulator_, this);
             mame.addSettingsTo(kept->entries);
         }
+        {
+            MiscFiltersDialog misc(filter_->miscFilters(), controlTypes(), true, this);
+            SettingsSearch::addWindow(kept->entries, &misc, "misc", misc.windowTitle(), [&misc](QWidget* w) {
+                const QString group = SettingsSearch::groupOf(w, &misc);
+                return group.isEmpty() ? QStringList() : QStringList{group};
+            });
+        }
         keptSettings_ = kept;
         setProperty("elSettingsListed", property("elSettingsListed").toInt() + 1); // (counted: how often it was listed)
         DiagnosticLog::write("ui", QString("Find a Setting: the windows' settings listed (%1 ms)").arg(took.elapsed()));
@@ -721,6 +731,8 @@ void MainWindow::findSetting(const QString& query, int row) {
         openSettings({}, e.target);
     } else if (e.window == "mame") {
         openEmulatorSettings(e.target);
+    } else if (e.window == "misc") {
+        openMiscFilters(e.target);
     } else if (e.window == "menu") {
         QString menu = e.target.section('/', 0, 0), action = e.target.section('/', 1);
         for (const MenuPlace& p : menuPlaces())
